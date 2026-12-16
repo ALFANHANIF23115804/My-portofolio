@@ -1,589 +1,853 @@
 /* ------------------------------------------------------------------
-   Trade my work: a stall-and-trading simulator.
-   Goods are real works from this portfolio. A trading app on the phone
-   moves prices like a market, customers walk in asking for one work,
-   and every work sold can be opened to see the real thing.
+   Trade my work: the Alfan Works Exchange (AWX).
+   A small trading terminal. Every symbol is a real project or skill
+   from this portfolio. Prices move on their own, headlines push them,
+   and the visitor trades long or short with play money, draws levels
+   on the chart and can open the work behind any ticker.
    ------------------------------------------------------------------ */
 (() => {
-  const game = document.getElementById('game');
-  if (!game) return;
+  const term = document.getElementById('game');
+  if (!term || !term.classList.contains('term')) return;
 
-  const $ = (sel) => game.querySelector(sel);
+  const $ = (sel) => term.querySelector(sel);
+  const $$ = (sel) => [...term.querySelectorAll(sel)];
+  const root = document.documentElement;
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lite = root.classList.contains('lite') || root.classList.contains('low-power');
 
   const GOODS = [
-    { id: 'risol', name: 'Risol Primadona site', short: 'Risol', kind: 'project', base: 45000, unlock: 1, icon: 'px-risol', open: ['project', 'risol'] },
-    { id: 'getuk', name: 'Getuk Gondok store', short: 'Getuk', kind: 'project', base: 60000, unlock: 2, icon: 'px-getuk', open: ['project', 'getuk'] },
-    { id: 'bengkel', name: 'Bengkel Gamer system', short: 'Bengkel', kind: 'project', base: 80000, unlock: 3, icon: 'px-bengkel', open: ['project', 'bengkel'] },
-    { id: 'html', name: 'HTML layout', short: 'HTML', kind: 'skill', base: 15000, unlock: 1, icon: 'i-html', open: ['lang', 'html'] },
-    { id: 'css', name: 'CSS styling', short: 'CSS', kind: 'skill', base: 15000, unlock: 1, icon: 'i-css', open: ['lang', 'css'] },
-    { id: 'js', name: 'JavaScript feature', short: 'JS', kind: 'skill', base: 25000, unlock: 1, icon: 'i-js', open: ['lang', 'js'] },
-    { id: 'sql', name: 'SQL database', short: 'SQL', kind: 'skill', base: 20000, unlock: 2, icon: 'i-sql', open: ['lang', 'sql'] },
-    { id: 'php', name: 'PHP backend', short: 'PHP', kind: 'skill', base: 22000, unlock: 2, icon: 'i-php', open: ['lang', 'php'] },
-    { id: 'ts', name: 'TypeScript app', short: 'TS', kind: 'skill', base: 30000, unlock: 3, icon: 'i-ts', open: ['lang', 'ts'] },
-    { id: 'python', name: 'Python data model', short: 'Python', kind: 'skill', base: 35000, unlock: 4, icon: 'i-python', open: ['lang', 'python'] },
+    { id: 'risol', sym: 'RISOL', name: 'Risol Primadona site', base: 48000, vol: 0.0062, icon: 'px-risol', open: ['project', 'risol'] },
+    { id: 'getuk', sym: 'GETUK', name: 'Getuk Gondok store', base: 61000, vol: 0.0058, icon: 'px-getuk', open: ['project', 'getuk'] },
+    { id: 'bengkel', sym: 'BNGKL', name: 'Bengkel Gamer system', base: 82000, vol: 0.0071, icon: 'px-bengkel', open: ['project', 'bengkel'] },
+    { id: 'html', sym: 'HTML', name: 'HTML layout', base: 15500, vol: 0.0038, icon: 'i-html', open: ['lang', 'html'] },
+    { id: 'css', sym: 'CSS', name: 'CSS styling', base: 16800, vol: 0.0042, icon: 'i-css', open: ['lang', 'css'] },
+    { id: 'js', sym: 'JS', name: 'JavaScript feature', base: 25400, vol: 0.0055, icon: 'i-js', open: ['lang', 'js'] },
+    { id: 'sql', sym: 'SQL', name: 'SQL database', base: 20200, vol: 0.0045, icon: 'i-sql', open: ['lang', 'sql'] },
+    { id: 'php', sym: 'PHP', name: 'PHP backend', base: 22100, vol: 0.005, icon: 'i-php', open: ['lang', 'php'] },
+    { id: 'ts', sym: 'TS', name: 'TypeScript app', base: 30300, vol: 0.006, icon: 'i-ts', open: ['lang', 'ts'] },
+    { id: 'python', sym: 'PY', name: 'Python data model', base: 35600, vol: 0.0066, icon: 'i-python', open: ['lang', 'python'] },
   ];
   const byId = Object.fromEntries(GOODS.map((g) => [g.id, g]));
 
-  const UPGRADES = [
-    { id: 'counter', name: 'Wider counter', text: 'One more customer can wait at the counter.', cost: 150000 },
-    { id: 'service', name: 'Friendly service', text: 'Customers wait 40% longer before leaving.', cost: 120000 },
-    { id: 'display', name: 'Premium display', text: 'Customers pay 1.7× the market price instead of 1.45×.', cost: 220000 },
+  const NEWS_UP = [
+    (g) => `A new client asks for ${g.name}. Demand is rising.`,
+    (g) => `${g.sym} gets featured on a developer forum. Buyers step in.`,
+    (g) => `Students are hunting for ${g.name} examples. Volume is climbing.`,
+    (g) => `A recruiter shares ${g.name} with a hiring team. Bids firm up.`,
+  ];
+  const NEWS_DOWN = [
+    (g) => `Too many ${g.sym} templates on the market. Price is easing.`,
+    (g) => `A cheaper copy of ${g.name} appears. Sellers take over.`,
+    (g) => `Traders take profit on ${g.sym} after the last run.`,
   ];
 
-  const NEWS = [
-    (g) => [`Shops are hunting for ${g.short} work. Price rising.`, 0.035, 2.5],
-    (g) => [`Too many sellers of ${g.short}. Price sliding.`, -0.035, 0.6],
-    (g) => [`A viral post features ${g.short}. Buyers are asking for it.`, 0.025, 3],
-  ];
-
-  const DAY_SECONDS = 150;           // 08:00 to 21:00
-  const TICK_MS = 200;
-  const PRICE_EVERY = 1600;
-  const START_CASH = 200000;
-  const SPREAD = 0.04;               // selling back to the market pays a little less
-  const LEVEL_XP = [0, 6, 16, 32, 56, 90];
-  const QUEUE_X = [50, 38, 62, 26];  // counter spots, in % of the scene width
+  const SESSION_MIN = 420;            // 09:00 to 16:00
+  const OPEN_MIN = 9 * 60;
+  const HISTORY_SESSIONS = 2;         // sessions already on the chart before the first bell
+  const KEEP_MIN = SESSION_MIN * 4;   // older 1m candles are dropped
+  const TICK_MS = 250;
+  const STEPS_PER_MIN = 2;
+  const START_CASH = 1000000;
+  const GOAL = 0.10;
+  const MA_LEN = 20;
 
   const els = {
-    day: $('#game-day'), clock: $('#game-clock'), cash: $('#game-cash'), worth: $('#game-worth'), rep: $('#game-rep'),
-    energy: $('#game-energy'), energyBar: $('#game-energy-bar'), level: $('#game-level'), xpBar: $('#game-xp-bar'), sold: $('#game-sold'),
-    dayBar: $('#game-day-bar'), tint: $('#game-tint'), keeper: $('#game-keeper'),
-    stockProjects: $('#game-stock-projects'), stockSkills: $('#game-stock-skills'), projCount: $('#game-proj-count'), skillCount: $('#game-skill-count'),
-    queue: $('#game-queue'), log: $('#game-log'), found: $('#game-found'),
-    overlay: $('#game-overlay'), overlayKicker: $('#game-overlay-kicker'), overlayTitle: $('#game-overlay-title'), overlayText: $('#game-overlay-text'),
-    results: $('#game-results'), start: $('#game-start'),
-    phoneOpen: $('#game-phone-open'), phone: $('#game-phone'), phoneClose: $('#game-phone-close'), news: $('#game-news'),
-    market: $('#game-market'), chart: $('#game-chart'), chartName: $('#chart-name'), chartPrice: $('#chart-price'), chartStats: $('#chart-stats'),
-    promote: $('#game-promote'), upgradeOpen: $('#game-upgrade-open'), upgrades: $('#game-upgrades'), upgradeClose: $('#game-upgrade-close'), upgradeList: $('#game-upgrade-list'),
-    pause: $('#game-pause'), close: $('#game-close'),
+    sym: $('#term-symbol'), symName: $('#term-symbol-name'), symIcon: $('#term-symbol-icon use'),
+    pause: $('#term-pause'), live: $('#term-live'),
+    legend: $('#term-legend-name'), ohlc: $('#term-ohlc'), sell: $('#term-sell'), buy: $('#term-buy'), bid: $('#term-bid'), ask: $('#term-ask'), qty: $('#term-qty'),
+    canvas: $('#term-canvas'), clock: $('#term-clock'), watch: $('#term-watch'),
+    infoIcon: $('#term-info-icon use'), infoSym: $('#term-info-sym'), infoName: $('#term-info-name'), open: $('#term-open'),
+    price: $('#term-price'), change: $('#term-change'), status: $('#term-status'),
+    dayDot: $('#term-day-dot'), dayLo: $('#term-day-lo'), dayHi: $('#term-day-hi'), allDot: $('#term-all-dot'), allLo: $('#term-all-lo'), allHi: $('#term-all-hi'),
+    perf: $('#term-perf'), news: $('#term-news'),
+    cash: $('#term-cash'), equity: $('#term-equity'), upl: $('#term-upl'), power: $('#term-power'), goal: $('#term-goal'), goalBar: $('#term-goal-bar'),
+    posCount: $('#term-pos-count'), histCount: $('#term-hist-count'), worksCount: $('#term-works-count'),
+    positions: $('#term-positions'), history: $('#term-history'), works: $('#term-works'),
+    toast: $('#term-toast'), overlay: $('#term-overlay'), oKicker: $('#term-overlay-kicker'), oTitle: $('#term-overlay-title'), oText: $('#term-overlay-text'),
+    results: $('#term-results'), start: $('#term-start'),
   };
 
-  const rupiah = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
-  const rand = (min, max) => min + Math.random() * (max - min);
-  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  /* ---------- helpers ---------- */
+  const idr = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+  const fmt = (n) => idr.format(Math.round(n));
+  const rupiah = (n) => (n < 0 ? '-Rp ' : 'Rp ') + fmt(Math.abs(n));
+  const signed = (n) => (Math.round(n) > 0 ? '+' : Math.round(n) < 0 ? '-' : '') + fmt(Math.abs(n));
+  const pct = (n) => (n > 0.00005 ? '+' : '') + (n * 100).toFixed(2).replace('.', ',') + '%';
+  const dirOf = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const gauss = () => { let u = 0; let v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const clockOf = (time) => { const m = OPEN_MIN + (((Math.floor(time) % SESSION_MIN) + SESSION_MIN) % SESSION_MIN); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  const sessionOf = (time) => Math.floor(time / SESSION_MIN);
+  const spreadOf = (p) => Math.max(10, p * 0.0016);
+  const bidOf = (g) => g.price - spreadOf(g.price) / 2;
+  const askOf = (g) => g.price + spreadOf(g.price) / 2;
+  const iconUse = (id) => `<svg aria-hidden="true"><use href="#${id}"></use></svg>`;
+  const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+  const setDir = (el, n) => { if (!el) return; const d = dirOf(n); if (d) el.dataset.dir = d; else delete el.dataset.dir; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  let s = null;
-  let timer = null;
+  /* ---------- market ---------- */
+  let t = SESSION_MIN * HISTORY_SESSIONS;   // current minute, the first bell of session 1
+  let step = 0;                             // sub-steps inside the current minute
+
+  function newCandle(g, time) {
+    g.candles.push({ t: time, o: g.price, h: g.price, l: g.price, c: g.price, v: 0 });
+    if (g.candles.length > KEEP_MIN) g.candles.splice(0, g.candles.length - KEEP_MIN);
+  }
+
+  function move(g) {
+    g.anchor = clamp(g.anchor * Math.exp(gauss() * g.vol * 0.12), g.base * 0.55, g.base * 1.8);
+    g.push *= 0.965;
+    const pull = (Math.log(g.anchor) - Math.log(g.price)) * 0.012;
+    const r = g.push + pull + (gauss() * g.vol) / Math.SQRT2;
+    g.price = Math.max(g.base * 0.2, g.price * Math.exp(r));
+    const c = g.candles[g.candles.length - 1];
+    c.c = g.price;
+    if (g.price > c.h) c.h = g.price;
+    if (g.price < c.l) c.l = g.price;
+    c.v += Math.round((30 + Math.random() * 60) * (1 + Math.abs(r) / g.vol) * (1 + Math.abs(g.push) * 300));
+  }
+
+  function seed() {
+    GOODS.forEach((g) => {
+      g.price = g.base * (0.92 + Math.random() * 0.16);
+      g.anchor = g.base;
+      g.push = 0;
+      g.candles = [];
+      for (let m = 0; m < t; m++) {
+        newCandle(g, m);
+        if (Math.random() < 0.012) g.push = (Math.random() < 0.5 ? -1 : 1) * g.vol * 0.35;
+        for (let k = 0; k < STEPS_PER_MIN; k++) move(g);
+      }
+      newCandle(g, t);
+    });
+  }
+
+  function advanceMinute() {
+    t += 1;
+    GOODS.forEach((g) => newCandle(g, t));
+  }
+
+  /* ---------- account ---------- */
+  const acct = {
+    cash: START_CASH, positions: {}, history: [], works: new Set(), marks: {}, drawings: {},
+    session: 1, sessionStart: START_CASH, wins: 0, losses: 0, best: null, trades: 0,
+  };
+
+  const markOf = (id, qty) => (qty > 0 ? bidOf(byId[id]) : askOf(byId[id]));
+  const openPL = () => Object.entries(acct.positions).reduce((sum, [id, p]) => sum + p.qty * (markOf(id, p.qty) - p.avg), 0);
+  const usedMargin = () => Object.values(acct.positions).reduce((sum, p) => sum + Math.abs(p.qty) * p.avg, 0);
+  const equity = () => acct.cash + openPL();
+  const power = () => Math.max(0, equity() - usedMargin());
+
+  function trade(id, side, wanted, why) {
+    const g = byId[id];
+    const price = side === 'buy' ? askOf(g) : bidOf(g);
+    const sign = side === 'buy' ? 1 : -1;
+    const pos = acct.positions[id] || { qty: 0, avg: price };
+    let qty = Math.floor(wanted);
+    if (!(qty > 0)) { toast('Type how many units you want to trade.'); return false; }
+    let realized = 0;
+    let closing = 0;
+    if (pos.qty && Math.sign(pos.qty) !== sign) closing = Math.min(qty, Math.abs(pos.qty));
+    if (closing) {
+      realized = closing * (price - pos.avg) * Math.sign(pos.qty);
+      acct.cash += realized;
+      pos.qty += sign * closing;
+    }
+    let opening = qty - closing;
+    if (opening > 0) {
+      const can = Math.floor(power() / price);
+      if (can <= 0 && !closing) { toast(`Not enough buying power for ${g.sym}. Close a position or trade fewer units.`, 'down'); return false; }
+      if (opening > can) { opening = can; qty = closing + opening; toast(`Buying power fits ${opening || 'no'} more ${g.sym}, so the order was trimmed.`); }
+      if (opening > 0) {
+        const held = Math.abs(pos.qty);
+        pos.avg = held ? (pos.avg * held + price * opening) / (held + opening) : price;
+        pos.qty += sign * opening;
+      }
+    }
+    if (pos.qty === 0) delete acct.positions[id]; else acct.positions[id] = pos;
+
+    acct.trades += 1;
+    acct.works.add(id);
+    acct.history.unshift({ time: t, id, side, qty, price, pl: closing ? realized : null, why: why || '' });
+    if (acct.history.length > 60) acct.history.length = 60;
+    (acct.marks[id] = acct.marks[id] || []).push({ t: t + (step + 0.5) / STEPS_PER_MIN, price, side });
+    if (closing) {
+      if (realized >= 0) acct.wins += 1; else acct.losses += 1;
+      if (!acct.best || realized > acct.best.pl) acct.best = { id, pl: realized };
+    }
+    if (!why && qty === Math.floor(wanted)) {
+      const verb = side === 'buy' ? 'Bought' : 'Sold';
+      const extra = closing ? ` Closed ${closing} for ${signed(realized)}.` : '';
+      toast(`${verb} ${qty} ${g.sym} at ${fmt(price)}.${extra}`, closing ? dirOf(realized) : (side === 'buy' ? 'up' : 'down'));
+    }
+    renderAccount();
+    renderWatch();
+    paint();
+    return true;
+  }
+
+  function closePosition(id, why) {
+    const p = acct.positions[id];
+    if (p) trade(id, p.qty > 0 ? 'sell' : 'buy', Math.abs(p.qty), why);
+  }
+
+  /* ---------- view state ---------- */
+  let selected = 'js';
+  let tf = 5;
+  let range = 80;
+  let offset = 0;           // candles scrolled back from the latest
+  let showMA = true;
+  let showVol = true;
+  let tool = 'cursor';
+  let speed = 1;
+  let state = 'idle';       // idle | running | paused | closed
   let inView = false;
-  let seq = 0;
-  let toastTimer = null;
+  let pending = true;
+  let raf = 0;
+  let hover = null;
+  let draft = null;
+  let timer = null;
+  let frame = 0;
+  let newsCountdown = 18;
+  let toastTimer = 0;
 
-  function newGame() {
-    const prices = {};
-    const history = {};
-    GOODS.forEach((g) => {
-      prices[g.id] = g.base;
-      let p = g.base;
-      history[g.id] = Array.from({ length: 30 }, () => (p = clamp(p * (1 + rand(-0.07, 0.07)), g.base * 0.6, g.base * 1.5)));
-      history[g.id].push(g.base);
-    });
-    return {
-      day: 0, running: false, paused: false, elapsed: 0, sinceMove: 0, nextCustomer: 1,
-      cash: START_CASH, rep: 3, energy: 100, xp: 0, level: 1, sold: 0, missed: 0,
-      stock: Object.fromEntries(GOODS.map((g) => [g.id, 0])), cost: Object.fromEntries(GOODS.map((g) => [g.id, 0])),
-      prices, history, customers: [], found: new Set(), owned: new Set(),
-      news: null, promoteLeft: 0, selected: 'risol',
-      today: { sales: 0, revenue: 0, trading: 0, missed: 0, startWorth: START_CASH },
-    };
+  /* ---------- watchlist ---------- */
+  function buildWatch() {
+    els.watch.innerHTML = GOODS.map((g) => `
+      <button class="watch-row" type="button" data-sym="${g.id}" aria-pressed="${g.id === selected}" aria-label="${esc(g.sym)}, ${esc(g.name)}">
+        <span class="watch-sym">${iconUse(g.icon)}<b>${g.sym}</b><em hidden></em></span>
+        <span class="watch-last"></span><span class="watch-chg"></span><span class="watch-pct"></span>
+      </button>`).join('');
   }
 
-  const unlocked = (g) => s.level >= g.unlock;
-  const markup = () => (s.owned.has('display') ? 1.7 : 1.45);
-  const queueSize = () => (s.owned.has('counter') ? 4 : 3);
-  const netWorth = () => s.cash + GOODS.reduce((sum, g) => sum + s.stock[g.id] * s.prices[g.id], 0);
+  const sessionStartOf = () => sessionOf(t) * SESSION_MIN;
+  const candleAt = (g, time) => g.candles.find((x) => x.t >= time) || g.candles[0];
+  const sessionOpenPrice = (g) => candleAt(g, sessionStartOf()).o;
+  const prevClose = (g) => { const s0 = sessionStartOf(); const c = g.candles.find((x) => x.t === s0 - 1); return c ? c.c : sessionOpenPrice(g); };
 
-  /* ---------- Pieces of markup ---------- */
-  function goodIcon(g, cls) {
-    if (g.icon) return `<svg class="${cls}" aria-hidden="true"><use href="#${g.icon}"/></svg>`;
-    return `<img class="${cls}" src="${g.img}" alt="" loading="lazy" />`;
-  }
-
-  // Re-render without losing keyboard focus on the button that had it.
-  function keepFocus(container, attr, draw) {
-    const active = document.activeElement;
-    const key = active && container.contains(active) ? active.getAttribute(attr) : null;
-    draw();
-    if (key) {
-      const again = container.querySelector(`[${attr}="${key}"]`);
-      if (again) again.focus({ preventScroll: true });
-    }
-  }
-
-  /* ---------- Rendering ---------- */
-  function renderHud() {
-    const minutes = 8 * 60 + (Math.min(s.elapsed, DAY_SECONDS) / DAY_SECONDS) * 13 * 60;
-    els.day.textContent = `Day ${Math.max(1, s.day)}`;
-    els.clock.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(Math.floor((minutes % 60) / 15) * 15).padStart(2, '0')}`;
-    els.cash.textContent = rupiah(s.cash);
-    els.worth.textContent = rupiah(netWorth());
-    const stars = Math.round(s.rep);
-    els.rep.textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars);
-    els.rep.setAttribute('aria-label', `${stars} of 5 stars`);
-    els.energy.textContent = `${Math.round(s.energy)}%`;
-    els.energyBar.style.width = `${s.energy}%`;
-    els.level.textContent = String(s.level);
-    const lo = LEVEL_XP[s.level - 1] ?? 0;
-    const hi = LEVEL_XP[s.level] ?? lo + 40;
-    els.xpBar.style.width = `${clamp(((s.xp - lo) / (hi - lo)) * 100, 0, 100)}%`;
-    els.sold.textContent = `${s.sold} sold`;
-    els.dayBar.style.width = `${clamp((s.elapsed / DAY_SECONDS) * 100, 0, 100)}%`;
-    // Evening falls over the second half of the day.
-    els.tint.style.opacity = String(clamp((s.elapsed / DAY_SECONDS - 0.55) * 1.2, 0, 0.45));
-  }
-
-  function renderStock() {
-    const panel = (kind) => GOODS.filter((g) => g.kind === kind).map((g) => {
-      const open = unlocked(g);
-      const label = open
-        ? `${g.name}: ${s.stock[g.id]} in stock, market ${rupiah(s.prices[g.id])}. Open in the trading app.`
-        : `${g.name}: unlocks at level ${g.unlock}`;
-      return `<button class="stock-item${s.stock[g.id] ? '' : ' is-empty'}${open ? '' : ' is-locked'}" type="button" data-stock="${g.id}" aria-label="${label}">
-        ${goodIcon(g, 'stock-icon')}<span class="stock-count">${open ? s.stock[g.id] : 'Lv ' + g.unlock}</span><span class="stock-price">${open ? rupiah(s.prices[g.id]).replace('Rp ', '') : 'locked'}</span>
-      </button>`;
-    }).join('');
-    keepFocus(els.stockProjects, 'data-stock', () => { els.stockProjects.innerHTML = panel('project'); });
-    keepFocus(els.stockSkills, 'data-stock', () => { els.stockSkills.innerHTML = panel('skill'); });
-    const count = (kind) => GOODS.filter((g) => g.kind === kind).reduce((n, g) => n + s.stock[g.id], 0);
-    els.projCount.textContent = `${count('project')} in stock`;
-    els.skillCount.textContent = `${count('skill')} in stock`;
-  }
-
-  function customerMarkup(c) {
-    const g = byId[c.want];
-    const has = s.stock[c.want] > 0 && s.energy >= 2;
-    const waiting = c.state === 'waiting';
-    const label = waiting
-      ? `Customer wants ${g.name}. ${has ? 'Sell for ' + rupiah(s.prices[c.want] * markup()) : s.stock[c.want] ? 'Too tired to serve' : 'Out of stock'}`
-      : 'Customer walking';
-    return `<button class="walker${has && waiting ? ' can-serve' : ''}${waiting ? '' : ' is-walking'}${c.facing < 0 ? ' face-left' : ''}" type="button" data-customer="${c.id}"
-      style="--x: ${c.x}%; --tone: ${c.tone}; --left: ${(c.patience / c.maxPatience).toFixed(3)}"
-      aria-label="${label}" ${waiting ? '' : 'tabindex="-1"'}>
-        ${waiting ? `<span class="bubble">${goodIcon(g, 'bubble-icon')}<span>${g.short}</span><i class="patience"><b></b></i></span>` : ''}
-        <svg class="person" viewBox="0 0 12 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="4" height="1" class="px-hair"/><rect x="3" y="1" width="6" height="1" class="px-hair"/><rect x="3" y="2" width="1" height="1" class="px-hair"/><rect x="4" y="2" width="4" height="1" class="px-skin"/><rect x="8" y="2" width="1" height="1" class="px-hair"/><rect x="3" y="3" width="1" height="1" class="px-skin"/><rect x="4" y="3" width="1" height="1" class="px-eye"/><rect x="5" y="3" width="2" height="1" class="px-skin"/><rect x="7" y="3" width="1" height="1" class="px-eye"/><rect x="8" y="3" width="1" height="1" class="px-skin"/><rect x="3" y="4" width="6" height="1" class="px-skin"/><rect x="4" y="5" width="4" height="1" class="px-skin"/><rect x="2" y="6" width="8" height="1" class="px-shirt"/><rect x="1" y="7" width="10" height="1" class="px-shirt"/><rect x="1" y="8" width="1" height="1" class="px-skin"/><rect x="2" y="8" width="8" height="1" class="px-shirt"/><rect x="10" y="8" width="1" height="1" class="px-skin"/><rect x="1" y="9" width="1" height="1" class="px-skin"/><rect x="2" y="9" width="8" height="1" class="px-shirt"/><rect x="10" y="9" width="1" height="1" class="px-skin"/><rect x="1" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="10" width="8" height="1" class="px-shirt"/><rect x="10" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="11" width="8" height="1" class="px-shirt"/><rect x="3" y="12" width="6" height="1" class="px-pants"/><g class="legs legs-a"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="3" y="14" width="2" height="1" class="px-pants"/><rect x="7" y="14" width="2" height="1" class="px-pants"/><rect x="3" y="15" width="2" height="1" class="px-pants"/><rect x="7" y="15" width="2" height="1" class="px-pants"/><rect x="3" y="16" width="2" height="1" class="px-pants"/><rect x="7" y="16" width="2" height="1" class="px-pants"/><rect x="3" y="17" width="2" height="1" class="px-pants"/><rect x="7" y="17" width="2" height="1" class="px-pants"/><rect x="2" y="18" width="3" height="1" class="px-shoe"/><rect x="7" y="18" width="3" height="1" class="px-shoe"/></g><g class="legs legs-b"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="2" y="14" width="2" height="1" class="px-pants"/><rect x="8" y="14" width="2" height="1" class="px-pants"/><rect x="2" y="15" width="2" height="1" class="px-pants"/><rect x="8" y="15" width="2" height="1" class="px-pants"/><rect x="1" y="16" width="2" height="1" class="px-pants"/><rect x="9" y="16" width="2" height="1" class="px-pants"/><rect x="1" y="17" width="2" height="1" class="px-pants"/><rect x="9" y="17" width="2" height="1" class="px-pants"/><rect x="0" y="18" width="3" height="1" class="px-shoe"/><rect x="9" y="18" width="3" height="1" class="px-shoe"/></g></svg>
-      </button>`;
-  }
-
-  function renderQueue() {
-    keepFocus(els.queue, 'data-customer', () => { els.queue.innerHTML = s.customers.map(customerMarkup).join(''); });
-  }
-
-  // Cheap per-tick update: move walkers and drain patience without re-rendering.
-  function updateWalkers() {
-    s.customers.forEach((c) => {
-      const node = els.queue.querySelector(`[data-customer="${c.id}"]`);
-      if (!node) return;
-      node.style.setProperty('--x', `${c.x}%`);
-      node.style.setProperty('--left', (c.patience / c.maxPatience).toFixed(3));
-    });
-  }
-
-  function sparkPoints(values, w, h) {
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const span = max - min || 1;
-    // Stepped line, like an 8-bit chart: move across, then up or down.
-    const pts = values.map((v, i) => [((i / (values.length - 1)) * w).toFixed(1), (h - 4 - ((v - min) / span) * (h - 8)).toFixed(1)]);
-    return pts.flatMap(([x, y], i) => (i ? [`${x},${pts[i - 1][1]}`, `${x},${y}`] : [`${x},${y}`])).join(' ');
-  }
-
-  function renderMarket() {
-    if (els.phone.hidden) return;
-    const rows = GOODS.map((g) => {
-      const hist = s.history[g.id];
-      const now = s.prices[g.id];
-      const prev = hist[hist.length - 2];
-      const change = ((now - prev) / prev) * 100;
-      const dir = change > 0.4 ? 'up' : change < -0.4 ? 'down' : 'flat';
-      const open = unlocked(g);
-      return `<button class="ticker${s.selected === g.id ? ' is-selected' : ''}" type="button" data-pick="${g.id}" data-dir="${dir}" ${open ? '' : 'disabled'} aria-pressed="${s.selected === g.id}">
-        ${goodIcon(g, 'ticker-icon')}
-        <span class="ticker-name"><strong>${g.short}</strong><span>${open ? `own ${s.stock[g.id]}` : `level ${g.unlock}`}</span></span>
-        <svg class="ticker-spark" viewBox="0 0 54 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="${sparkPoints(hist.slice(-14), 54, 20)}" /></svg>
-        <span class="ticker-price"><strong>${rupiah(now).replace('Rp ', '')}</strong><span>${dir === 'up' ? '▲' : dir === 'down' ? '▼' : '•'} ${Math.abs(change).toFixed(1)}%</span></span>
-      </button>`;
-    }).join('');
-    keepFocus(els.market, 'data-pick', () => { els.market.innerHTML = rows; });
-
-    const g = byId[s.selected];
-    const hist = s.history[g.id];
-    const now = s.prices[g.id];
-    const first = hist[0];
-    const up = now >= first;
-    els.chartName.textContent = g.name;
-    els.chartPrice.textContent = `${rupiah(now)} · ${up ? '▲' : '▼'} ${Math.abs(((now - first) / first) * 100).toFixed(1)}%`;
-    els.chartPrice.dataset.dir = up ? 'up' : 'down';
-    const line = sparkPoints(hist, 300, 110);
-    const startY = line.split(' ')[0].split(',')[1];
-    els.chart.dataset.dir = up ? 'up' : 'down';
-    els.chart.innerHTML = `<line class="chart-base" x1="0" x2="300" y1="${startY}" y2="${startY}" /><polygon class="chart-fill" points="0,110 ${line} 300,110" /><polyline class="chart-line" points="${line}" />`;
-    const qty = s.stock[g.id];
-    const avg = qty ? s.cost[g.id] / qty : 0;
-    const pl = qty ? (now * (1 - SPREAD) - avg) * qty : 0;
-    els.chartStats.innerHTML = `
-      <span>Own <strong>${qty}</strong></span>
-      <span>Avg cost <strong>${qty ? rupiah(avg) : '-'}</strong></span>
-      <span>If sold now <strong class="${pl >= 0 ? 'is-up' : 'is-down'}">${qty ? (pl >= 0 ? '+' : '−') + rupiah(Math.abs(pl)) : '-'}</strong></span>
-      <span>Customer pays <strong>${rupiah(now * markup())}</strong></span>`;
-    els.phone.querySelectorAll('[data-trade]').forEach((b) => {
-      const n = b.dataset.qty === 'all' ? qty : Number(b.dataset.qty);
-      b.disabled = !s.running || s.paused || (b.dataset.trade === 'buy' ? s.cash < now : qty < 1 || n < 1);
-    });
-    els.news.textContent = s.news ? s.news.text : 'Market is calm. Prices move every couple of seconds.';
-    els.news.dataset.dir = s.news ? (s.news.drift > 0 ? 'up' : 'down') : '';
-  }
-
-  function renderUpgrades() {
-    if (els.upgrades.hidden) return;
-    keepFocus(els.upgradeList, 'data-upgrade', () => {
-      els.upgradeList.innerHTML = UPGRADES.map((u) => {
-        const owned = s.owned.has(u.id);
-        return `<div class="upgrade-row"><div><strong>${u.name}</strong><span>${u.text}</span></div>
-          <button type="button" data-upgrade="${u.id}" ${owned || s.cash < u.cost || !s.running ? 'disabled' : ''}>${owned ? 'Owned' : rupiah(u.cost)}</button></div>`;
-      }).join('');
-    });
-  }
-
-  function renderFound() {
-    els.found.innerHTML = GOODS.map((g) => {
-      const got = s.found.has(g.id);
-      return `<button class="found-chip${got ? ' is-found' : ''}" type="button" data-open-good="${g.id}" ${got ? '' : 'disabled'} aria-label="${got ? 'Open ' + g.name : 'Not sold yet'}">${goodIcon(g, 'found-icon')}<span>${got ? g.short : '?'}</span></button>`;
-    }).join('');
-  }
-
-  function renderTools() {
-    const live = s.running && !s.paused;
-    els.phoneOpen.disabled = !s.running;
-    els.upgradeOpen.disabled = !s.running;
-    els.pause.disabled = !s.running;
-    els.close.disabled = !s.running;
-    els.promote.disabled = !live || s.promoteLeft > 0 || s.cash < 30000 || s.energy < 20;
-    els.promote.classList.toggle('is-active', s.promoteLeft > 0);
-  }
-
-  function renderAll() { renderHud(); renderStock(); renderQueue(); renderMarket(); renderUpgrades(); renderFound(); renderTools(); }
-
-  function toast(text) {
-    els.log.textContent = text;
-    els.log.classList.add('is-visible');
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => els.log.classList.remove('is-visible'), 4000);
-  }
-
-  function keeperSays(text) { els.keeper.textContent = text; }
-
-  /* ---------- Market ---------- */
-  function moveMarket() {
-    if (s.news) {
-      s.news.left -= 1;
-      if (s.news.left <= 0) s.news = null;
-    } else if (Math.random() < 0.12) {
-      const g = pick(GOODS.filter(unlocked));
-      const [text, drift, demand] = pick(NEWS)(g);
-      s.news = { id: g.id, text, drift, demand, left: 7 };
-      toast(`News: ${text}`);
-    }
-    GOODS.forEach((g) => {
-      const now = s.prices[g.id];
-      const pull = ((g.base - now) / g.base) * 0.18;
-      const push = s.news && s.news.id === g.id ? s.news.drift : 0;
-      const next = clamp(now * (1 + pull + push + rand(-0.075, 0.075)), g.base * 0.5, g.base * 1.8);
-      s.prices[g.id] = Math.round(next / 500) * 500;
-      s.history[g.id].push(s.prices[g.id]);
-      if (s.history[g.id].length > 40) s.history[g.id].shift();
-    });
-  }
-
-  function trade(side, qtyAttr) {
-    if (!s.running || s.paused) return;
-    const g = byId[s.selected];
-    const price = s.prices[g.id];
-    if (side === 'buy') {
-      const n = Math.min(Number(qtyAttr), Math.floor(s.cash / price));
-      if (n < 1) { toast(`Not enough cash for ${g.short}.`); return; }
-      s.cash -= price * n;
-      s.stock[g.id] += n;
-      s.cost[g.id] += price * n;
-      toast(`Bought ${n} ${g.short} at ${rupiah(price)}.`);
-    } else {
-      const have = s.stock[g.id];
-      const n = qtyAttr === 'all' ? have : Math.min(Number(qtyAttr), have);
-      if (n < 1) return;
-      const avg = s.cost[g.id] / have;
-      const got = price * (1 - SPREAD) * n;
-      const gain = got - avg * n;
-      s.cash += got;
-      s.stock[g.id] -= n;
-      s.cost[g.id] = s.stock[g.id] ? s.cost[g.id] - avg * n : 0;
-      s.today.trading += gain;
-      toast(`Sold ${n} ${g.short} to the market for ${rupiah(got)} (${gain >= 0 ? 'profit' : 'loss'} ${rupiah(Math.abs(gain))}).`);
-    }
-    renderAll();
-  }
-
-  /* ---------- Customers ---------- */
-  function freeSpot() {
-    const taken = s.customers.filter((c) => c.state !== 'leaving').map((c) => c.spot);
-    for (let i = 0; i < queueSize(); i += 1) if (!taken.includes(i)) return i;
-    return -1;
-  }
-
-  function spawnCustomer() {
-    const spot = freeSpot();
-    if (spot < 0) return;
-    const open = GOODS.filter(unlocked);
-    let want;
-    if (s.news && s.news.demand > 1 && Math.random() < 0.45) want = s.news.id;
-    else {
-      const wantsProject = Math.random() < 0.2 + s.rep * 0.06;
-      const pool = open.filter((g) => g.kind === (wantsProject ? 'project' : 'skill'));
-      want = pick(pool.length ? pool : open).id;
-    }
-    const fromLeft = Math.random() < 0.5;
-    const patience = rand(14, 19) * (s.owned.has('service') ? 1.4 : 1);
-    s.customers.push({
-      id: ++seq, want, spot, state: 'walking', x: fromLeft ? -6 : 106, target: QUEUE_X[spot], facing: fromLeft ? 1 : -1,
-      patience, maxPatience: patience, tone: pick(['var(--accent)', 'var(--warm)', 'var(--muted)', 'var(--text)', 'var(--subtle)']),
-    });
-    renderQueue();
-  }
-
-  function arrive(c) {
-    c.state = 'waiting';
-    c.x = c.target;
-    renderQueue();
-    keeperSays(`Someone wants ${byId[c.want].short}.`);
-  }
-
-  function leave(c) {
-    c.state = 'leaving';
-    c.facing = c.x < 50 ? -1 : 1;
-    c.target = c.facing < 0 ? -8 : 108;
-    if (!s.customers.some((x) => x.state === 'waiting')) keeperSays('Waiting for buyers…');
-    renderQueue();
-  }
-
-  function serve(id) {
-    const c = s.customers.find((x) => x.id === id);
-    if (!c || c.state !== 'waiting' || !s.running || s.paused) return;
-    const g = byId[c.want];
-    if (s.stock[c.want] < 1) {
-      toast(`${g.short} is out of stock. Open the trading app and buy some before this customer leaves.`);
-      return;
-    }
-    if (s.energy < 2) { toast('Too tired to serve. Close for the day to rest.'); return; }
-    const price = s.prices[c.want] * markup();
-    const avg = s.cost[c.want] / s.stock[c.want];
-    s.stock[c.want] -= 1;
-    s.cost[c.want] = s.stock[c.want] ? s.cost[c.want] - avg : 0;
-    s.cash += price;
-    s.energy = Math.max(0, s.energy - 2);
-    s.sold += 1;
-    s.today.sales += 1;
-    s.today.revenue += price;
-    s.rep = Math.min(5, s.rep + 0.2);
-    const firstTime = !s.found.has(g.id);
-    s.found.add(g.id);
-    keeperSays(`Sold ${g.short}, profit ${rupiah(price - avg)}.`);
-    toast(firstTime ? `New work found: ${g.name}. Click it under Works found to see the real thing.` : `Sold ${g.name} for ${rupiah(price)}.`);
-    gainXp(g.kind === 'project' ? 3 : 1);
-    leave(c);
-    if (s.energy < 2) { keeperSays('Out of energy. Close for the day to rest.'); toast('You are out of energy. Close for the day to rest and start a new day.'); }
-    renderAll();
-  }
-
-  function gainXp(n) {
-    s.xp += n;
-    while (LEVEL_XP[s.level] !== undefined && s.xp >= LEVEL_XP[s.level]) {
-      s.level += 1;
-      const fresh = GOODS.filter((g) => g.unlock === s.level).map((g) => g.short);
-      toast(`Level ${s.level}!${fresh.length ? ` ${fresh.join(' and ')} unlocked in the trading app.` : ' Customers come more often.'}`);
-    }
-  }
-
-  /* ---------- Loop ---------- */
-  function tick() {
-    if (!s.running || s.paused || !inView || document.hidden) return;
-    const dt = TICK_MS / 1000;
-    s.elapsed += dt;
-    s.sinceMove += TICK_MS;
-    if (s.promoteLeft > 0) s.promoteLeft = Math.max(0, s.promoteLeft - dt);
-
-    if (s.sinceMove >= PRICE_EVERY) {
-      s.sinceMove = 0;
-      moveMarket();
-      renderStock();
-      renderMarket();
-    }
-
-    s.nextCustomer -= dt * (s.promoteLeft > 0 ? 2 : 1);
-    if (s.nextCustomer <= 0 && s.elapsed < DAY_SECONDS - 8) {
-      spawnCustomer();
-      s.nextCustomer = Math.max(1.6, rand(3.2, 5.5) - s.rep * 0.25 - s.level * 0.2);
-    }
-
-    const speed = reduceMotion ? 1000 : 28;   // % of scene width per second
-    let removed = false;
-    s.customers.forEach((c) => {
-      if (c.state === 'walking' || c.state === 'leaving') {
-        const step = speed * dt * Math.sign(c.target - c.x);
-        if (Math.abs(c.target - c.x) <= Math.abs(step)) {
-          c.x = c.target;
-          if (c.state === 'walking') arrive(c);
-          else c.gone = true;
-        } else c.x += step;
-      } else if (c.state === 'waiting') {
-        c.patience -= dt;
-        if (c.patience <= 0) {
-          s.missed += 1;
-          s.today.missed += 1;
-          s.rep = Math.max(0, s.rep - 0.45);
-          const g = byId[c.want];
-          toast(s.stock[c.want]
-            ? `A customer gave up waiting for ${g.short}. Click customers to serve them.`
-            : `${g.short} was sold out, so the customer went home. Restock in the trading app.`);
-          leave(c);
-        }
+  function renderWatch(flash) {
+    els.watch.querySelectorAll('.watch-row').forEach((row) => {
+      const g = byId[row.dataset.sym];
+      const ref = prevClose(g);
+      const chg = g.price - ref;
+      const last = row.querySelector('.watch-last');
+      const before = Number(last.dataset.v || 0);
+      setText(last, fmt(g.price));
+      last.dataset.v = String(Math.round(g.price));
+      const c = row.querySelector('.watch-chg'); setText(c, signed(chg)); setDir(c, chg);
+      const p = row.querySelector('.watch-pct'); setText(p, pct(chg / ref)); setDir(p, chg);
+      row.setAttribute('aria-pressed', String(g.id === selected));
+      const dot = row.querySelector('em');
+      const pos = acct.positions[g.id];
+      dot.hidden = !pos;
+      if (pos) dot.dataset.side = pos.qty > 0 ? 'long' : 'short';
+      if (flash && !lite && !reduceMotion && before && Math.round(g.price) !== before) {
+        last.classList.remove('tick-up', 'tick-down');
+        void last.offsetWidth;
+        last.classList.add(g.price > before ? 'tick-up' : 'tick-down');
       }
     });
-    if (s.customers.some((c) => c.gone)) {
-      s.customers = s.customers.filter((c) => !c.gone);
-      removed = true;
-    }
-    if (removed) renderQueue(); else updateWalkers();
-    renderHud();
-    renderTools();
-    if (s.elapsed >= DAY_SECONDS) endDay();
   }
 
-  function startDay() {
-    if (game.dataset.state === 'idle') s = newGame();
-    s.day += 1;
-    s.elapsed = 0;
-    s.sinceMove = 0;
-    s.energy = 100;
-    s.customers = [];
-    s.promoteLeft = 0;
-    s.nextCustomer = s.day === 1 ? 5 : 1.5;
-    s.today = { sales: 0, revenue: 0, trading: 0, missed: 0, startWorth: netWorth() };
-    s.running = true;
-    s.paused = false;
-    game.dataset.state = 'running';
+  /* ---------- symbol panel ---------- */
+  function renderSymbol() {
+    const g = byId[selected];
+    setText(els.sym, g.sym); setText(els.symName, g.name);
+    if (els.symIcon) els.symIcon.setAttribute('href', `#${g.icon}`);
+    if (els.infoIcon) els.infoIcon.setAttribute('href', `#${g.icon}`);
+    setText(els.infoSym, g.sym); setText(els.infoName, g.name);
+    setText(els.legend, `${g.sym} · ${tf >= 60 ? tf / 60 + 'h' : tf + 'm'} · AWX`);
+    els.open.setAttribute('aria-label', `Open the work: ${g.name}`);
+    renderQuote();
+  }
+
+  function renderQuote() {
+    const g = byId[selected];
+    const ref = prevClose(g);
+    const chg = g.price - ref;
+    setText(els.price, fmt(g.price));
+    setText(els.change, `${signed(chg)} (${pct(chg / ref)})`); setDir(els.change, chg);
+    setText(els.bid, fmt(bidOf(g))); setText(els.ask, fmt(askOf(g)));
+    const s0 = sessionStartOf();
+    let lo = Infinity; let hi = -Infinity; let alo = Infinity; let ahi = -Infinity;
+    for (const c of g.candles) {
+      if (c.l < alo) alo = c.l;
+      if (c.h > ahi) ahi = c.h;
+      if (c.t >= s0) { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }
+    }
+    if (!Number.isFinite(lo)) { lo = g.price; hi = g.price; }
+    setText(els.dayLo, fmt(lo)); setText(els.dayHi, fmt(hi)); setText(els.allLo, fmt(alo)); setText(els.allHi, fmt(ahi));
+    els.dayDot.style.left = `${hi > lo ? ((g.price - lo) / (hi - lo)) * 100 : 50}%`;
+    els.allDot.style.left = `${ahi > alo ? ((g.price - alo) / (ahi - alo)) * 100 : 50}%`;
+    const cells = [['15m', candleAt(g, t - 15).o], ['1h', candleAt(g, t - 60).o], ['3h', candleAt(g, t - 180).o], ['Session', sessionOpenPrice(g)], ['Last close', prevClose(g)], ['All', g.candles[0].o]];
+    const html = cells.map(([label, r0]) => { const r = g.price / r0 - 1; return `<div class="perf-cell" data-dir="${dirOf(r)}"><b>${pct(r)}</b><span>${label}</span></div>`; }).join('');
+    if (els.perf.innerHTML !== html) els.perf.innerHTML = html;
+  }
+
+  function select(id) {
+    if (!byId[id]) return;
+    selected = id;
+    offset = 0;
+    renderSymbol();
+    renderWatch();
+    renderOrderButtons();
+    paint();
+  }
+
+  /* ---------- news ---------- */
+  const newsItems = [];
+  function makeNews() {
+    const g = pick(GOODS);
+    const up = Math.random() < 0.55;
+    const text = (up ? pick(NEWS_UP) : pick(NEWS_DOWN))(g);
+    g.push = (up ? 1 : -1) * g.vol * (0.22 + Math.random() * 0.2);
+    g.anchor *= up ? 1.03 + Math.random() * 0.03 : 0.94 + Math.random() * 0.03;
+    newsItems.unshift({ id: g.id, text, time: t, dir: up ? 'up' : 'down', fresh: true });
+    if (newsItems.length > 6) newsItems.length = 6;
+    renderNews();
+    if (g.id === selected || acct.positions[g.id]) toast(`${g.sym}: ${text}`, up ? 'up' : 'down');
+  }
+
+  function renderNews() {
+    if (!newsItems.length) return;
+    els.news.innerHTML = newsItems.map((n) => `<li data-dir="${n.dir}"${n.fresh ? ' class="news-new"' : ''}><small>${clockOf(n.time)} · ${byId[n.id].sym}</small>${esc(n.text)}</li>`).join('');
+    newsItems.forEach((n) => { n.fresh = false; });
+  }
+
+  /* ---------- account panel ---------- */
+  function renderAccount() {
+    const eq = equity();
+    const upl = openPL();
+    setText(els.cash, rupiah(acct.cash));
+    setText(els.equity, rupiah(eq)); setDir(els.equity, Math.round(eq - acct.sessionStart));
+    setText(els.upl, (Math.round(upl) > 0 ? '+' : '') + rupiah(upl)); setDir(els.upl, Math.round(upl));
+    setText(els.power, rupiah(power()));
+    const ret = eq / acct.sessionStart - 1;
+    setText(els.goal, `${pct(ret)} of +${GOAL * 100}%`);
+    els.goalBar.style.width = `${clamp(Math.abs(ret) / GOAL, 0, 1) * 100}%`;
+    setDir(els.goalBar, ret);
+
+    const ids = Object.keys(acct.positions);
+    setText(els.posCount, String(ids.length));
+    setText(els.histCount, String(acct.history.length));
+    setText(els.worksCount, String(acct.works.size));
+
+    const html = ids.length ? '<div class="acct-head" aria-hidden="true"><span>Symbol</span><span>Side</span><span>Qty</span><span>Avg</span><span>Last</span><span>P/L</span><span></span></div>' + ids.map((id) => {
+      const p = acct.positions[id];
+      const g = byId[id];
+      const pl = p.qty * (markOf(id, p.qty) - p.avg);
+      return `<div class="acct-row" data-dir="${dirOf(Math.round(pl))}"><span><b>${g.sym}</b></span><span><i class="acct-side" data-side="${p.qty > 0 ? 'long' : 'short'}">${p.qty > 0 ? 'Long' : 'Short'}</i></span><span>${Math.abs(p.qty)}</span><span>${fmt(p.avg)}</span><span>${fmt(g.price)}</span><span class="acct-pl">${signed(pl)}</span><button class="pos-close" type="button" data-close="${id}" aria-label="Close ${g.sym} position">Close</button></div>`;
+    }).join('') : '<p class="acct-empty">No open positions. Pick a work in the watchlist, set a quantity, then press Buy or Sell on the chart.</p>';
+    if (els.positions.innerHTML !== html) els.positions.innerHTML = html;
+  }
+
+  function renderHistory() {
+    const html = acct.history.length ? '<div class="acct-head" aria-hidden="true"><span>Symbol</span><span>Side</span><span>Qty</span><span>Price</span><span>Time</span><span>Result</span><span></span></div>' + acct.history.map((h) => `<div class="acct-row"${h.pl !== null ? ` data-dir="${dirOf(Math.round(h.pl))}"` : ''}><span><b>${byId[h.id].sym}</b></span><span><i class="acct-side" data-side="${h.side === 'buy' ? 'long' : 'short'}">${h.side}</i></span><span>${h.qty}</span><span>${fmt(h.price)}</span><span>${clockOf(h.time)}</span><span class="acct-pl">${h.pl !== null ? signed(h.pl) : 'Opened'}</span><span></span></div>`).join('') : '<p class="acct-empty">Your trades will show here.</p>';
+    if (els.history.innerHTML !== html) els.history.innerHTML = html;
+  }
+
+  const worksChips = () => [...acct.works].map((id) => `<button class="works-chip" type="button" data-work="${id}">${iconUse(byId[id].icon)}${esc(byId[id].name)}</button>`).join('');
+  function renderWorks() {
+    const html = acct.works.size ? `<div class="works-list">${worksChips()}</div>` : '<p class="acct-empty">Every work you trade is collected here. Tap one to open the real project or skill.</p>';
+    if (els.works.innerHTML !== html) els.works.innerHTML = html;
+  }
+
+  function renderOrderButtons() {
+    const live = state === 'running';
+    els.buy.disabled = !live;
+    els.sell.disabled = !live;
+    const g = byId[selected];
+    els.buy.setAttribute('aria-label', `Buy ${g.sym} at ${fmt(askOf(g))}`);
+    els.sell.setAttribute('aria-label', `Sell ${g.sym} at ${fmt(bidOf(g))}`);
+  }
+
+  function renderClock() {
+    if (state === 'idle') { setText(els.clock, 'Market closed · opens 09:00'); return; }
+    if (state === 'closed') { setText(els.clock, `Session ${acct.session} closed at 16:00`); return; }
+    const left = SESSION_MIN - (t % SESSION_MIN);
+    setText(els.clock, `S${acct.session} · ${clockOf(t)} · ${left}m to close${state === 'paused' ? ' · paused' : ''}`);
+  }
+
+  function setStatus() {
+    const open = state === 'running';
+    els.status.dataset.open = String(open);
+    setText(els.status.querySelector('span'), open ? 'Market open' : state === 'paused' ? 'Paused' : 'Market closed');
+  }
+
+  function toast(text, dir) {
+    els.toast.textContent = text;
+    if (dir) els.toast.dataset.dir = dir; else delete els.toast.dataset.dir;
+    els.toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 2600);
+  }
+
+  /* ---------- session flow ---------- */
+  function setState(next) {
+    state = next;
+    term.dataset.state = state;
+    setStatus();
+    renderOrderButtons();
+    renderClock();
+  }
+
+  function startSession() {
+    if (state === 'closed') { advanceMinute(); acct.session += 1; }
+    if (equity() < 50000) { acct.cash = START_CASH; toast('Your account ran low, so it was refilled with Rp 1.000.000 of play money.'); }
+    acct.sessionStart = equity();
+    acct.wins = 0; acct.losses = 0; acct.best = null; acct.trades = 0;
     els.overlay.hidden = true;
-    els.pause.innerHTML = '<span class="tool-icon" aria-hidden="true">Ⅱ</span>Pause';
+    els.pause.disabled = false;
     els.pause.setAttribute('aria-pressed', 'false');
-    keeperSays('Waiting for buyers…');
-    toast(s.day === 1 ? 'The stall is open. Buy some stock in the trading app first.' : `Day ${s.day}. Your stock and cash carry over.`);
-    window.clearInterval(timer);
-    timer = window.setInterval(tick, TICK_MS);
-    if (s.day === 1) setPhone(true);
-    renderAll();
+    setText(els.pause, '❚❚ Pause');
+    setState('running');
+    renderAccount();
+    renderSymbol();
+    renderWatch();
+    if (!newsItems.length) makeNews();
+    run();
+    try { els.buy.focus({ preventScroll: true }); } catch { /* ignore */ }
   }
 
-  function endDay() {
-    s.running = false;
-    window.clearInterval(timer);
-    game.dataset.state = 'done';
-    setPhone(false);
-    setUpgrades(false);
-    const change = netWorth() - s.today.startWorth;
-    els.overlayKicker.textContent = `End of day ${s.day}`;
-    els.overlayTitle.textContent = change >= 0 ? `Net worth up ${rupiah(change)}.` : `Net worth down ${rupiah(-change)}.`;
-    els.overlayText.textContent = `${s.today.sales} sold to customers for ${rupiah(s.today.revenue)}, ${s.today.trading >= 0 ? 'trading profit' : 'trading loss'} ${rupiah(Math.abs(s.today.trading))}, ${s.today.missed} customers missed. ${s.found.size} of ${GOODS.length} works found.`;
-    els.results.hidden = s.found.size === 0;
-    els.results.innerHTML = [...s.found].map((id) => `<button type="button" class="result-chip" data-open-good="${id}">${goodIcon(byId[id], 'found-icon')}<span>See ${byId[id].name}</span></button>`).join('');
-    els.start.innerHTML = `Open day ${s.day + 1} <span>→</span>`;
+  function endSession() {
+    Object.keys(acct.positions).forEach((id) => closePosition(id, 'bell'));
+    stop();
+    setState('closed');
+    els.pause.disabled = true;
+    renderAccount(); renderHistory(); renderWorks();
+    const eq = equity();
+    const pl = eq - acct.sessionStart;
+    const ret = pl / acct.sessionStart;
+    const beat = ret >= GOAL;
+    const closed = acct.wins + acct.losses;
+    els.oKicker.textContent = `Session ${acct.session} · closing bell`;
+    els.oTitle.textContent = beat ? 'Goal reached. Session beaten.' : Math.round(pl) > 0 ? 'Closed in profit.' : Math.round(pl) < 0 ? 'A red session. Try again.' : 'A flat session.';
+    els.oText.textContent = beat
+      ? `You grew the account by ${pct(ret)}. Open positions were closed at the bell, and every work you traded is below.`
+      : `The goal was +${GOAL * 100}%. Open positions were closed at the bell and your balance carries over. Open any work you traded to see the real thing.`;
+    els.results.innerHTML = `
+      <div><span>Session P/L</span><strong data-dir="${dirOf(Math.round(pl))}">${signed(pl)}</strong></div>
+      <div><span>Return</span><strong data-dir="${dirOf(Math.round(pl))}">${pct(ret)}</strong></div>
+      <div><span>Win rate</span><strong>${closed ? Math.round((acct.wins / closed) * 100) + '%' : '-'}</strong></div>
+      <div><span>Trades</span><strong>${acct.trades}</strong></div>
+      <div><span>Best trade</span><strong data-dir="${acct.best ? dirOf(Math.round(acct.best.pl)) : ''}">${acct.best ? `${byId[acct.best.id].sym} ${signed(acct.best.pl)}` : '-'}</strong></div>
+      <div><span>Balance</span><strong>${rupiah(eq)}</strong></div>
+      ${acct.works.size ? `<div class="works-list">${worksChips()}</div>` : ''}`;
+    els.results.hidden = false;
+    els.start.innerHTML = `Open session ${acct.session + 1} <span aria-hidden="true">→</span>`;
     els.overlay.hidden = false;
-    s.customers = [];
-    renderAll();
+    paint();
   }
 
-  function setPaused(paused) {
-    if (!s.running) return;
-    s.paused = paused;
-    game.dataset.state = paused ? 'paused' : 'running';
-    els.pause.innerHTML = `<span class="tool-icon" aria-hidden="true">${paused ? '▶' : 'Ⅱ'}</span>${paused ? 'Resume' : 'Pause'}`;
-    els.pause.setAttribute('aria-pressed', String(paused));
-    renderAll();
+  function togglePause() {
+    if (state === 'running') { stop(); setState('paused'); }
+    else if (state === 'paused') { setState('running'); run(); }
+    else return;
+    els.pause.setAttribute('aria-pressed', String(state === 'paused'));
+    setText(els.pause, state === 'paused' ? '▶ Resume' : '❚❚ Pause');
   }
 
-  function setPhone(open) {
-    els.phone.hidden = !open;
-    els.phoneOpen.setAttribute('aria-expanded', String(open));
-    if (open) { setUpgrades(false); renderMarket(); }
-  }
-
-  function setUpgrades(open) {
-    els.upgrades.hidden = !open;
-    els.upgradeOpen.setAttribute('aria-expanded', String(open));
-    if (open) { setPhone(false); renderUpgrades(); }
-  }
-
-  function openGood(id) {
-    const g = byId[id];
-    if (!g || typeof window.openModal !== 'function') return;
-    if (s.running && !s.paused) setPaused(true);
-    window.openModal(g.open[0], g.open[1]);
-  }
-
-  /* ---------- Events ---------- */
-  els.start.addEventListener('click', startDay);
-  els.pause.addEventListener('click', () => setPaused(!s.paused));
-  els.close.addEventListener('click', () => { if (s.running) endDay(); });
-  els.phoneOpen.addEventListener('click', () => setPhone(els.phone.hidden));
-  els.phoneClose.addEventListener('click', () => { setPhone(false); els.phoneOpen.focus(); });
-  els.upgradeOpen.addEventListener('click', () => setUpgrades(els.upgrades.hidden));
-  els.upgradeClose.addEventListener('click', () => { setUpgrades(false); els.upgradeOpen.focus(); });
-  els.promote.addEventListener('click', () => {
-    if (els.promote.disabled) return;
-    s.cash -= 30000;
-    s.energy -= 20;
-    s.promoteLeft = 20;
-    toast('Promotion running. Twice as many customers for 20 seconds.');
-    renderAll();
-  });
-
-  game.addEventListener('click', (event) => {
-    const t = event.target;
-    if (!(t instanceof Element)) return;
-    const tradeBtn = t.closest('[data-trade]');
-    if (tradeBtn) { trade(tradeBtn.dataset.trade, tradeBtn.dataset.qty); return; }
-    const pickBtn = t.closest('[data-pick]');
-    if (pickBtn) { s.selected = pickBtn.dataset.pick; renderMarket(); return; }
-    const stockBtn = t.closest('[data-stock]');
-    if (stockBtn) {
-      const g = byId[stockBtn.dataset.stock];
-      if (!s.running) { if (s.found.has(g.id)) openGood(g.id); return; }
-      if (unlocked(g)) { s.selected = g.id; setPhone(true); }
-      else toast(`${g.name} unlocks at level ${g.unlock}. Sell more to level up.`);
-      return;
+  /* ---------- clock ---------- */
+  function tick() {
+    if (state !== 'running' || !inView || document.hidden) return;
+    let minuteClosed = false;
+    for (let s = 0; s < speed; s++) {
+      GOODS.forEach(move);
+      step += 1;
+      if (step < STEPS_PER_MIN) continue;
+      step = 0;
+      minuteClosed = true;
+      if ((t + 1) % SESSION_MIN === 0) { renderQuote(); renderWatch(true); endSession(); return; }
+      advanceMinute();
+      if (SESSION_MIN - (t % SESSION_MIN) === 15) toast('15 minutes to the closing bell. Open positions close at 16:00.');
+      newsCountdown -= 1;
+      if (newsCountdown <= 0) { makeNews(); newsCountdown = 22 + Math.floor(Math.random() * 30); }
     }
-    const upBtn = t.closest('[data-upgrade]');
-    if (upBtn) {
-      const u = UPGRADES.find((x) => x.id === upBtn.dataset.upgrade);
-      if (u && !s.owned.has(u.id) && s.cash >= u.cost) { s.cash -= u.cost; s.owned.add(u.id); toast(`${u.name} installed.`); renderAll(); }
-      return;
+    frame += 1;
+    renderQuote();
+    renderAccount();
+    renderOrderButtons();
+    if (minuteClosed) { renderWatch(true); renderClock(); if (!els.history.hidden) renderHistory(); }
+    else if (frame % 2 === 0) renderWatch(false);
+    paint();
+  }
+
+  function run() { if (!timer) timer = setInterval(tick, TICK_MS); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  /* ---------- chart ---------- */
+  const cv = els.canvas;
+  let ctx = null;
+  try { ctx = cv && cv.getContext ? cv.getContext('2d') : null; } catch { ctx = null; }
+  let W = 0; let H = 0; let dpr = 1;
+  const cssVar = (name, fallback) => (getComputedStyle(term).getPropertyValue(name).trim() || fallback);
+  const C = {
+    up: cssVar('--c-up', '#c8ff3c'), down: cssVar('--c-down', '#ff7a59'), grid: cssVar('--c-grid', 'rgba(255,255,255,.05)'), axis: cssVar('--c-axis', '#6b7266'),
+    text: cssVar('--c-text', '#a3a99c'), strong: cssVar('--c-strong', '#f5f2ea'), ma: cssVar('--c-ma', 'rgba(245,242,234,.6)'), zone: cssVar('--c-zone', '#c8ff3c'),
+    level: cssVar('--c-level', '#e6c35c'), trend: cssVar('--c-trend', '#f5f2ea'), bg: cssVar('--c-bg', '#0a0b0a'), tip: '#2a2f27',
+  };
+  const AXIS_W = 66;
+  const TIME_H = 22;
+  let geo = null;
+  let top = 84;           // first pixel row below the legend and the order box
+  const legendEl = term.querySelector('.term-legend');
+  const orderEl = term.querySelector('.term-order');
+
+  function resize() {
+    if (!cv) return;
+    const rect = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
+    W = Math.max(1, Math.round(rect.width));
+    H = Math.max(1, Math.round(rect.height));
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    const floating = orderEl && getComputedStyle(orderEl).position === 'absolute';
+    const under = floating ? orderEl : legendEl;
+    top = under ? Math.min(H * 0.4, Math.max(36, under.offsetTop + under.offsetHeight + 10 - cv.offsetTop)) : 84;
+    paint();
+  }
+
+  function aggregate(g) {
+    const out = [];
+    let cur = null;
+    for (const c of g.candles) {
+      const key = Math.floor(c.t / tf);
+      if (!cur || cur.k !== key) { cur = { k: key, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v }; out.push(cur); }
+      else { if (c.h > cur.h) cur.h = c.h; if (c.l < cur.l) cur.l = c.l; cur.c = c.c; cur.v += c.v; }
     }
-    const customer = t.closest('[data-customer]');
-    if (customer) { serve(Number(customer.dataset.customer)); return; }
-    const good = t.closest('[data-open-good]');
-    if (good) openGood(good.dataset.openGood);
+    return out;
+  }
+
+  function niceStep(span, count) {
+    const raw = span / count;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / mag;
+    return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag;
+  }
+
+  function layout() {
+    const g = byId[selected];
+    const all = aggregate(g);
+    const count = range ? Math.min(range, all.length) : all.length;
+    offset = clamp(offset, 0, Math.max(0, all.length - count));
+    const end = all.length - Math.round(offset);
+    const vis = all.slice(Math.max(0, end - count), end);
+        const plotL = 0; const plotR = W - AXIS_W; const plotT = top; const plotB = H - TIME_H;
+    const volH = showVol ? Math.round((plotB - plotT) * 0.16) : 0;
+    const priceB = plotB - volH - (showVol ? 6 : 0);
+    const stepX = (plotR - plotL - 10) / Math.max(count, 1);
+    const firstKey = vis.length ? vis[0].k : 0;
+    let lo = Infinity; let hi = -Infinity; let vmax = 0;
+    vis.forEach((c) => { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; if (c.v > vmax) vmax = c.v; });
+    if (!Number.isFinite(lo)) { lo = g.price * 0.98; hi = g.price * 1.02; }
+    const pad = (hi - lo) * 0.08 || g.price * 0.01;
+    lo -= pad; hi += pad;
+    const y = (p) => priceB - ((p - lo) / (hi - lo)) * (priceB - plotT);
+    const pOf = (py) => lo + ((priceB - py) / (priceB - plotT)) * (hi - lo);
+    const xKey = (k) => plotL + (k - firstKey + 0.5) * stepX;
+    const xT = (time) => plotL + (time / tf - firstKey) * stepX;
+    const tOf = (px) => ((px - plotL) / stepX + firstKey) * tf;
+    geo = { g, all, vis, count, plotL, plotR, plotT, plotB, priceB, volH, stepX, firstKey, lo, hi, vmax, y, pOf, xKey, xT, tOf };
+    return geo;
+  }
+
+  function draw() {
+    if (!W || !H) return;
+    const L = layout();
+    if (!ctx) return;
+    const { g, all, vis, plotL, plotR, plotT, plotB, priceB, volH, stepX, firstKey, lo, hi, vmax, y, pOf, xKey, xT } = L;
+    const drawings = acct.drawings[selected] || [];
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 1;
+
+    // grid and price axis
+    const ps = niceStep(hi - lo, Math.max(3, Math.round((priceB - plotT) / 56)));
+    ctx.strokeStyle = C.grid; ctx.fillStyle = C.text; ctx.textAlign = 'left';
+    for (let p = Math.ceil(lo / ps) * ps; p <= hi; p += ps) {
+      const yy = Math.round(y(p)) + 0.5;
+      if (yy < plotT || yy > priceB) continue;
+      ctx.beginPath(); ctx.moveTo(plotL, yy); ctx.lineTo(plotR, yy); ctx.stroke();
+      ctx.fillText(fmt(p), plotR + 8, yy);
+    }
+    // time axis and session breaks
+    const every = Math.max(1, Math.ceil(72 / stepX));
+    ctx.textAlign = 'center';
+    vis.forEach((c) => {
+      const time = c.k * tf;
+      const xx = Math.round(xKey(c.k)) + 0.5;
+      if (time % SESSION_MIN === 0) {
+        ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = C.axis;
+        ctx.beginPath(); ctx.moveTo(Math.round(xKey(c.k) - stepX / 2) + 0.5, plotT); ctx.lineTo(Math.round(xKey(c.k) - stepX / 2) + 0.5, plotB); ctx.stroke();
+        ctx.restore();
+      }
+      if (c.k % every !== 0) return;
+      ctx.strokeStyle = C.grid;
+      ctx.beginPath(); ctx.moveTo(xx, plotT); ctx.lineTo(xx, plotB); ctx.stroke();
+      if (xx > 24 && xx < plotR - 24) { ctx.fillStyle = C.text; const n = sessionOf(time) - HISTORY_SESSIONS + 1; ctx.fillText(time % SESSION_MIN === 0 && n >= 1 ? `S${n} open` : clockOf(time), xx, plotB + TIME_H / 2); }
+    });
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(plotL, plotT - 4, plotR - plotL, plotB - plotT + 4); ctx.clip();
+
+    // zones sit under the candles
+    drawings.concat(draft && draft.type === 'zone' ? [draft] : []).forEach((d) => {
+      if (d.type !== 'zone') return;
+      const x1 = xT(Math.min(d.t1, d.t2)); const x2 = xT(Math.max(d.t1, d.t2));
+      const y1 = y(Math.max(d.p1, d.p2)); const y2 = y(Math.min(d.p1, d.p2));
+      ctx.globalAlpha = 0.13; ctx.fillStyle = C.zone; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+      ctx.globalAlpha = 0.6; ctx.strokeStyle = C.zone; ctx.strokeRect(Math.round(x1) + 0.5, Math.round(y1) + 0.5, Math.round(x2 - x1), Math.round(y2 - y1));
+      ctx.globalAlpha = 1;
+    });
+
+    const bw = Math.max(1, Math.floor(stepX * 0.68));
+    if (showVol && vmax) {
+      ctx.globalAlpha = 0.3;
+      vis.forEach((c) => {
+        const h = Math.max(1, (c.v / vmax) * volH);
+        ctx.fillStyle = c.c >= c.o ? C.up : C.down;
+        ctx.fillRect(Math.round(xKey(c.k)) - Math.floor(bw / 2), plotB - h, bw, h);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    vis.forEach((c) => {
+      const xx = Math.round(xKey(c.k));
+      ctx.fillStyle = c.c >= c.o ? C.up : C.down;
+      const yH = Math.round(y(c.h)); const yL = Math.round(y(c.l));
+      ctx.fillRect(xx, yH, 1, Math.max(1, yL - yH));
+      const yO = y(c.o); const yC = y(c.c);
+      ctx.fillRect(xx - Math.floor(bw / 2), Math.round(Math.min(yO, yC)), bw, Math.max(1, Math.round(Math.abs(yO - yC))));
+    });
+
+    if (showMA && vis.length) {
+      const start = all.indexOf(vis[0]);
+      ctx.strokeStyle = C.ma; ctx.lineWidth = 1.4; ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < vis.length; i++) {
+        const j = start + i;
+        if (j < MA_LEN - 1) continue;
+        let sum = 0;
+        for (let k = j - MA_LEN + 1; k <= j; k++) sum += all[k].c;
+        const px = xKey(vis[i].k); const py = y(sum / MA_LEN);
+        if (started) ctx.lineTo(px, py); else { ctx.moveTo(px, py); started = true; }
+      }
+      ctx.stroke(); ctx.lineWidth = 1;
+    }
+
+    drawings.concat(draft && draft.type === 'trend' ? [draft] : []).forEach((d) => {
+      if (d.type !== 'trend') return;
+      ctx.strokeStyle = C.trend; ctx.fillStyle = C.trend; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xT(d.t1), y(d.p1)); ctx.lineTo(xT(d.t2), y(d.p2)); ctx.stroke();
+      [[d.t1, d.p1], [d.t2, d.p2]].forEach(([tt, pp]) => { ctx.beginPath(); ctx.arc(xT(tt), y(pp), 2.5, 0, Math.PI * 2); ctx.fill(); });
+      ctx.lineWidth = 1;
+    });
+
+    (acct.marks[selected] || []).forEach((m) => {
+      const px = xT(m.t); const py = y(m.price);
+      if (px < plotL - 10 || px > plotR + 10) return;
+      ctx.fillStyle = m.side === 'buy' ? C.up : C.down;
+      ctx.beginPath();
+      if (m.side === 'buy') { ctx.moveTo(px, py + 5); ctx.lineTo(px - 5, py + 13); ctx.lineTo(px + 5, py + 13); }
+      else { ctx.moveTo(px, py - 5); ctx.lineTo(px - 5, py - 13); ctx.lineTo(px + 5, py - 13); }
+      ctx.closePath(); ctx.fill();
+    });
+    ctx.restore();
+
+    // lines that carry a tag on the price axis
+    const tag = (price, color, text) => {
+      const yy = Math.round(y(price));
+      if (yy < plotT - 8 || yy > priceB + 8) return;
+      ctx.fillStyle = color; ctx.fillRect(plotR + 2, yy - 9, AXIS_W - 4, 18);
+      ctx.fillStyle = C.bg; ctx.textAlign = 'left'; ctx.fillText(text || fmt(price), plotR + 7, yy + 0.5);
+    };
+    const hline = (price, color, dash, label) => {
+      const yy = Math.round(y(price)) + 0.5;
+      if (yy < plotT || yy > priceB) return;
+      ctx.save(); ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(plotL, yy); ctx.lineTo(plotR, yy); ctx.stroke(); ctx.restore();
+      if (label) { ctx.fillStyle = color; ctx.textAlign = 'right'; ctx.fillText(label, plotR - 6, yy - 9); }
+    };
+    drawings.forEach((d) => { if (d.type === 'hline') { hline(d.p, C.level, [], ''); tag(d.p, C.level); } });
+    if (draft && draft.type === 'hline') { hline(draft.p, C.level, [4, 3], ''); tag(draft.p, C.level); }
+    const pos = acct.positions[selected];
+    if (pos) {
+      const pl = pos.qty * (markOf(selected, pos.qty) - pos.avg);
+      const col = pos.qty > 0 ? C.up : C.down;
+      hline(pos.avg, col, [6, 4], `${pos.qty > 0 ? 'LONG' : 'SHORT'} ${Math.abs(pos.qty)} @ ${fmt(pos.avg)}  ${signed(pl)}`);
+      tag(pos.avg, col);
+    }
+    const last = vis[vis.length - 1];
+    if (last && offset < 1) {
+      const col = last.c >= last.o ? C.up : C.down;
+      hline(g.price, col, [2, 3], '');
+      tag(g.price, col);
+    }
+
+    // crosshair
+    const k = hover ? Math.floor((hover.x - plotL) / stepX) + firstKey : null;
+    if (hover && tool === 'cursor' && hover.x < plotR && hover.y > plotT && hover.y < plotB) {
+      ctx.save(); ctx.strokeStyle = C.axis; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(Math.round(hover.x) + 0.5, plotT); ctx.lineTo(Math.round(hover.x) + 0.5, plotB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(plotL, Math.round(hover.y) + 0.5); ctx.lineTo(plotR, Math.round(hover.y) + 0.5); ctx.stroke();
+      ctx.restore();
+      if (hover.y < priceB) { ctx.fillStyle = C.tip; ctx.fillRect(plotR + 2, hover.y - 9, AXIS_W - 4, 18); ctx.fillStyle = C.strong; ctx.textAlign = 'left'; ctx.fillText(fmt(pOf(hover.y)), plotR + 7, hover.y + 0.5); }
+      ctx.fillStyle = C.tip; ctx.fillRect(hover.x - 26, plotB + 2, 52, TIME_H - 4);
+      ctx.fillStyle = C.strong; ctx.textAlign = 'center'; ctx.fillText(clockOf(k * tf), hover.x, plotB + TIME_H / 2);
+    }
+
+    // legend values follow the crosshair
+    const shown = (hover && tool === 'cursor' && vis.find((c) => c.k === k)) || last;
+    if (shown) {
+      const d = shown.c - shown.o;
+      const html = `O <b>${fmt(shown.o)}</b> H <b>${fmt(shown.h)}</b> L <b>${fmt(shown.l)}</b> C <b>${fmt(shown.c)}</b> <b>${signed(d)} (${pct(d / shown.o)})</b>`;
+      if (els.ohlc.innerHTML !== html) els.ohlc.innerHTML = html;
+      setDir(els.ohlc, d);
+    }
+  }
+
+  // draw at most once per frame, and only while the terminal is on screen
+  function paint() {
+    pending = true;
+    if (raf || !ctx || typeof window.requestAnimationFrame !== 'function') return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (!inView || document.hidden) return;
+      pending = false;
+      draw();
+    });
+  }
+
+  /* ---------- pointer: crosshair, scroll back and drawing ---------- */
+  let drag = null;
+  const local = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const NAMES = { hline: 'Price line', trend: 'Trend line', zone: 'Zone' };
+
+  if (cv) {
+    cv.addEventListener('pointermove', (e) => {
+      const pt = local(e);
+      if (e.pointerType === 'mouse') hover = pt;
+      if (drag && geo) {
+        if (drag.kind === 'pan') offset = clamp(drag.offset + (pt.x - drag.x) / geo.stepX, 0, Math.max(0, geo.all.length - geo.count));
+        else if (draft && draft.type === 'hline') draft.p = Math.round(geo.pOf(pt.y));
+        else if (draft) { draft.t2 = geo.tOf(pt.x); draft.p2 = Math.round(geo.pOf(pt.y)); }
+      }
+      paint();
+    });
+    cv.addEventListener('pointerleave', () => { hover = null; paint(); });
+    cv.addEventListener('pointerdown', (e) => {
+      if (!geo || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const pt = local(e);
+      if (pt.x > geo.plotR || pt.y < geo.plotT || pt.y > geo.priceB) return;
+      if (tool === 'cursor') drag = { kind: 'pan', x: pt.x, offset };
+      else {
+        const tt = geo.tOf(pt.x); const pp = Math.round(geo.pOf(pt.y));
+        draft = tool === 'hline' ? { type: 'hline', p: pp } : { type: tool, t1: tt, p1: pp, t2: tt, p2: pp };
+        drag = { kind: 'draw' };
+      }
+      try { cv.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      paint();
+    });
+    const finish = (e) => {
+      if (drag && drag.kind === 'draw' && draft && e.type === 'pointerup') {
+        const tiny = draft.type !== 'hline' && Math.abs(geo.xT(draft.t1) - geo.xT(draft.t2)) < 6 && Math.abs(geo.y(draft.p1) - geo.y(draft.p2)) < 6;
+        if (!tiny) {
+          (acct.drawings[selected] = acct.drawings[selected] || []).push(draft);
+          toast(`${NAMES[draft.type]} added on ${byId[selected].sym}.`);
+        } else toast(`Drag on the chart to draw a ${NAMES[draft.type].toLowerCase()}.`);
+      }
+      draft = null; drag = null; paint();
+    };
+    cv.addEventListener('pointerup', finish);
+    cv.addEventListener('pointercancel', finish);
+  }
+
+  /* ---------- controls ---------- */
+  const press = (list, match) => list.forEach((b) => b.setAttribute('aria-pressed', String(match(b))));
+  const openWork = (id) => { const g = byId[id]; if (g && typeof window.openModal === 'function') window.openModal(g.open[0], g.open[1]); };
+
+  function showTab(id) {
+    const map = { 'tab-pos': els.positions, 'tab-hist': els.history, 'tab-works': els.works };
+    Object.entries(map).forEach(([tabId, panel]) => {
+      const on = tabId === id;
+      const tab = $(`#${tabId}`);
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+    renderHistory(); renderWorks();
+  }
+
+  term.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || !term.contains(b)) return;
+    if (b.dataset.sym) { select(b.dataset.sym); return; }
+    if (b.dataset.tf) { tf = Number(b.dataset.tf); offset = 0; press($$('[data-tf]'), (x) => x === b); renderSymbol(); paint(); return; }
+    if (b.dataset.range !== undefined) { range = Number(b.dataset.range); offset = 0; press($$('[data-range]'), (x) => x === b); paint(); return; }
+    if (b.dataset.speed) { speed = Number(b.dataset.speed); press($$('[data-speed]'), (x) => x === b); return; }
+    if (b.dataset.tool) { tool = b.dataset.tool; term.dataset.tool = tool; press($$('[data-tool]'), (x) => x === b); hover = null; paint(); return; }
+    if (b.dataset.close) { closePosition(b.dataset.close); renderHistory(); renderWorks(); return; }
+    if (b.dataset.work) { openWork(b.dataset.work); return; }
+    switch (b.id) {
+      case 'term-start': startSession(); break;
+      case 'term-pause': togglePause(); break;
+      case 'term-buy': trade(selected, 'buy', Number(els.qty.value)); renderHistory(); renderWorks(); break;
+      case 'term-sell': trade(selected, 'sell', Number(els.qty.value)); renderHistory(); renderWorks(); break;
+      case 'term-ma': showMA = !showMA; b.setAttribute('aria-pressed', String(showMA)); paint(); break;
+      case 'term-vol': showVol = !showVol; b.setAttribute('aria-pressed', String(showVol)); paint(); break;
+      case 'term-live': offset = 0; paint(); break;
+      case 'term-clear': {
+        const n = (acct.drawings[selected] || []).length;
+        acct.drawings[selected] = [];
+        toast(n ? `Cleared ${n} drawing${n > 1 ? 's' : ''} on ${byId[selected].sym}.` : `No drawings on ${byId[selected].sym} yet. Pick a tool and drag on the chart.`);
+        paint(); break;
+      }
+      case 'term-open': openWork(selected); break;
+      case 'term-symbol-btn': els.watch.querySelector(`[data-sym="${selected}"]`)?.focus(); break;
+      case 'tab-pos': case 'tab-hist': case 'tab-works': showTab(b.id); break;
+      default: break;
+    }
   });
 
-  game.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    if (!els.phone.hidden) { setPhone(false); els.phoneOpen.focus(); }
-    else if (!els.upgrades.hidden) { setUpgrades(false); els.upgradeOpen.focus(); }
+  term.querySelector('.acct-tabs')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const tabs = $$('.acct-tab');
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    next.focus(); showTab(next.id); e.preventDefault();
   });
 
+  els.qty.addEventListener('change', () => { els.qty.value = String(clamp(Math.floor(Number(els.qty.value)) || 1, 1, 999)); });
+
+  /* ---------- start up ---------- */
+  seed();
+  buildWatch();
+  renderSymbol();
+  renderWatch();
+  renderAccount();
+  renderHistory();
+  renderWorks();
+  setState('idle');
+  term.dataset.tool = tool;
+
+  if (cv) {
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv);
+    else window.addEventListener('resize', resize);
+    resize();
+  }
   if ('IntersectionObserver' in window) {
-    const watch = new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; }, { threshold: 0.15 });
-    watch.observe(game);
-  } else {
-    inView = true;
-  }
+    new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; if (inView && pending) paint(); }, { rootMargin: '120px 0px' }).observe(term);
+  } else inView = true;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && pending) paint(); });
+  paint();
 
-  s = newGame();
-  renderAll();
+  // a small handle for tests
+  term.awx = { tick, acct, byId, equity, power, draw, layout, get t() { return t; }, get state() { return state; } };
 })();

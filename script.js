@@ -384,14 +384,14 @@ const languageDetails = {
   },
   css: {
     kicker: 'Language / 02', title: 'CSS', labels: LANG_LABELS,
-    description: 'Layouts, themes and animation. This portfolio, with its light and dark themes, section animations and the Play game, is styled in plain CSS, and so is the Risol Primadona website.',
+    description: 'Layouts, themes and animation. This portfolio, with its light and dark themes, section animations and the Play trading terminal, is styled in plain CSS, and so is the Risol Primadona website.',
     role: 'Front-End Web Development (Dicoding / RevoU)', focus: 'Responsive layouts, themes and animation', year: 'May 2025',
     quote: 'Clean interfaces make complex work feel simple.',
     links: [repo('My-portofolio', 'My-portofolio: this site'), repo('Web-Risol-Primadona', 'Web-Risol-Primadona')]
   },
   js: {
     kicker: 'Language / 03', title: 'JavaScript', labels: LANG_LABELS,
-    description: 'Interactivity on the web, from the Risol Primadona website to everything that moves on this portfolio, including the stall-and-trading game.',
+    description: 'Interactivity on the web, from the Risol Primadona website to everything that moves on this portfolio, including the trading terminal game.',
     role: 'Full-Stack JavaScript (RevoU Masterclass)', focus: 'Interactive web pages and small games', year: 'May 2025',
     quote: 'Building end-to-end systems that solve real daily problems.',
     links: [repo('Web-Risol-Primadona', 'Web-Risol-Primadona'), repo('My-portofolio', 'My-portofolio: this site')]
@@ -553,6 +553,8 @@ function openModal(group, key) {
   modalCard.scrollTop = 0;
   window.setTimeout(() => $('.modal-close', modal)?.focus(), 50);
 }
+
+window.openModal = openModal;
 
 function stepModal(direction) {
   const keys = Object.keys(groups[state.group] || {});
