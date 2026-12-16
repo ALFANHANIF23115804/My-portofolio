@@ -14,20 +14,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>document.documentElement.classList.add('js');document.documentElement.classList.add('show-intro');</script>
-    <link rel="stylesheet" href="style.css?v=20" />
+    <link rel="stylesheet" href="style.css?v=21" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
     <div class="intro-screen" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
       <div class="intro-glow" aria-hidden="true"></div>
+      <canvas class="intro-sea" aria-hidden="true"></canvas>
       <div class="intro-inner">
         <p class="intro-kicker"><span class="brand-mark">AH</span> Alfan Hanif Dwi Putra · Portfolio</p>
-        <h2 class="welcome-title" id="intro-title"><span class="intro-word">Welcome<em>.</em></span></h2>
+        <h2 class="welcome-title" id="intro-title" aria-label="Welcome"><span class="intro-word" aria-hidden="true"><span class="wave-letter" style="--i:0">W</span><span class="wave-letter" style="--i:1">e</span><span class="wave-letter" style="--i:2">l</span><span class="wave-letter" style="--i:3">c</span><span class="wave-letter" style="--i:4">o</span><span class="wave-letter" style="--i:5">m</span><span class="wave-letter" style="--i:6">e</span><em class="wave-letter" style="--i:7">.</em></span></h2>
         <p class="intro-text">Thanks for stopping by. Turn your sound on, take your time, and have a look around.</p>
+        <ul class="intro-chips" aria-label="Inside this portfolio"><li style="--i:0">Projects</li><li style="--i:1">Certificates</li><li style="--i:2">Experience</li><li style="--i:3">A pixel mini game</li></ul>
         <div class="intro-actions">
           <button class="button button-primary intro-enter" type="button" data-intro="enter">Enter <span aria-hidden="true">♪</span></button>
         </div>
-        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music starts when you enter. Pause or mute it any time in the corner.</p>
+        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music starts when you enter. <span class="intro-key" aria-hidden="true">or press <kbd>Enter</kbd></span></p>
       </div>
     </div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -549,6 +551,7 @@
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
     <script src="script.js?v=13"></script>
+    <script src="intro.js?v=1" defer></script>
     <script src="music.js?v=3"></script>
     <script src="game.js?v=5"></script>
   </body>

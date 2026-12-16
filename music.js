@@ -227,7 +227,15 @@
       };
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else window.setTimeout(done, 900);
     };
-    enter?.addEventListener('click', leave);
+    let left = false;
+    const leaveOnce = () => { if (left) return; left = true; document.removeEventListener('keydown', onKey); leave(); };
+    const onKey = (event) => {
+      if (event.key !== 'Enter' || event.target === enter) return;
+      event.preventDefault();
+      leaveOnce();
+    };
+    enter?.addEventListener('click', leaveOnce);
+    document.addEventListener('keydown', onKey);
     window.setTimeout(() => enter?.focus(), 60);
   }
 })();

@@ -1211,3 +1211,43 @@ html.show-intro .intro-screen { overflow-y: auto; overscroll-behavior: contain; 
   .street-walker { left: var(--rest, 50%); animation: none; }
   .street-walker .person, .street-walker .legs-a, .street-walker .legs-b { animation: none; }
 }
+
+/* ------------------------------------------------------------------
+   Welcome screen: pixel sea (v21)
+   ------------------------------------------------------------------ */
+.intro-sea { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
+.intro-sea { animation: sea-in 1.4s var(--ease-out) backwards; }
+@keyframes sea-in { from { opacity: 0; } to { opacity: 1; } }
+html.show-intro .intro-screen { align-items: start; place-items: start center; padding-top: clamp(72px, 13vh, 150px); }
+.intro-glow { z-index: 0; opacity: .7; }
+.intro-inner { z-index: 1; }
+.welcome-title { text-shadow: 0 8px 40px color-mix(in srgb, var(--bg-deep) 70%, transparent); }
+.intro-word { overflow: visible; }
+.wave-letter { display: inline-block; animation: letter-rise .9s var(--ease-out) calc(.25s + var(--i) * 70ms) backwards, letter-wave 3.2s ease-in-out calc(1.4s + var(--i) * 120ms) infinite; }
+@keyframes letter-rise { from { opacity: 0; translate: 0 60px; rotate: 8deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+@keyframes letter-wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.06em); } }
+.intro-text { margin-bottom: 22px; }
+.intro-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 30px; padding: 0; list-style: none; }
+.intro-chips li { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--bg-deep) 55%, transparent); color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: rise-in .7s var(--ease-out) calc(.75s + var(--i) * 90ms) backwards; }
+.intro-chips li:first-child { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent-ink); }
+.intro-note { flex-wrap: wrap; justify-content: center; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--bg-deep) 60%, transparent); }
+.intro-key { color: var(--subtle); }
+.intro-key kbd { padding: 2px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; color: var(--text); font-family: var(--mono); font-size: 11px; }
+@media (max-width: 560px) {
+  html.show-intro .intro-screen { padding: 56px 18px 24px; }
+  .intro-kicker { margin-bottom: 20px; font-size: 9px; }
+  .welcome-title { font-size: clamp(64px, 19vw, 96px); margin-bottom: 14px; }
+  .intro-text { font-size: 15px; margin-bottom: 16px; }
+  .intro-chips { margin-bottom: 20px; }
+  .intro-chips li { font-size: 10px; padding: 6px 10px; }
+  .intro-key { display: none; }
+  .intro-glow { display: none; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  html.show-intro .intro-screen { padding-top: 28px; }
+  .welcome-title { font-size: 72px; margin-bottom: 8px; }
+  .intro-kicker, .intro-chips { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave-letter, .intro-chips li, .intro-sea { animation: none; }
+}
