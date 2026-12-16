@@ -1,50 +1,24 @@
+/* ------------------------------------------------------------------
+   Content for the detail modal
+   ------------------------------------------------------------------ */
 const projectDetails = {
   getuk: {
     kicker: 'Project notes / 01',
     title: 'Getuk Gondok',
-    description: 'A responsive souvenir e-commerce experience built for Getuk Gondok Hj. Sri Rahayu in Magelang, connecting an easy-to-navigate catalog with category filtering, interactive shopping cart, pickup location selection, and direct order flow.',
+    description: 'A responsive souvenir e-commerce experience built for Getuk Gondok Hj. Sri Rahayu in Magelang, connecting an easy-to-navigate catalog with category filtering, an interactive shopping cart, pickup location selection, and a direct order flow.',
     role: 'Front-end developer',
     focus: 'E-commerce / UI systems',
     year: 'Jun–Jul 2026',
     quote: 'The best interface is the one that lets the owner focus on the business, not the dashboard.',
     images: [
-      {
-        src: 'Gambar2/2026-05-20.png',
-        caption: '01 / Landing Page & Pricelist — Tampilan utama website Getuk Gondok Hj. Sri Rahayu'
-      },
-      {
-        src: 'Gambar2/2026-05-20 (5).png',
-        caption: '02 / Katalog Produk — Fitur pencarian, filter kategori (Traditional, Premium, Box, Deluxe) & floating bar'
-      },
-      {
-        src: 'Gambar2/Capture.PNG',
-        caption: '04 / Struktur Navigasi Katalog — Pemetaan alur klik dari header menu menuju katalog produk'
-      },
-      {
-        src: 'getuk-gondok.jpg',
-        caption: '05 / Brand Identity — Logo asli Getuk Gondok Hj. Sri Rahayu'
-      },
-      {
-        src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.30.jpeg',
-        altSrcs: ['Gambar2/WhatsApp Image 2026-11-12.png'],
-        caption: '06 / Hero Section — Slider produk tumpeng Getuk Gondok'
-      },
-      {
-        src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.29.jpeg',
-        caption: '07 / Ringkasan Pesanan & Keranjang — Kalkulasi harga otomatis dan lokasi pengambilan'
-      },
-      {
-        src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.31.jpeg',
-        caption: '08 / Section Keunggulan — Informasi nilai produk & standar kualitas'
-      },
-      {
-        src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.32.jpeg',
-        caption: '09 / Section Testimoni Pelanggan — Ulasan pembeli terhadap produk Getuk Gondok'
-      },
-      {
-        src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.33.jpeg',
-        caption: '10 / FAQ & Footer — Pertanyaan umum interaktif, jam operasional & integrasi WhatsApp'
-      }
+      { src: 'Gambar2/2026-05-20.png', caption: '01 / Landing page & price list — the main page of the Getuk Gondok Hj. Sri Rahayu website' },
+      { src: 'Gambar2/2026-05-20 (5).png', caption: '02 / Product catalog — search, category filters (Traditional, Premium, Box, Deluxe) and a floating bar' },
+      { src: 'getuk-gondok.jpg', caption: '03 / Brand identity — the original Getuk Gondok Hj. Sri Rahayu logo' },
+      { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.30.jpeg', caption: '04 / Hero section — slider for the Getuk Gondok tumpeng products' },
+      { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.29.jpeg', caption: '05 / Order summary & cart — automatic price calculation and pickup location' },
+      { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.31.jpeg', caption: '06 / Highlights section — product value and quality standards' },
+      { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.32.jpeg', caption: '07 / Customer testimonials — buyer reviews of Getuk Gondok products' },
+      { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.33.jpeg', caption: '08 / FAQ & footer — interactive FAQ, opening hours and WhatsApp integration' }
     ]
   },
   bengkel: {
@@ -56,39 +30,12 @@ const projectDetails = {
     year: 'Aug–Sep 2026',
     quote: 'A useful system turns a pile of daily updates into one clear next move.',
     images: [
-      {
-        src: 'Gambar2/Screenshot 2026-07-31 215621.png',
-        caption: '01 / Dashboard Owner — Ringkasan bulanan, arus keuangan, persediaan & rekap otomatis'
-      },
-      {
-        src: 'Gambar2/Screenshot 2026-07-31 215536.png',
-        caption: '02 / Owner Login — Sistem autentikasi akses pemilik via tautan email'
-      },
-      {
-        src: 'Gambar2/Screenshot 2026-07-31 215703.png',
-        caption: '03 / Menu Barang — Tambah stok barang & pemantauan nilai persediaan'
-      },
-      {
-        src: 'Gambar2/Screenshot 2026-07-31 215719.png',
-        altSrcs: ['Gambar2/Screenshot 2026-07-31 215719 - Copy.png'],
-        caption: '04 / Menu Keuangan — Pencatatan pemasukan, pengeluaran & riwayat transaksi'
-      },
-      {
-        src: 'Gambar2/Screenshot 2026-07-31 215747.png',
-        altSrcs: [
-          'Gambar2/Screenshot 2026-07-31 215747 - Copy (2).png',
-          'Gambar2/Screenshot 2026-07-31 215747 - Copy.png'
-        ],
-        caption: '05 / Menu Penggajian — Manajemen karyawan, pembayaran gaji & riwayat penggajian'
-      },
-      {
-        src: 'Gambar2/Screenshot 2026-08-01 172221.png',
-        caption: '06 / Live Operational Overview & Owner Control Center'
-      },
-      {
-        src: 'Gambar2/Screenshot 2026-07-31 212455.png',
-        caption: '07 / Financial Analytics & Metrics Dashboard UI'
-      }
+      { src: 'Gambar/Screenshot 2026-07-31 215621.png', caption: '01 / Owner dashboard — monthly summary, cash flow, stock and automatic recaps' },
+      { src: 'Gambar/Screenshot 2026-07-31 215536.png', caption: '02 / Owner login — owner access through an email link' },
+      { src: 'Gambar/Screenshot 2026-07-31 215703.png', caption: '03 / Items — adding stock and tracking inventory value' },
+      { src: 'Gambar/Screenshot 2026-07-31 215719.png', caption: '04 / Finance — income, expenses and transaction history' },
+      { src: 'Gambar/Screenshot 2026-07-31 215747.png', caption: '05 / Payroll — employees, salary payments and payroll history' },
+      { src: 'Gambar/Screenshot 2026-08-01 172221.png', caption: '06 / Live operational overview & owner control center' }
     ]
   },
   risol: {
@@ -100,10 +47,7 @@ const projectDetails = {
     year: 'May–Jun 2025',
     quote: 'Good product thinking starts where a customer question meets an operational reality.',
     images: [
-      {
-        src: 'risol-primadona.jpeg',
-        caption: '01 / Risol Primadona — Brand Identity & Culinary Sales Website'
-      }
+      { src: 'risol-primadona.jpeg', caption: '01 / Risol Primadona — brand identity & culinary sales website' }
     ]
   },
   coffee: {
@@ -115,14 +59,8 @@ const projectDetails = {
     year: 'Early 2021–late 2022',
     quote: 'Careful service is a system too — it just happens one person at a time.',
     images: [
-      {
-        src: 'garasi-kopi.jpeg',
-        caption: '01 / Garasi Kopi — Barista & Daily Operations'
-      },
-      {
-        src: 'aadk-logo.jpeg',
-        caption: '02 / Coffeeshop AADK — Service, Inventory & Cashier Operations'
-      }
+      { src: 'garasi-kopi.jpeg', caption: '01 / Garasi Kopi — barista & daily operations' },
+      { src: 'aadk-logo.jpeg', caption: '02 / Coffeeshop AADK — service, inventory & cashier operations' }
     ]
   }
 };
@@ -130,32 +68,29 @@ const projectDetails = {
 const certificateDetails = {
   cert0: {
     kicker: 'Certificate / 00',
-    title: 'Magang di Bappeda Sleman',
-    description: 'Sertifikat telah mengikuti kegiatan magang di Badan Perencanaan Pembangunan Daerah Kabupaten Sleman pada 1 Agustus 2026 – 30 September 2026. Ditandatangani secara elektronik oleh Kepala Bappeda menggunakan sertifikat elektronik BSrE, BSSN.',
+    title: 'Internship at Bappeda Sleman',
+    description: 'Certificate for completing an internship at the Regional Development Planning Agency (Badan Perencanaan Pembangunan Daerah) of Sleman Regency from 1 August to 30 September 2026. Signed electronically by the Head of Bappeda with a BSrE (BSSN) electronic certificate.',
     role: 'Bappeda Kab. Sleman',
     focus: 'Internship / Public sector',
     year: 'Aug–Sep 2026',
     quote: 'Good planning turns public needs into something people can actually use.',
     images: [
-      {
-        src: 'sertifikat-magang-bappeda-sleman.jpg',
-        caption: 'Sertifikat Magang — No. 400.14.5.4/029/2026 · 30 September 2026'
-      }
+      { src: 'sertifikat-magang-bappeda-sleman.jpg', caption: 'Internship certificate — No. 400.14.5.4/029/2026 · 30 September 2026' }
     ]
   },
   cert1: {
     kicker: 'Certificate / 01',
     title: 'Front-End Web Development',
-    description: 'Sertifikasi kompetensi pengembangan antarmuka web modern yang mencakup pembuatan layout responsif, arsitektur CSS, serta interaktivitas JavaScript.',
+    description: 'Training in modern web interfaces: responsive layouts, CSS architecture, and JavaScript interactivity.',
     role: 'Dicoding / RevoU',
-    focus: 'Front-End Architecture',
+    focus: 'Front-end architecture',
     year: 'Oct 2025',
     quote: 'Clean interfaces bridge complex business logic with effortless user journeys.'
   },
   cert2: {
     kicker: 'Certificate / 02',
     title: 'SQL & Relational Database Design',
-    description: 'Pelatihan intensif perancangan basis data relasional, pembuatan skema stok keluar-masuk, serta optimasi query untuk aplikasi skala menengah.',
+    description: 'Intensive training in relational database design, stock-in and stock-out schemas, and query optimization for mid-sized applications.',
     role: 'Hacktiv8 / Coursera',
     focus: 'Database / SQL',
     year: 'Sep 2025',
@@ -164,257 +99,494 @@ const certificateDetails = {
   cert3: {
     kicker: 'Certificate / 03',
     title: 'Full-Stack JavaScript & Web Systems',
-    description: 'Program penguasaan pengembangan aplikasi web menyeluruh mulai dari manajemen state, integrasi sistem pembayaran, hingga deployment.',
+    description: 'A program covering end-to-end web application development, from state management and payment integration to deployment.',
     role: 'RevoU Masterclass',
-    focus: 'Full-Stack Web',
+    focus: 'Full-stack web',
     year: 'Aug 2025',
     quote: 'Building end-to-end systems that solve real daily operational bottlenecks.'
   }
 };
 
+/* ------------------------------------------------------------------
+   Helpers
+   ------------------------------------------------------------------ */
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const body = document.body;
-const navLinks = document.querySelector('#nav-links');
-const menuToggle = document.querySelector('.menu-toggle');
-const themeToggle = document.querySelector('.theme-toggle');
-const modal = document.querySelector('#project-modal');
-const modalCard = modal?.querySelector('.modal-card');
-const modalGallery = document.querySelector('#modal-gallery');
-const modalActiveImg = document.querySelector('#modal-active-img');
-const modalImgCaption = document.querySelector('#modal-img-caption');
-const modalGalleryThumbs = document.querySelector('#modal-gallery-thumbs');
-const toast = document.querySelector('.toast');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const pad = (n) => String(n).padStart(2, '0');
 
-menuToggle?.addEventListener('click', () => {
-  const isOpen = navLinks.classList.toggle('is-open');
-  menuToggle.setAttribute('aria-expanded', String(isOpen));
-  menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+function scrollToSection(id) {
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+/* ------------------------------------------------------------------
+   Navigation + theme
+   ------------------------------------------------------------------ */
+const navLinks = $('#nav-links');
+const menuToggle = $('.menu-toggle');
+const themeToggle = $('.theme-toggle');
+
+function setMenu(open) {
+  if (!navLinks || !menuToggle) return;
+  navLinks.classList.toggle('is-open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+}
+
+menuToggle?.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
+$$('a', navLinks).forEach((link) => link.addEventListener('click', () => setMenu(false)));
+document.addEventListener('click', (event) => {
+  if (navLinks?.classList.contains('is-open') && !event.target.closest('.nav')) setMenu(false);
 });
 
-navLinks?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-  navLinks.classList.remove('is-open');
-  menuToggle?.setAttribute('aria-expanded', 'false');
-}));
-
-themeToggle?.addEventListener('click', () => {
-  const light = body.classList.toggle('light-theme');
-  themeToggle.setAttribute('aria-pressed', String(light));
-  localStorage.setItem('davin-theme', light ? 'light' : 'dark');
-});
-
-if (localStorage.getItem('davin-theme') === 'light') {
+const THEME_KEY = 'alfan-theme';
+// Earlier versions saved the choice under another key; carry it over once.
+if (!localStorage.getItem(THEME_KEY) && localStorage.getItem('davin-theme')) {
+  localStorage.setItem(THEME_KEY, localStorage.getItem('davin-theme'));
+  localStorage.removeItem('davin-theme');
+}
+if (localStorage.getItem(THEME_KEY) === 'light') {
   body.classList.add('light-theme');
   themeToggle?.setAttribute('aria-pressed', 'true');
 }
-
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
-
-document.querySelectorAll('.filter-button').forEach((button) => {
-  button.addEventListener('click', () => {
-    const filter = button.dataset.filter;
-    document.querySelectorAll('.filter-button').forEach((item) => {
-      const active = item === button;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-selected', String(active));
-    });
-    document.querySelectorAll('.project-card').forEach((card) => {
-      const show = filter === 'all' || card.dataset.category === filter;
-      card.classList.toggle('is-hidden', !show);
-    });
-  });
+themeToggle?.addEventListener('click', () => {
+  const light = body.classList.toggle('light-theme');
+  themeToggle.setAttribute('aria-pressed', String(light));
+  localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
 });
 
-document.querySelectorAll('.cert-filter-button').forEach((button) => {
+/* ------------------------------------------------------------------
+   Counts that stay true to the page
+   ------------------------------------------------------------------ */
+const countSources = {
+  web: () => $$('.project-card[data-category="web"]').length,
+  roles: () => $$('.timeline-item').length,
+  skills: () => $$('.skill-cloud button').length
+};
+
+$$('[data-count-source]').forEach((el) => {
+  const source = countSources[el.dataset.countSource];
+  if (source) el.dataset.countTarget = String(source());
+  el.textContent = pad(Number(el.dataset.countTarget || el.textContent));
+});
+
+$$('[data-shot-count]').forEach((el) => {
+  const images = projectDetails[el.dataset.shotCount]?.images || [];
+  el.textContent = images.length > 1 ? `${images.length} screenshots` : '';
+});
+
+function countUp(el) {
+  const target = Number(el.dataset.countTarget || el.textContent) || 0;
+  if (reduceMotion || target === 0) { el.textContent = pad(target); return; }
+  const duration = 1100;
+  const start = performance.now();
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = pad(Math.round(target * eased));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  el.textContent = '00';
+  requestAnimationFrame(tick);
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveal (every section animates in)
+   ------------------------------------------------------------------ */
+$$('.stagger').forEach((group) => {
+  [...group.children].forEach((child, index) => child.style.setProperty('--i', index));
+});
+
+function revealNow(el) {
+  el.classList.add('is-visible');
+  $$('.number-value[data-count-source]', el).forEach(countUp);
+}
+
+if ('IntersectionObserver' in window && !reduceMotion) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        revealNow(entry.target);
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  $$('.reveal').forEach((el) => revealObserver.observe(el));
+} else {
+  $$('.reveal').forEach(revealNow);
+}
+
+/* ------------------------------------------------------------------
+   Filters (projects + certificates), with a soft fade
+   ------------------------------------------------------------------ */
+function runFilter(cards, matches) {
+  const leaving = cards.filter((card) => !card.classList.contains('is-hidden') && !matches(card));
+  leaving.forEach((card) => card.classList.add('is-fading'));
+  window.setTimeout(() => {
+    let shown = 0;
+    cards.forEach((card) => {
+      const show = matches(card);
+      const wasHidden = card.classList.contains('is-hidden');
+      card.classList.remove('is-fading');
+      card.classList.toggle('is-hidden', !show);
+      if (show && (wasHidden || leaving.length)) {
+        card.style.setProperty('--i', shown);
+        card.classList.remove('is-popping');
+        void card.offsetWidth;
+        card.classList.add('is-popping');
+      }
+      if (show) shown += 1;
+    });
+  }, leaving.length && !reduceMotion ? 220 : 0);
+}
+
+function activateTab(buttons, active) {
+  buttons.forEach((item) => {
+    const on = item === active;
+    item.classList.toggle('is-active', on);
+    item.setAttribute('aria-selected', String(on));
+  });
+}
+
+const projectFilterButtons = $$('.filter-button');
+function setProjectFilter(filter) {
+  const button = projectFilterButtons.find((item) => item.dataset.filter === filter) || projectFilterButtons[0];
+  activateTab(projectFilterButtons, button);
+  runFilter($$('.project-card'), (card) => filter === 'all' || card.dataset.category === filter);
+}
+projectFilterButtons.forEach((button) => button.addEventListener('click', () => setProjectFilter(button.dataset.filter)));
+
+const certFilterButtons = $$('.cert-filter-button');
+certFilterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     const filter = button.dataset.certFilter;
-    document.querySelectorAll('.cert-filter-button').forEach((item) => {
-      const active = item === button;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-selected', String(active));
-    });
-    document.querySelectorAll('.cert-card').forEach((card) => {
-      const show = filter === 'all' || card.dataset.certCategory === filter;
-      card.classList.toggle('is-hidden', !show);
-    });
+    activateTab(certFilterButtons, button);
+    runFilter($$('.cert-card'), (card) => filter === 'all' || card.dataset.certCategory === filter);
   });
 });
 
-function buildCandidatePaths(srcPath, altSrcs = []) {
-  const allSeeds = [srcPath, ...altSrcs];
-  const folders = ['Gambar2/', 'gambar2/', 'Gambar/', 'gambar/', ''];
-  const extensions = ['.png', '.PNG', '.jpg', '.JPG', '.jpeg', '.JPEG'];
-  const candidates = [];
+$$('.project-card, .cert-card').forEach((card) => {
+  card.addEventListener('animationend', () => card.classList.remove('is-popping'));
+});
 
-  allSeeds.forEach((seed) => {
-    if (!seed) return;
-    candidates.push(seed);
-    const cleanName = seed.replace(/^(Gambar2|gambar2|Gambar|gambar|images|img|assets)\//i, '');
-    const basePath = cleanName.replace(/\.(png|jpe?g)$/i, '');
-    const origExt = (cleanName.match(/\.(png|jpe?g)$/i) || ['', '.png'])[0];
-    const orderedExts = [...new Set([origExt, ...extensions])];
-
-    folders.forEach((folder) => {
-      candidates.push(folder + cleanName);
-      orderedExts.forEach((ext) => {
-        candidates.push(folder + basePath + ext);
-      });
-    });
+// Skill chips, highlight cards and marquee words that point at a filtered view
+$$('[data-filter-link]').forEach((el) => {
+  el.addEventListener('click', (event) => {
+    event.preventDefault();
+    setProjectFilter(el.dataset.filterLink);
+    scrollToSection('work');
   });
+});
 
-  return [...new Set(candidates)];
-}
+/* ------------------------------------------------------------------
+   Detail modal with gallery and previous / next
+   ------------------------------------------------------------------ */
+const modal = $('#project-modal');
+const modalCard = $('.modal-card', modal);
+const modalGallery = $('#modal-gallery');
+const modalActiveImg = $('#modal-active-img');
+const modalImgCaption = $('#modal-img-caption');
+const modalGalleryThumbs = $('#modal-gallery-thumbs');
+const galleryNavButtons = $$('[data-gallery-step]');
+const groups = { project: projectDetails, cert: certificateDetails };
+const state = { group: null, key: null, images: [], imageIndex: 0, returnFocus: null };
 
-function applyImageWithFallback(imgElement, srcPath, altSrcs = [], onFailCallback = null) {
-  const uniqueCandidates = buildCandidatePaths(srcPath, altSrcs);
+function loadImage(img, data, onFail) {
+  const sources = [data.src, ...(data.altSrcs || [])];
   let index = 0;
-
-  imgElement.onerror = () => {
-    index++;
-    if (index < uniqueCandidates.length) {
-      imgElement.src = encodeURI(uniqueCandidates[index]);
-    } else {
-      imgElement.onerror = null;
-      if (typeof onFailCallback === 'function') onFailCallback(srcPath);
-    }
+  img.onerror = () => {
+    index += 1;
+    if (index < sources.length) img.src = encodeURI(sources[index]);
+    else { img.onerror = null; if (onFail) onFail(); }
   };
-
-  imgElement.src = encodeURI(uniqueCandidates[0]);
+  img.src = encodeURI(sources[0]);
 }
 
-function renderModalGallery(images) {
-  if (!modalGallery || !modalActiveImg || !modalImgCaption || !modalGalleryThumbs) return;
+function showImage(index) {
+  const images = state.images;
+  if (!images.length) return;
+  state.imageIndex = (index + images.length) % images.length;
+  const data = images[state.imageIndex];
+  modalActiveImg.alt = data.caption;
+  modalImgCaption.textContent = data.caption;
+  modalActiveImg.classList.remove('is-swapping');
+  void modalActiveImg.offsetWidth;
+  modalActiveImg.classList.add('is-swapping');
+  loadImage(modalActiveImg, data);
+  $$('.modal-thumb-btn', modalGalleryThumbs).forEach((btn, i) => {
+    const on = i === state.imageIndex;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-current', on ? 'true' : 'false');
+  });
+}
 
-  if (!images || images.length === 0) {
+function renderGallery(images) {
+  state.images = images || [];
+  modalGalleryThumbs.innerHTML = '';
+  if (!state.images.length) {
     modalGallery.hidden = true;
-    modalCard?.classList.remove('has-gallery');
-    modalGalleryThumbs.innerHTML = '';
+    modalCard.classList.remove('has-gallery');
     return;
   }
-
   modalGallery.hidden = false;
-  modalCard?.classList.add('has-gallery');
+  modalCard.classList.add('has-gallery');
+  const several = state.images.length > 1;
+  galleryNavButtons.forEach((btn) => { btn.hidden = !several; });
+  modalGalleryThumbs.hidden = !several;
 
-  const showImage = (imgData) => {
-    modalActiveImg.alt = imgData.caption;
-    modalImgCaption.textContent = imgData.caption;
-    applyImageWithFallback(modalActiveImg, imgData.src, imgData.altSrcs || []);
-  };
-
-  showImage(images[0]);
-
-  modalGalleryThumbs.innerHTML = '';
-  images.forEach((imgData, index) => {
-    const thumbBtn = document.createElement('button');
-    thumbBtn.type = 'button';
-    thumbBtn.className = `modal-thumb-btn${index === 0 ? ' is-active' : ''}`;
-
-    const thumbImg = document.createElement('img');
-    thumbImg.alt = imgData.caption;
-
-    applyImageWithFallback(
-      thumbImg,
-      imgData.src,
-      imgData.altSrcs || [],
-      () => {
-        thumbBtn.style.display = 'none';
-      }
-    );
-
-    thumbBtn.appendChild(thumbImg);
-
-    thumbBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      showImage(imgData);
-      modalGalleryThumbs.querySelectorAll('.modal-thumb-btn').forEach((btn) => btn.classList.remove('is-active'));
-      thumbBtn.classList.add('is-active');
-    });
-    modalGalleryThumbs.appendChild(thumbBtn);
+  state.images.forEach((data, index) => {
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'modal-thumb-btn';
+    thumb.setAttribute('aria-label', `Show screenshot ${index + 1}`);
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    loadImage(img, data, () => { thumb.style.display = 'none'; });
+    thumb.appendChild(img);
+    thumb.addEventListener('click', () => showImage(index));
+    modalGalleryThumbs.appendChild(thumb);
   });
+  showImage(0);
 }
 
-function populateAndOpenModal(item) {
-  if (!item) return;
-  document.querySelector('#modal-kicker').textContent = item.kicker;
-  document.querySelector('#modal-title').textContent = item.title;
-  document.querySelector('#modal-description').textContent = item.description;
-  document.querySelector('#modal-role').textContent = item.role;
-  document.querySelector('#modal-focus').textContent = item.focus;
-  document.querySelector('#modal-year').textContent = item.year;
-  document.querySelector('#modal-quote').textContent = item.quote;
+function fillModal(group, key) {
+  const items = groups[group];
+  const item = items?.[key];
+  if (!item) return false;
+  state.group = group;
+  state.key = key;
 
-  renderModalGallery(item.images);
+  $('#modal-kicker').textContent = item.kicker;
+  $('#modal-title').textContent = item.title;
+  $('#modal-description').textContent = item.description;
+  $('#modal-role').textContent = item.role;
+  $('#modal-focus').textContent = item.focus;
+  $('#modal-year').textContent = item.year;
+  $('#modal-quote').textContent = item.quote;
+  renderGallery(item.images);
 
+  const keys = Object.keys(items);
+  const position = keys.indexOf(key);
+  const prev = items[keys[(position - 1 + keys.length) % keys.length]];
+  const next = items[keys[(position + 1) % keys.length]];
+  $('#modal-prev-label').textContent = prev.title;
+  $('#modal-next-label').textContent = next.title;
+  $('#modal-position').textContent = `${pad(position + 1)} / ${pad(keys.length)}`;
+  return true;
+}
+
+function openModal(group, key) {
+  if (!fillModal(group, key)) return;
+  state.returnFocus = document.activeElement;
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
-  document.querySelector('.modal-close')?.focus();
   body.style.overflow = 'hidden';
+  modalCard.scrollTop = 0;
+  window.setTimeout(() => $('.modal-close', modal)?.focus(), 50);
 }
 
-function closeProject() {
+function stepModal(direction) {
+  const keys = Object.keys(groups[state.group] || {});
+  if (!keys.length) return;
+  const position = keys.indexOf(state.key);
+  const nextKey = keys[(position + direction + keys.length) % keys.length];
+  modalCard.classList.remove('is-switching');
+  void modalCard.offsetWidth;
+  modalCard.classList.add('is-switching');
+  fillModal(state.group, nextKey);
+  modalCard.scrollTop = 0;
+}
+
+function closeModal() {
+  if (!modal.classList.contains('is-open')) return;
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
   body.style.overflow = '';
+  if (state.returnFocus && typeof state.returnFocus.focus === 'function') state.returnFocus.focus({ preventScroll: true });
 }
 
-document.querySelectorAll('[data-open-project]').forEach((element) => {
-  element.addEventListener('click', (event) => {
-    event.stopPropagation();
-    populateAndOpenModal(projectDetails[element.dataset.openProject]);
-  });
+modalCard.addEventListener('animationend', () => modalCard.classList.remove('is-switching'));
+$$('[data-modal-step]').forEach((btn) => btn.addEventListener('click', () => stepModal(Number(btn.dataset.modalStep))));
+galleryNavButtons.forEach((btn) => btn.addEventListener('click', () => showImage(state.imageIndex + Number(btn.dataset.galleryStep))));
+modalActiveImg.addEventListener('click', () => { if (state.images.length > 1) showImage(state.imageIndex + 1); });
+$$('[data-close-modal]').forEach((el) => el.addEventListener('click', closeModal));
+
+// Swipe between screenshots on touch screens
+let touchStartX = null;
+modalActiveImg.addEventListener('touchstart', (event) => { touchStartX = event.touches[0].clientX; }, { passive: true });
+modalActiveImg.addEventListener('touchend', (event) => {
+  if (touchStartX === null) return;
+  const dx = event.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 40 && state.images.length > 1) showImage(state.imageIndex + (dx < 0 ? 1 : -1));
+  touchStartX = null;
 });
 
-document.querySelectorAll('[data-open-cert]').forEach((button) => {
-  button.addEventListener('click', () => {
-    populateAndOpenModal(certificateDetails[button.dataset.openCert]);
-  });
-});
-
-document.querySelectorAll('[data-close-modal]').forEach((element) => element.addEventListener('click', closeProject));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && modal.classList.contains('is-open')) closeProject();
-});
-
-document.querySelector('.copy-email')?.addEventListener('click', async (event) => {
-  const email = event.currentTarget.dataset.email;
-  try {
-    await navigator.clipboard.writeText(email);
-    toast.textContent = `${email} copied to clipboard.`;
-    toast.classList.add('is-visible');
-    window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
-  } catch {
-    window.location.href = `mailto:${email}`;
+  if (event.key === 'Escape' && navLinks?.classList.contains('is-open')) setMenu(false);
+  if (!modal.classList.contains('is-open')) return;
+  if (event.key === 'Escape') closeModal();
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    const direction = event.key === 'ArrowRight' ? 1 : -1;
+    if (state.images.length > 1) showImage(state.imageIndex + direction);
+    else stepModal(direction);
+  }
+  if (event.key === 'Tab') {
+    const focusable = $$('button:not([hidden]), [href], [tabindex]:not([tabindex="-1"])', modalCard)
+      .filter((el) => el.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 });
 
-document.querySelector('#year').textContent = String(new Date().getFullYear());
-
-const glow = document.querySelector('.cursor-glow');
-window.addEventListener('pointermove', (event) => {
-  glow.style.left = `${event.clientX}px`;
-  glow.style.top = `${event.clientY}px`;
-});
-
-const progressBar = document.querySelector('.progress');
-window.addEventListener('scroll', () => {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  progressBar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-}, { passive: true });
-
-const sections = [...document.querySelectorAll('main section[id]')];
-const links = [...document.querySelectorAll('.nav-links a')];
-const activeSectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      links.forEach((link) => link.classList.toggle('is-current', link.getAttribute('href') === `#${entry.target.id}`));
+// Anything with data-open-project / data-open-cert opens the modal
+function bindOpeners(attribute, group) {
+  $$(`[${attribute}]`).forEach((el) => {
+    const key = el.getAttribute(attribute);
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openModal(group, key);
+    });
+    if (el.getAttribute('role') === 'button') {
+      el.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openModal(group, key);
+        }
+      });
     }
   });
-}, { rootMargin: '-35% 0px -55% 0px' });
-sections.forEach((section) => activeSectionObserver.observe(section));
+}
+bindOpeners('data-open-project', 'project');
+bindOpeners('data-open-cert', 'cert');
+
+/* ------------------------------------------------------------------
+   Copy email
+   ------------------------------------------------------------------ */
+const toast = $('.toast');
+let toastTimer = null;
+$$('.copy-email').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const email = button.dataset.email;
+    try {
+      await navigator.clipboard.writeText(email);
+      toast.textContent = `${email} copied to clipboard.`;
+      toast.classList.add('is-visible');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  });
+});
+
+$('#year').textContent = String(new Date().getFullYear());
+
+/* ------------------------------------------------------------------
+   Pointer effects (desktop only, off when reduced motion is on)
+   ------------------------------------------------------------------ */
+const glow = $('.cursor-glow');
+if (finePointer && !reduceMotion) {
+  let glowX = 0;
+  let glowY = 0;
+  let glowQueued = false;
+  window.addEventListener('pointermove', (event) => {
+    glowX = event.clientX;
+    glowY = event.clientY;
+    if (glowQueued) return;
+    glowQueued = true;
+    requestAnimationFrame(() => {
+      glow.style.left = `${glowX}px`;
+      glow.style.top = `${glowY}px`;
+      glowQueued = false;
+    });
+  }, { passive: true });
+
+  // Hero stage parallax
+  const stage = $('[data-parallax-root]');
+  const hero = $('.hero');
+  hero?.addEventListener('pointermove', (event) => {
+    const rect = stage.getBoundingClientRect();
+    const x = (event.clientX - (rect.left + rect.width / 2)) / rect.width;
+    const y = (event.clientY - (rect.top + rect.height / 2)) / rect.height;
+    $$('[data-depth]', stage).forEach((layer) => {
+      const depth = Number(layer.dataset.depth);
+      layer.style.setProperty('--px', `${(-x * depth).toFixed(1)}px`);
+      layer.style.setProperty('--py', `${(-y * depth).toFixed(1)}px`);
+    });
+  });
+  hero?.addEventListener('pointerleave', () => {
+    $$('[data-depth]', stage).forEach((layer) => {
+      layer.style.setProperty('--px', '0px');
+      layer.style.setProperty('--py', '0px');
+    });
+  });
+
+  // Card tilt
+  $$('.tilt').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.classList.add('is-tilting');
+      card.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-tilting');
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+  });
+
+  // Magnetic buttons
+  $$('.magnetic').forEach((el) => {
+    el.addEventListener('pointermove', (event) => {
+      const rect = el.getBoundingClientRect();
+      const x = event.clientX - (rect.left + rect.width / 2);
+      const y = event.clientY - (rect.top + rect.height / 2);
+      el.style.translate = `${(x * 0.18).toFixed(1)}px ${(y * 0.25).toFixed(1)}px`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+  });
+} else if (glow) {
+  glow.style.display = 'none';
+}
+
+/* ------------------------------------------------------------------
+   Scroll: progress bar, back-to-top, current section in the nav
+   ------------------------------------------------------------------ */
+const progressBar = $('.progress');
+const toTop = $('.to-top');
+let scrollQueued = false;
+function onScroll() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+  toTop?.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.8);
+  scrollQueued = false;
+}
+window.addEventListener('scroll', () => {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(onScroll);
+}, { passive: true });
+onScroll();
+
+const navAnchors = $$('.nav-links a');
+if ('IntersectionObserver' in window) {
+  const activeSectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        navAnchors.forEach((link) => link.classList.toggle('is-current', link.getAttribute('href') === `#${entry.target.id}`));
+      }
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  $$('main section[id]').forEach((section) => activeSectionObserver.observe(section));
+}

@@ -3,16 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Alfan Hanif Dwi Putra — Informatics student, UI/UX designer, and AI enthusiast." />
+    <meta name="description" content="Alfan Hanif Dwi Putra — Informatics student, web developer, UI/UX designer, and AI enthusiast." />
     <meta name="theme-color" content="#0d0f0d" />
-    <title>Alfan Hanif Dwi Putra — Digital designer & AI enthusiast</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Alfan Hanif Dwi Putra — Digital designer &amp; web developer" />
+    <meta property="og:description" content="Websites for local businesses: e-commerce, inventory, financial recaps and payment flows." />
+    <meta property="og:image" content="profile-photo.jpeg" />
+    <title>Alfan Hanif Dwi Putra — Digital designer &amp; AI enthusiast</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script>document.documentElement.classList.add('js');</script>
-    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="style.css?v=7" />
   </head>
   <body>
+    <a class="skip-link" href="#about">Skip to content</a>
     <div class="progress" aria-hidden="true"></div>
     <div class="cursor-glow" aria-hidden="true"></div>
     <div class="noise" aria-hidden="true"></div>
@@ -22,7 +27,7 @@
 
     <header class="site-header">
       <nav class="nav shell" aria-label="Main navigation">
-        <a class="brand" href="#top" aria-label="Alfan Hanif Dwi Putra home">
+        <a class="brand" href="#top" aria-label="Alfan Hanif Dwi Putra, back to top">
           <span class="brand-mark">AH</span>
           <span class="brand-name">alfan<span>hanif</span></span>
         </a>
@@ -36,11 +41,11 @@
         </div>
 
         <div class="nav-actions">
-          <span class="availability"><span class="pulse-dot"></span> Open to ideas</span>
+          <a class="availability" href="#contact"><span class="pulse-dot"></span> Open to ideas</a>
           <button class="theme-toggle" type="button" aria-label="Toggle light and dark theme" aria-pressed="false">
             <span class="theme-icon">◐</span>
           </button>
-          <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+          <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links">
             <span></span><span></span>
           </button>
         </div>
@@ -48,189 +53,202 @@
     </header>
 
     <main id="top">
+      <!-- HERO -->
       <section class="hero shell section-pad" aria-labelledby="hero-title">
-        <div class="hero-copy reveal">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Informatics student · designer · builder</p>
-          <h1 id="hero-title">Making digital work feel <em>inevitable.</em></h1>
-          <p class="hero-lede">I’m Alfan — I blend interface design, visual identity, and AI experiments to turn rough ideas into clear, memorable experiences.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#work">Explore selected work <span>↗</span></a>
-            <a class="button button-quiet" href="#contact">Start a conversation <span>→</span></a>
+        <div class="hero-copy">
+          <p class="eyebrow intro" style="--d: 0"><span class="eyebrow-line"></span> Informatics student · designer · builder</p>
+          <h1 id="hero-title" class="intro-title">
+            <span class="line"><span style="--d: 1">Making digital</span></span>
+            <span class="line"><span style="--d: 2">work feel <em>inevitable.</em></span></span>
+          </h1>
+          <p class="hero-lede intro" style="--d: 3">I’m Alfan — I blend interface design, visual identity, and AI experiments to turn rough ideas into clear, memorable experiences.</p>
+          <div class="hero-actions intro" style="--d: 4">
+            <a class="button button-primary magnetic" href="#work">Explore selected work <span>↗</span></a>
+            <a class="button button-quiet magnetic" href="#contact">Start a conversation <span>→</span></a>
           </div>
-          <div class="hero-footnote">
-            <span>Based in Yogyakarta</span>
+          <div class="hero-footnote intro" style="--d: 5">
+            <a href="#experience">Based in Yogyakarta</a>
             <span class="footnote-separator">✳</span>
-            <span>Open to thoughtful collaborations</span>
+            <a href="#contact">Open to thoughtful collaborations</a>
           </div>
         </div>
 
-        <div class="hero-stage reveal reveal-delay" aria-label="A visual summary of Alfan's work">
-          <div class="stage-grid"></div>
+        <div class="hero-stage" aria-label="A visual summary of Alfan's work" data-parallax-root>
+          <div class="stage-grid pop" style="--d: 2"></div>
           <div class="stage-orbit orbit-one"></div>
           <div class="stage-orbit orbit-two"></div>
-          <div class="stage-core">
+          <a class="stage-core pop" href="#work" style="--d: 3" data-depth="10" aria-label="Go to selected work">
             <span class="core-kicker">creative system / 01</span>
             <strong>make<br /><i>meaning</i><br />visible.</strong>
             <span class="core-caption">UI/UX · Branding · AI</span>
-          </div>
-          <div class="profile-photo-wrap">
+          </a>
+          <a class="profile-photo-wrap pop" href="#about" style="--d: 4" data-depth="18" aria-label="Read Alfan's profile">
             <img class="profile-photo" src="profile-photo.jpeg" alt="Alfan Hanif Dwi Putra" />
-            <div class="profile-tag">
+            <span class="profile-tag">
               <span>ALFAN HANIF</span>
               <strong>Visual + code</strong>
-            </div>
-          </div>
-          <div class="float-card float-card-top">
+            </span>
+          </a>
+          <a class="float-card float-card-top pop" href="#about" style="--d: 5" data-depth="26">
             <span class="float-label">Currently exploring</span>
             <strong>AI × Human<br />Interfaces</strong>
             <span class="float-arrow">↗</span>
-          </div>
-          <div class="float-card float-card-bottom">
+          </a>
+          <a class="float-card float-card-bottom pop" href="#work" style="--d: 6" data-depth="22">
             <span class="float-number">03</span>
             <span>layers of<br />every concept</span>
-          </div>
-          <div class="stage-stamp">AH<br /><span>2026</span></div>
+          </a>
+          <a class="stage-stamp pop" href="#contact" style="--d: 7" data-depth="30" aria-label="Contact Alfan">AH<br /><span>2026</span></a>
         </div>
       </section>
 
+      <!-- MARQUEE -->
       <section class="signal-strip" aria-label="Areas of focus">
         <div class="signal-track">
-          <span>UI/UX DESIGN</span><i>✳</i><span>BRAND IDENTITY</span><i>✳</i><span>PROTOTYPING</span><i>✳</i><span>MACHINE LEARNING</span><i>✳</i><span>UI/UX DESIGN</span><i>✳</i><span>BRAND IDENTITY</span><i>✳</i><span>PROTOTYPING</span><i>✳</i><span>MACHINE LEARNING</span><i>✳</i>
+          <a href="#work" data-filter-link="web">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel">PROTOTYPING</a><i>✳</i><a href="#about">MACHINE LEARNING</a><i>✳</i><a href="#work" data-filter-link="web" tabindex="-1">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk" tabindex="-1">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel" tabindex="-1">PROTOTYPING</a><i>✳</i><a href="#about" tabindex="-1">MACHINE LEARNING</a><i>✳</i>
         </div>
       </section>
 
+      <!-- 01 / ABOUT -->
       <section class="about shell section-pad" id="about" aria-labelledby="about-title">
-        <div class="section-intro reveal">
+        <div class="section-intro reveal" data-anim="left">
           <p class="section-number">01 / The person behind the pixels</p>
-          <h2 id="about-title">Designing for<br /><span>people &amp; process.</span></h2>
+          <h2 id="about-title" class="reveal-title">Designing for<br /><span>people &amp; process.</span></h2>
         </div>
-        <div class="about-content reveal reveal-delay">
+        <div class="about-content reveal stagger" data-anim="up">
           <p class="about-lead">I’m a web developer with a background in customer service, UI/UX design, and full-stack development.</p>
           <p>I design, build, and maintain integrated websites for SMEs and retail businesses — from responsive interfaces and inventory systems to cash-flow tracking and digital payment integrations.</p>
           <p class="about-note"><span class="note-mark">↳</span> Technology should make the next step feel obvious.</p>
         </div>
       </section>
 
-      <section class="numbers shell" aria-label="Selected highlights">
-        <article class="number-card reveal">
-          <span class="number-value">03</span>
+      <!-- HIGHLIGHTS -->
+      <section class="numbers shell reveal stagger" data-anim="up" aria-label="Selected highlights">
+        <a class="number-card" href="#work" data-filter-link="web">
+          <span class="number-value" data-count-source="web">03</span>
           <span class="number-label">web builds<br />for local businesses</span>
-        </article>
-        <article class="number-card number-card-accent reveal reveal-delay-short">
-          <span class="number-value">05</span>
-          <span class="number-label">roles across<br />tech &amp; hospitality</span>
-        </article>
-        <article class="number-card reveal reveal-delay">
-          <span class="number-value">08</span>
+          <span class="number-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="number-card number-card-accent" href="#experience">
+          <span class="number-value" data-count-source="roles">06</span>
+          <span class="number-label">roles across tech,<br />public sector &amp; hospitality</span>
+          <span class="number-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="number-card" href="#skills">
+          <span class="number-value" data-count-source="skills">11</span>
           <span class="number-label">core skills<br />in the toolkit</span>
-        </article>
+          <span class="number-arrow" aria-hidden="true">↗</span>
+        </a>
       </section>
 
       <!-- 02 / SELECTED WORK -->
       <section class="work shell section-pad" id="work" aria-labelledby="work-title">
-        <div class="section-heading reveal">
+        <div class="section-heading reveal" data-anim="up">
           <div>
             <p class="section-number">02 / Selected work</p>
-            <h2 id="work-title">Websites that make<br /><span>work flow better.</span></h2>
+            <h2 id="work-title" class="reveal-title">Websites that make<br /><span>work flow better.</span></h2>
           </div>
-          <p class="section-aside">From souvenir shops to gaming workshops, I build interfaces that make everyday operations clearer.</p>
+          <p class="section-aside">From souvenir shops to gaming workshops, I build interfaces that make everyday operations clearer. Open any card to see the details.</p>
         </div>
 
-        <div class="filter-row reveal" role="tablist" aria-label="Filter projects">
+        <div class="filter-row reveal" data-anim="up" role="tablist" aria-label="Filter projects">
           <button class="filter-button is-active" type="button" data-filter="all" role="tab" aria-selected="true">All work <span>04</span></button>
           <button class="filter-button" type="button" data-filter="web" role="tab" aria-selected="false">Web builds <span>03</span></button>
           <button class="filter-button" type="button" data-filter="experience" role="tab" aria-selected="false">Experience <span>01</span></button>
         </div>
 
-        <div class="project-grid" id="project-grid">
-          <article class="project-card project-card-featured reveal" data-category="web" data-project="getuk" data-open-project="getuk">
+        <div class="project-grid reveal stagger" data-anim="up" id="project-grid">
+          <article class="project-card project-card-featured tilt" data-category="web" data-open-project="getuk" tabindex="0" role="button" aria-label="Open Getuk Gondok project">
             <div class="project-art art-getuk">
-              <img class="getuk-photo" src="getuk-gondok.jpg" onerror="this.onerror=null;this.src='Gambar/2026-05-20.png';" alt="Logo Getuk Gondok dengan sajian getuk warna-warni" />
+              <img class="getuk-photo" src="getuk-gondok.jpg" loading="lazy" alt="Getuk Gondok logo with colourful getuk" />
               <span class="getuk-photo-chip">GETUK GONDOK / ORIGINAL MARK</span>
               <span class="art-caption">FRONT-END / 2026</span>
+              <span class="art-count" data-shot-count="getuk"></span>
             </div>
             <div class="project-meta"><span>01 — Front-end developer</span><span>Jun–Jul 2026</span></div>
             <h3>Getuk <em>Gondok</em></h3>
-            <p>Responsive e-commerce UI with product management, stock tracking, financial dashboard, and payment gateway.</p>
-            <button class="text-link" type="button" data-open-project="getuk">View project &amp; screenshots <span>↗</span></button>
+            <p>Responsive souvenir e-commerce UI with catalog filters, a shopping cart, pickup location choice, and a direct order flow.</p>
+            <span class="text-link">View project &amp; screenshots <span>↗</span></span>
           </article>
 
-          <article class="project-card reveal reveal-delay-short" data-category="web" data-project="bengkel" data-open-project="bengkel">
+          <article class="project-card tilt" data-category="web" data-open-project="bengkel" tabindex="0" role="button" aria-label="Open Bengkel Gamer project">
             <div class="project-art art-sentiment">
-              <img class="project-photo" src="WhatsApp Image 2026-11-13 at 04.18.16.jpeg" onerror="this.style.display='none'" alt="Dashboard Bengkel Gamer" />
+              <img class="project-photo" src="WhatsApp Image 2026-11-13 at 04.18.16.jpeg" loading="lazy" alt="Bengkel Gamer dashboard" />
               <div class="signal-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <div class="art-chip">FULL STACK</div>
               <div class="art-word">bengkel<br /><span>gamer.</span></div>
               <span class="art-caption">SYSTEMS / 2026</span>
+              <span class="art-count" data-shot-count="bengkel"></span>
             </div>
             <div class="project-meta"><span>02 — Full-stack developer</span><span>Aug–Sep 2026</span></div>
             <h3>Bengkel <em>Gamer</em></h3>
-            <p>Full-stack website and database architecture for workshop operations, gear sales, and real-time stock flow.</p>
-            <button class="text-link" type="button" data-open-project="bengkel">View project &amp; screenshots <span>↗</span></button>
+            <p>Full-stack website and database architecture for workshop operations, gear sales, real-time stock, finances, and payroll.</p>
+            <span class="text-link">View project &amp; screenshots <span>↗</span></span>
           </article>
 
-          <article class="project-card reveal" data-category="web" data-project="risol" data-open-project="risol">
+          <article class="project-card tilt" data-category="web" data-open-project="risol" tabindex="0" role="button" aria-label="Open Risol Primadona project">
             <div class="project-art art-risol">
-              <img class="project-photo" src="risol-primadona.jpeg" alt="Logo Risol Primadona" />
+              <img class="project-photo" src="risol-primadona.jpeg" loading="lazy" alt="Risol Primadona logo" />
               <span class="project-photo-chip">RISOL PRIMADONA / ORIGINAL MARK</span>
               <span class="art-caption">FRONT-END / 2025</span>
             </div>
             <div class="project-meta"><span>03 — Front-end developer</span><span>May–Jun 2025</span></div>
             <h3>Risol <em>Primadona</em></h3>
             <p>Sales website for a snack business with inventory tracking, daily financial recaps, and end-user payment flow.</p>
-            <button class="text-link" type="button" data-open-project="risol">Open project notes <span>↗</span></button>
+            <span class="text-link">Open project notes <span>↗</span></span>
           </article>
 
-          <article class="project-card reveal reveal-delay-short" data-category="experience" data-project="coffee" data-open-project="coffee">
+          <article class="project-card tilt" data-category="experience" data-open-project="coffee" tabindex="0" role="button" aria-label="Open coffee shop experience notes">
             <div class="project-art art-mausta">
-              <img class="project-photo" src="garasi-kopi.jpeg" alt="Logo Garasi Kopi" />
+              <img class="project-photo" src="garasi-kopi.jpeg" loading="lazy" alt="Garasi Kopi logo" />
               <span class="project-photo-chip">GARASI KOPI / ORIGINAL MARK</span>
               <span class="art-caption">HOSPITALITY / 2021–22</span>
             </div>
             <div class="project-meta"><span>04 — Barista</span><span>2021–22</span></div>
             <h3>Garasi <em>Kopi</em></h3>
             <p>Customer service, raw-material inventory, espresso calibration, cashier operations, and daily sales support.</p>
-            <button class="text-link" type="button" data-open-project="coffee">Open experience notes <span>↗</span></button>
+            <span class="text-link">Open experience notes <span>↗</span></span>
           </article>
         </div>
-        <p class="work-footnote reveal"><span></span> More experiments are quietly loading.</p>
+        <p class="work-footnote reveal" data-anim="up"><span></span> More experiments are quietly loading.</p>
       </section>
 
       <!-- 03 / CERTIFICATES -->
       <section class="certificates shell section-pad" id="certificates" aria-labelledby="certificates-title">
-        <div class="section-heading reveal">
+        <div class="section-heading reveal" data-anim="up">
           <div>
             <p class="section-number">03 / Credentials</p>
-            <h2 id="certificates-title">Licenses &amp;<br /><span>certificates.</span></h2>
+            <h2 id="certificates-title" class="reveal-title">Licenses &amp;<br /><span>certificates.</span></h2>
           </div>
-          <p class="section-aside">Verified training and technical certifications across web development, software engineering, and databases.</p>
+          <p class="section-aside">A public-sector internship, plus training in web development, software engineering, and databases.</p>
         </div>
 
-        <div class="cert-filter-row reveal" role="tablist" aria-label="Filter certificates">
+        <div class="cert-filter-row reveal" data-anim="up" role="tablist" aria-label="Filter certificates">
           <button class="cert-filter-button is-active" type="button" data-cert-filter="all" role="tab" aria-selected="true">All <span>04</span></button>
           <button class="cert-filter-button" type="button" data-cert-filter="intern" role="tab" aria-selected="false">Internship <span>01</span></button>
           <button class="cert-filter-button" type="button" data-cert-filter="dev" role="tab" aria-selected="false">Web &amp; Software <span>02</span></button>
           <button class="cert-filter-button" type="button" data-cert-filter="data" role="tab" aria-selected="false">Data &amp; Systems <span>01</span></button>
         </div>
 
-        <div class="cert-grid">
-          <article class="cert-card cert-card-featured reveal" data-cert-category="intern">
-            <button class="cert-preview" type="button" data-open-cert="cert0" aria-label="Lihat sertifikat magang Bappeda Sleman">
-              <img src="sertifikat-magang-bappeda-sleman.jpg" loading="lazy" alt="Sertifikat magang Alfan Hanif Dwi Putra di Bappeda Kabupaten Sleman" />
-            </button>
+        <div class="cert-grid reveal stagger" data-anim="up">
+          <article class="cert-card cert-card-featured" data-cert-category="intern" data-open-cert="cert0" tabindex="0" role="button" aria-label="View Bappeda Sleman internship certificate">
+            <span class="cert-preview">
+              <img src="sertifikat-magang-bappeda-sleman.jpg" loading="lazy" alt="Internship certificate of Alfan Hanif Dwi Putra at Bappeda Kabupaten Sleman" />
+              <span class="cert-zoom" aria-hidden="true">⤢</span>
+            </span>
             <div class="cert-top">
               <span class="cert-badge">Internship</span>
               <span class="cert-year">Aug–Sep 2026</span>
             </div>
-            <h3>Magang di <em>Bappeda Sleman</em></h3>
+            <h3>Internship at <em>Bappeda Sleman</em></h3>
             <p class="cert-issuer">Badan Perencanaan Pembangunan Daerah Kab. Sleman</p>
-            <p class="cert-desc">Program magang 1 Agustus – 30 September 2026, dibuktikan dengan sertifikat bertanda tangan elektronik (BSrE, BSSN) No. 400.14.5.4/029/2026.</p>
+            <p class="cert-desc">Internship from 1 August to 30 September 2026, confirmed by an electronically signed certificate (BSrE, BSSN) No. 400.14.5.4/029/2026.</p>
             <div class="cert-footer">
-              <button class="text-link" type="button" data-open-cert="cert0">View certificate <span>↗</span></button>
+              <span class="text-link">View certificate <span>↗</span></span>
             </div>
           </article>
 
-          <article class="cert-card reveal" data-cert-category="dev">
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert1" tabindex="0" role="button" aria-label="Front-End Web Development credential notes">
             <div class="cert-top">
               <span class="cert-badge">Front-End</span>
               <span class="cert-year">Oct 2025</span>
@@ -239,11 +257,11 @@
             <p class="cert-issuer">Dicoding Indonesia · RevoU</p>
             <p class="cert-desc">Responsive web interfaces, modern DOM manipulation, component architecture, and web accessibility.</p>
             <div class="cert-footer">
-              <button class="text-link" type="button" data-open-cert="cert1">View credential notes <span>↗</span></button>
+              <span class="text-link">View credential notes <span>↗</span></span>
             </div>
           </article>
 
-          <article class="cert-card reveal reveal-delay-short" data-cert-category="data">
+          <article class="cert-card" data-cert-category="data" data-open-cert="cert2" tabindex="0" role="button" aria-label="SQL and Relational Database Design credential notes">
             <div class="cert-top">
               <span class="cert-badge">Database &amp; SQL</span>
               <span class="cert-year">Sep 2025</span>
@@ -252,11 +270,11 @@
             <p class="cert-issuer">Hacktiv8 Indonesia · Coursera</p>
             <p class="cert-desc">Relational schema design, database normalization, real-time inventory query optimization, and data modeling.</p>
             <div class="cert-footer">
-              <button class="text-link" type="button" data-open-cert="cert2">View credential notes <span>↗</span></button>
+              <span class="text-link">View credential notes <span>↗</span></span>
             </div>
           </article>
 
-          <article class="cert-card reveal reveal-delay" data-cert-category="dev">
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert3" tabindex="0" role="button" aria-label="Full-Stack JavaScript and Web Systems credential notes">
             <div class="cert-top">
               <span class="cert-badge">Software Engineering</span>
               <span class="cert-year">Aug 2025</span>
@@ -265,7 +283,7 @@
             <p class="cert-issuer">RevoU Masterclass</p>
             <p class="cert-desc">End-to-end web system architecture, payment flow integration, state management, and deployment workflows.</p>
             <div class="cert-footer">
-              <button class="text-link" type="button" data-open-cert="cert3">View credential notes <span>↗</span></button>
+              <span class="text-link">View credential notes <span>↗</span></span>
             </div>
           </article>
         </div>
@@ -273,72 +291,87 @@
 
       <!-- 04 / EXPERIENCE -->
       <section class="experience shell section-pad" id="experience" aria-labelledby="experience-title">
-        <div class="section-intro reveal">
+        <div class="section-intro reveal" data-anim="left">
           <p class="section-number">04 / Experience &amp; training</p>
-          <h2 id="experience-title">Built between<br /><span>code &amp; care.</span></h2>
+          <h2 id="experience-title" class="reveal-title">Built between<br /><span>code &amp; care.</span></h2>
         </div>
-        <div class="experience-content reveal reveal-delay">
-          <div class="timeline">
-            <article class="timeline-item"><span class="timeline-date">Jun–Jul 2026</span><div><h3>Getuk Gondok</h3><p>Front-End Developer · freelance / project-based</p></div></article>
-            <article class="timeline-item"><span class="timeline-date">Aug–Sep 2026</span><div><h3>Bengkel Gamer</h3><p>Full Stack Developer · freelance / project-based</p></div></article>
-            <article class="timeline-item"><span class="timeline-date">May–Jun 2025</span><div class="timeline-details"><img class="timeline-logo" src="risol-primadona.jpeg" alt="Logo Risol Primadona" /><div><h3>Risol Primadona</h3><p>Front-End Developer · freelance / project-based</p></div></div></article>
-            <article class="timeline-item"><span class="timeline-date">Early–late 2022</span><div class="timeline-details"><img class="timeline-logo" src="aadk-logo.jpeg" alt="Logo AADK" /><div><h3>Coffeeshop AADK</h3><p>Barista · service, inventory, and cashier operations</p></div></div></article>
-            <article class="timeline-item"><span class="timeline-date">Early 2021–early 2022</span><div class="timeline-details"><img class="timeline-logo" src="garasi-kopi.jpeg" alt="Logo Garasi Kopi" /><div><h3>Garasi Kopi</h3><p>Barista · prep, calibration, service, and daily operations</p></div></div></article>
+        <div class="experience-content">
+          <div class="timeline reveal stagger" data-anim="right">
+            <button class="timeline-item" type="button" data-open-cert="cert0"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BS</span><span><strong class="timeline-title">Bappeda Sleman</strong><span class="timeline-role">Intern · Regional Development Planning Agency</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+            <button class="timeline-item" type="button" data-open-project="bengkel"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BG</span><span><strong class="timeline-title">Bengkel Gamer</strong><span class="timeline-role">Full-Stack Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+            <button class="timeline-item" type="button" data-open-project="getuk"><span class="timeline-date">Jun–Jul 2026</span><span class="timeline-details"><img class="timeline-logo" src="getuk-gondok.jpg" loading="lazy" alt="" /><span><strong class="timeline-title">Getuk Gondok</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+            <button class="timeline-item" type="button" data-open-project="risol"><span class="timeline-date">May–Jun 2025</span><span class="timeline-details"><img class="timeline-logo" src="risol-primadona.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Risol Primadona</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+            <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early–late 2022</span><span class="timeline-details"><img class="timeline-logo" src="aadk-logo.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Coffeeshop AADK</strong><span class="timeline-role">Barista · service, inventory, and cashier operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+            <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early 2021–early 2022</span><span class="timeline-details"><img class="timeline-logo" src="garasi-kopi.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Garasi Kopi</strong><span class="timeline-role">Barista · prep, calibration, service, and daily operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
           </div>
-          <aside class="training-card">
+          <aside class="training-card reveal stagger" data-anim="up">
             <p class="training-kicker">Education &amp; training</p>
-            <div class="training-item"><strong>Dicoding Indonesia</strong><span>Front-End Web Developer Training · Oct 2025</span></div>
-            <div class="training-item"><strong>Hacktiv8 Indonesia</strong><span>Onsite Learning Session · Jakarta · Sep 2025</span></div>
-            <div class="training-item"><strong>RevoU</strong><span>Software Engineering Masterclass · Aug 2025</span></div>
+            <button class="training-item" type="button" data-open-cert="cert1"><strong>Dicoding Indonesia</strong><span>Front-End Web Developer Training · Oct 2025</span></button>
+            <button class="training-item" type="button" data-open-cert="cert2"><strong>Hacktiv8 Indonesia</strong><span>Onsite Learning Session · Jakarta · Sep 2025</span></button>
+            <button class="training-item" type="button" data-open-cert="cert3"><strong>RevoU</strong><span>Software Engineering Masterclass · Aug 2025</span></button>
           </aside>
         </div>
-        <div class="skill-cloud reveal">
-          <span>Front-end development</span><span>Full-stack development</span><span>UI/UX design</span><span>Payment gateway</span><span>Database management</span><span>Inventory &amp; POS</span><span>Financial recap</span><span>Coffee calibration</span><span>Problem solving</span><span>Analytical thinking</span><span>Customer service</span>
+        <div class="skill-cloud reveal stagger" data-anim="up" id="skills" aria-label="Skills, each opens related work">
+          <button type="button" data-filter-link="web">Front-end development</button>
+          <button type="button" data-open-project="bengkel">Full-stack development</button>
+          <button type="button" data-filter-link="web">UI/UX design</button>
+          <button type="button" data-open-project="getuk">Payment gateway</button>
+          <button type="button" data-open-cert="cert2">Database management</button>
+          <button type="button" data-open-project="bengkel">Inventory &amp; POS</button>
+          <button type="button" data-open-project="risol">Financial recap</button>
+          <button type="button" data-open-project="coffee">Coffee calibration</button>
+          <button type="button" data-open-project="bengkel">Problem solving</button>
+          <button type="button" data-open-cert="cert2">Analytical thinking</button>
+          <button type="button" data-open-project="coffee">Customer service</button>
         </div>
       </section>
 
       <!-- 05 / CONTACT -->
       <section class="contact shell section-pad" id="contact" aria-labelledby="contact-title">
-        <div class="contact-panel reveal">
+        <div class="contact-panel reveal" data-anim="scale">
           <div class="contact-copy">
             <p class="section-number">05 / Say hello</p>
             <h2 id="contact-title">Have a good<br /><em>question?</em></h2>
             <p>For a project, a collaboration, or a conversation about the space between design and technology — I’d love to hear from you.</p>
           </div>
           <div class="contact-actions">
-            <a class="contact-email" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com <span>↗</span></a>
+            <a class="contact-email magnetic" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com <span>↗</span></a>
             <div class="social-row">
-              <a href="https://instagram.com/svndarux?cplk=ajkxcDJqNDRndWp2&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+              <a href="https://instagram.com/svndarux" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
               <a href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
               <button class="copy-email" type="button" data-email="alfanhanifff@gmail.com">Copy email</button>
             </div>
           </div>
-          <div class="contact-orbit">✳</div>
+          <button class="contact-orbit copy-email" type="button" aria-label="Copy email address" data-email="alfanhanifff@gmail.com">✳</button>
         </div>
       </section>
     </main>
 
-    <footer class="footer shell">
-      <span>© <span id="year">2026</span> Alfan Hanif Dwi Putra</span>
+    <footer class="footer shell reveal" data-anim="up">
+      <a href="#top">© <span id="year">2026</span> Alfan Hanif Dwi Putra</a>
       <span>Made with curiosity, not templates.</span>
       <a href="#top">Back to top ↑</a>
     </footer>
 
-    <!-- MODAL DENGAN GALERI FOTO -->
+    <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+
+    <!-- MODAL WITH PHOTO GALLERY -->
     <div class="project-modal" id="project-modal" aria-hidden="true">
       <div class="modal-backdrop" data-close-modal></div>
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <button class="modal-close" type="button" aria-label="Close project details" data-close-modal>×</button>
+        <button class="modal-close" type="button" aria-label="Close details" data-close-modal>×</button>
         <p class="section-number" id="modal-kicker">Project notes</p>
         <h2 id="modal-title">Project title</h2>
         <p id="modal-description"></p>
 
         <div class="modal-gallery" id="modal-gallery" hidden>
           <div class="modal-gallery-main">
-            <img id="modal-active-img" src="" alt="Screenshot hasil project" />
+            <img id="modal-active-img" src="" alt="Project screenshot" />
+            <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot" data-gallery-step="-1">←</button>
+            <button class="gallery-nav gallery-next" type="button" aria-label="Next screenshot" data-gallery-step="1">→</button>
             <span class="modal-img-caption" id="modal-img-caption"></span>
           </div>
-          <div class="modal-gallery-thumbs" id="modal-gallery-thumbs" aria-label="Pilih screenshot"></div>
+          <div class="modal-gallery-thumbs" id="modal-gallery-thumbs" aria-label="Choose a screenshot"></div>
         </div>
 
         <div class="modal-details">
@@ -347,10 +380,15 @@
           <div><span>Year</span><strong id="modal-year"></strong></div>
         </div>
         <div class="modal-quote" id="modal-quote"></div>
+        <div class="modal-pager">
+          <button class="modal-step" type="button" data-modal-step="-1"><span aria-hidden="true">←</span> <em id="modal-prev-label">Previous</em></button>
+          <span class="modal-position" id="modal-position"></span>
+          <button class="modal-step" type="button" data-modal-step="1"><em id="modal-next-label">Next</em> <span aria-hidden="true">→</span></button>
+        </div>
       </div>
     </div>
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
-    <script src="script.js?v=7"></script>
+    <script src="script.js?v=8"></script>
   </body>
 </html>
