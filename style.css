@@ -1251,3 +1251,7 @@ html.show-intro .intro-screen { align-items: start; place-items: start center; p
 @media (prefers-reduced-motion: reduce) {
   .wave-letter, .intro-chips li, .intro-sea { animation: none; }
 }
+
+/* v22 — new certificate cards: keep portrait certificates framed on the name, not the logo strip */
+.cert-preview img.is-portrait { object-position: 50% 22%; }
+.cert-card .cert-preview img { background: var(--bg-deep); }

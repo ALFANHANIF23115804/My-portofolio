@@ -78,8 +78,63 @@ const certificateDetails = {
       { src: 'sertifikat-magang-bappeda-sleman.jpg', caption: 'Internship certificate — No. 400.14.5.4/029/2026 · 30 September 2026' }
     ]
   },
-  cert1: {
+  cert4: {
     kicker: 'Certificate / 01',
+    title: 'Hacktiv8 Technical Workshop',
+    description: 'Certificate of Training from Hacktiv8 for taking part in a technical workshop and joining a talkshow and workshop session about digital marketing. Signed by Riza Fahmi, Co-Founder of Hacktiv8.',
+    role: 'Hacktiv8',
+    focus: 'Technical workshop · Digital marketing',
+    year: '12 Sep 2025',
+    images: [
+      { src: 'certificates/hacktiv8-technical-workshop-2025.webp', caption: 'Certificate of Training — Hacktiv8 · 12 September 2025' }
+    ]
+  },
+  cert5: {
+    kicker: 'Certificate / 02',
+    title: 'DevCoach 197: Back-End Python',
+    description: 'Training certificate (Sertifikat Pelatihan) for taking part in DevCoach 197: Back-End Python, held by Dicoding Event on Wednesday, 4 June 2025 in Bandung.',
+    role: 'Dicoding Event',
+    focus: 'Back-end / Python',
+    year: '4 Jun 2025',
+    images: [
+      { src: 'certificates/dicoding-devcoach-197-back-end-python.webp', caption: 'Sertifikat Pelatihan — Dicoding Event · 4 June 2025' }
+    ]
+  },
+  cert6: {
+    kicker: 'Certificate / 03',
+    title: 'Humanizing Artificial Intelligence',
+    description: 'Competition participant certificate from the School of Electrical Engineering and Informatics (STEI), Institut Teknologi Bandung, for the competition “Humanizing Artificial Intelligence: Peta dan Masa Depan Ekosistem Kecerdasan Buatan Indonesia”, held on 31 May 2025.',
+    role: 'STEI ITB',
+    focus: 'Competition / Artificial intelligence',
+    year: '31 May 2025',
+    images: [
+      { src: 'certificates/stei-itb-humanizing-ai-2025.webp', caption: 'Sertifikat Partisipan Lomba — No. 388.185/IT1.C12/DL.09/2025 · 31 May 2025' }
+    ]
+  },
+  cert7: {
+    kicker: 'Certificate / 04',
+    title: 'Literasi Digital Perguruan Tinggi',
+    description: 'Certificate from Kominfo for taking part as a competition participant at Literasi Digital Perguruan Tinggi with Amikom Yogyakarta, themed “Mendukung Literasi Digital Mahasiswa dengan Pemanfaatan Aplikasi yang Efektif”, organised by the Directorate of Informatics Empowerment.',
+    role: 'Kominfo · Dit. Pemberdayaan Informatika',
+    focus: 'Competition / Digital literacy',
+    year: '28 Aug 2023',
+    images: [
+      { src: 'certificates/kominfo-literasi-digital-2023.webp', caption: 'Sertifikat — No. 29043822/23-29256/LITDIG/2023 · 28 August 2023' }
+    ]
+  },
+  cert8: {
+    kicker: 'Certificate / 05',
+    title: 'Show Your Creative Innovation',
+    description: 'Certificate from Universitas Amikom Yogyakarta (Amikom Creative Economy Park) for taking part as a participant in “Show Your Creative Innovation”, with the rating Sangat Baik (very good).',
+    role: 'Universitas Amikom Yogyakarta',
+    focus: 'Creative innovation',
+    year: 'Participant · Sangat Baik',
+    images: [
+      { src: 'certificates/amikom-show-your-creative-innovation.webp', caption: 'Sertifikat — Universitas Amikom Yogyakarta · Peserta, Sangat Baik' }
+    ]
+  },
+  cert1: {
+    kicker: 'Certificate / 06',
     title: 'Front-End Web Development',
     description: 'Training in modern web interfaces: responsive layouts, CSS architecture, and JavaScript interactivity.',
     role: 'Dicoding / RevoU',
@@ -88,7 +143,7 @@ const certificateDetails = {
     quote: 'Clean interfaces bridge complex business logic with effortless user journeys.'
   },
   cert2: {
-    kicker: 'Certificate / 02',
+    kicker: 'Certificate / 07',
     title: 'SQL & Relational Database Design',
     description: 'Intensive training in relational database design, stock-in and stock-out schemas, and query optimization for mid-sized applications.',
     role: 'Hacktiv8 / Coursera',
@@ -97,7 +152,7 @@ const certificateDetails = {
     quote: 'Reliable operations start with a well-structured schema.'
   },
   cert3: {
-    kicker: 'Certificate / 03',
+    kicker: 'Certificate / 08',
     title: 'Full-Stack JavaScript & Web Systems',
     description: 'A program covering end-to-end web application development, from state management and payment integration to deployment.',
     role: 'RevoU Masterclass',
