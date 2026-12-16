@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script>document.documentElement.classList.add('js');</script>
-    <link rel="stylesheet" href="style.css?v=9" />
+    <link rel="stylesheet" href="style.css?v=10" />
   </head>
   <body>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -43,6 +43,7 @@
           <a href="#work">Selected work</a>
           <a href="#certificates">Certificates</a>
           <a href="#experience">Experience</a>
+          <a href="#play">Play</a>
           <a href="#contact">Contact</a>
         </div>
 
@@ -344,11 +345,65 @@
         </div>
       </section>
 
-      <!-- 05 / CONTACT -->
+      <!-- 06 / CONTACT -->
+      <!-- 05 / PLAY -->
+      <section class="play shell section-pad" id="play" aria-labelledby="play-title">
+        <div class="section-heading">
+          <div class="section-intro reveal" data-anim="left">
+            <p class="section-number">05 / Play</p>
+            <h2 id="play-title" class="reveal-title">Trade my<br /><span>work.</span></h2>
+          </div>
+          <p class="play-lede reveal" data-anim="right">A small trading game. Buy my projects and skills while prices are low, sell them to the customers at the stall, and open each work you sell to see what it really is.</p>
+        </div>
+
+        <div class="game reveal" data-anim="scale" id="game" data-state="idle">
+          <div class="game-hud" aria-label="Game status">
+            <div class="hud-item"><span class="hud-label">Time</span><strong class="hud-value" id="game-clock">08:00</strong></div>
+            <div class="hud-item"><span class="hud-label">Cash</span><strong class="hud-value" id="game-cash">Rp 200.000</strong></div>
+            <div class="hud-item"><span class="hud-label">Reputation</span><strong class="hud-value hud-stars" id="game-rep" aria-label="3 of 5 stars"></strong></div>
+            <div class="hud-item"><span class="hud-label">Sold</span><strong class="hud-value" id="game-sold">0</strong></div>
+            <div class="hud-day" aria-hidden="true"><span id="game-day-bar"></span></div>
+          </div>
+
+          <div class="game-body">
+            <div class="stall" aria-label="Your stall">
+              <div class="stall-awning" aria-hidden="true"></div>
+              <div class="stall-sign">Alfan&rsquo;s<span>work stall</span></div>
+              <div class="stall-shelf" id="game-shelf" aria-label="Stock on the shelf"></div>
+              <div class="stall-counter" aria-hidden="true"></div>
+              <div class="stall-queue" id="game-queue" aria-label="Customers waiting"></div>
+              <div class="stall-overlay" id="game-overlay">
+                <p class="overlay-kicker" id="game-overlay-kicker">Open for business</p>
+                <h3 id="game-overlay-title">Run the stall for one day.</h3>
+                <p id="game-overlay-text">Prices move every few seconds. Buy low on the market board, then click a customer to sell what they ask for.</p>
+                <div class="overlay-results" id="game-results" hidden></div>
+                <button class="game-start magnetic" type="button" id="game-start">Open the stall <span>→</span></button>
+              </div>
+            </div>
+
+            <div class="market" aria-labelledby="market-title">
+              <div class="market-head">
+                <h3 id="market-title">Market board</h3>
+                <button class="game-pause" type="button" id="game-pause" aria-pressed="false" disabled>Pause</button>
+              </div>
+              <div class="market-list" id="game-market"></div>
+            </div>
+          </div>
+
+          <div class="game-foot">
+            <p class="game-log" id="game-log" aria-live="polite">Customers ask for one of my works. Keep it in stock to make the sale.</p>
+            <div class="game-found" aria-label="Works you have sold, each opens the work">
+              <span class="found-label">Works found</span>
+              <div class="found-list" id="game-found"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="contact shell section-pad" id="contact" aria-labelledby="contact-title">
         <div class="contact-panel reveal" data-anim="scale">
           <div class="contact-copy">
-            <p class="section-number">05 / Say hello</p>
+            <p class="section-number">06 / Say hello</p>
             <h2 id="contact-title">Have a good<br /><em>question?</em></h2>
             <p>For a project, a collaboration, or a conversation about the space between design and technology — I’d love to hear from you.</p>
           </div>
@@ -408,5 +463,6 @@
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
     <script src="script.js?v=8"></script>
+    <script src="game.js?v=1"></script>
   </body>
 </html>
