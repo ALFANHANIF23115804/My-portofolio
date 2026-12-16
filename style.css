@@ -1392,3 +1392,15 @@ html.show-intro .intro-screen { height: 100vh; height: 100dvh; overflow: hidden;
 @media (max-width: 560px) { .rocket-launch { width: 66px; margin-left: -33px; } .rocket-smoke i { width: 9px; height: 9px; left: -4px; } }
 html.low-power .rocket-art { filter: none; }
 @media (prefers-reduced-motion: reduce) { .rocket-launch { display: none; } }
+
+/* v31 — Liftoff smoke: pixel clouds billow out sideways from the launch spot */
+.rocket-burst { position: fixed; left: 50%; bottom: 0; z-index: 119; width: 0; height: 0; pointer-events: none; }
+.rocket-burst i { --px: 9px; position: absolute; left: calc(var(--px) * -1.5); bottom: 18px; width: var(--px); height: var(--px); color: color-mix(in srgb, var(--text) 42%, var(--bg-deep)); background: currentColor; box-shadow: var(--px) 0 currentColor, calc(var(--px) * 2) 0 currentColor, 0 calc(var(--px) * -1) currentColor, var(--px) calc(var(--px) * -1) currentColor, calc(var(--px) * 2) calc(var(--px) * -1) currentColor, var(--px) calc(var(--px) * -2) currentColor, calc(var(--px) * -1) calc(var(--px) * -1) currentColor, calc(var(--px) * 3) 0 currentColor; opacity: 0; transform: translate3d(0, 0, 0) scale(.4); animation: rocket-billow 1.25s cubic-bezier(.15, .7, .3, 1) var(--d) forwards; will-change: transform, opacity; }
+.rocket-burst i.is-warm { color: color-mix(in srgb, var(--warm) 60%, var(--text)); }
+@keyframes rocket-billow {
+  0% { opacity: .95; transform: translate3d(0, 0, 0) scale(.4); }
+  60% { opacity: .7; }
+  100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(var(--s)); }
+}
+@media (max-width: 560px) { .rocket-burst i { --px: 7px; } }
+@media (prefers-reduced-motion: reduce) { .rocket-burst { display: none; } }

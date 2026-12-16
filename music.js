@@ -219,17 +219,40 @@
   const pixels = (rows, top = 0) => rows.map((row, y) => [...row].map((c, x) => (
     PIXEL_CLASS[c] ? `<rect x="${x}" y="${y + top}" width="1" height="1" class="${PIXEL_CLASS[c]}"/>` : ''
   )).join('')).join('');
+  // Pixel smoke clouds that billow out sideways from the launch spot
+  function launchSmoke() {
+    const count = root.classList.contains('low-power') ? 6 : root.classList.contains('lite') ? 10 : 16;
+    const burst = document.createElement('div');
+    burst.className = 'rocket-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    let clouds = '';
+    for (let i = 0; i < count; i += 1) {
+      const side = i % 2 ? 1 : -1;
+      const reach = 0.25 + ((i * 37) % 100) / 100 * 0.75;            // 25%..100% of the way out
+      const dx = Math.round(side * reach * 46);                     // in vw
+      const dy = -Math.round(8 + ((i * 53) % 90));                  // px, a little upward
+      const scale = (1.6 + ((i * 29) % 100) / 100 * 1.8).toFixed(2);
+      const delay = (((i * 17) % 100) / 100 * 0.18).toFixed(2);
+      clouds += `<i class="${i % 5 === 0 ? 'is-warm' : ''}" style="--dx:${dx}vw;--dy:${dy}px;--s:${scale};--d:${delay}s"></i>`;
+    }
+    burst.innerHTML = clouds;
+    document.body.appendChild(burst);
+    const remove = () => burst.remove();
+    window.setTimeout(remove, 2200);
+  }
+
   function launchRocket() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rocket = document.createElement('div');
     rocket.className = 'rocket-launch';
     rocket.setAttribute('aria-hidden', 'true');
-    const puffs = root.classList.contains('low-power') ? 4 : 8;
+    const puffs = root.classList.contains('low-power') ? 5 : 10;
     rocket.innerHTML = `<svg class="rocket-art" viewBox="0 0 11 18" shape-rendering="crispEdges">${pixels(ROCKET)}`
       + `<g class="rocket-flame rocket-flame-a">${pixels(FLAMES[0], ROCKET.length)}</g>`
       + `<g class="rocket-flame rocket-flame-b">${pixels(FLAMES[1], ROCKET.length)}</g></svg>`
       + `<span class="rocket-smoke">${Array.from({ length: puffs }, (_, i) => `<i style="--d:${(i * 0.09).toFixed(2)}s;--x:${(i % 2 ? 1 : -1) * (4 + (i % 3) * 5)}px"></i>`).join('')}</span>`;
     document.body.appendChild(rocket);
+    launchSmoke();
     const remove = () => rocket.remove();
     rocket.addEventListener('animationend', (event) => { if (event.target === rocket) remove(); });
     window.setTimeout(remove, 2500);   // in case the animation never reports its end
