@@ -946,3 +946,48 @@ if ('IntersectionObserver' in window) {
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   new MutationObserver(buildSprites).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
+
+/* ---------- CV viewer: opens in place so the page and its music stay ---------- */
+(() => {
+  const cv = document.getElementById('cv-modal');
+  if (!cv) return;
+  const frame = document.getElementById('cv-frame');
+  const card = cv.querySelector('.cv-card');
+  const PDF = 'cv/CV-Alfan-Hanif-Dwi-Putra.pdf';
+  const wide = () => !(window.matchMedia && window.matchMedia('(max-width: 760px), (hover: none)').matches);
+  let back = null;
+
+  const open = () => {
+    back = document.activeElement;
+    if (frame && wide() && !frame.getAttribute('src')) frame.setAttribute('src', `${PDF}#view=FitH`);
+    cv.classList.add('is-open');
+    cv.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(() => cv.querySelector('.modal-close')?.focus(), 50);
+  };
+  const close = () => {
+    if (!cv.classList.contains('is-open')) return;
+    cv.classList.remove('is-open');
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (back && typeof back.focus === 'function') back.focus({ preventScroll: true });
+  };
+
+  document.querySelectorAll('[data-cv]').forEach((link) => link.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    open();
+  }));
+  cv.querySelectorAll('[data-close-cv]').forEach((el) => el.addEventListener('click', close));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && cv.classList.contains('is-open')) close();
+    if (event.key === 'Tab' && cv.classList.contains('is-open')) {
+      const items = [...card.querySelectorAll('a[href], button')].filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+  window.openCV = open;
+})();
