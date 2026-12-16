@@ -1363,3 +1363,129 @@ html.lite .term-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; 
   .watch-row .tick-up, .watch-row .tick-down, .news-list .news-new, .overlay-box { animation: none; }
   .range-bar i, .goal-bar i, .term-toast { transition: none; }
 }
+
+/* ------------------------------------------------------------------
+   Phones and small tablets: a calmer type scale and tighter spacing.
+   Kept last so it settles every size set earlier in this file.
+   ------------------------------------------------------------------ */
+h1, h2, h3 { overflow-wrap: break-word; }
+@media (max-width: 860px) {
+  h1 { font-size: clamp(46px, 9.6vw, 76px); }
+  .profile-hero h1 { font-size: clamp(50px, 10.4vw, 84px); }
+  h2 { font-size: clamp(36px, 6.8vw, 56px); }
+  .contact-copy h2 { font-size: clamp(40px, 7.6vw, 62px); }
+  .number-value { font-size: clamp(50px, 9.6vw, 78px); }
+  .welcome-title { font-size: clamp(44px, min(15vw, 15vh), 130px); }
+}
+@media (max-width: 560px) {
+  /* rhythm */
+  .section-pad { padding-top: 72px; padding-bottom: 72px; }
+  .hero { gap: 24px; padding-top: 108px; }
+  .profile-hero { padding-top: 108px; padding-bottom: 32px; }
+  .contact { padding-bottom: 72px; }
+  .section-heading { gap: 12px; }
+  .play .section-heading { margin-bottom: 24px; }
+  .section-number { margin-bottom: 14px; padding: 5px 10px; font-size: 9px; }
+  .eyebrow { gap: 9px; margin-bottom: 18px; padding: 6px 12px 6px 10px; font-size: 9px; }
+  .welcome-link { margin-bottom: 12px; padding: 6px 12px; font-size: 12px; }
+
+  /* headings */
+  h1, .profile-hero h1 { margin-bottom: 16px; font-size: clamp(36px, 10.6vw, 46px); letter-spacing: -.055em; }
+  h2 { font-size: clamp(29px, 8.4vw, 36px); letter-spacing: -.045em; }
+  .contact-copy h2 { margin-bottom: 16px; font-size: clamp(31px, 9.2vw, 40px); }
+  .modal-card h2 { margin-bottom: 12px; font-size: clamp(25px, 7.4vw, 31px); }
+  .project-card h3 { margin-bottom: 8px; font-size: 24px; }
+  .cert-card h3 { font-size: 20px; line-height: 1.1; }
+  .cert-card-featured h3 { font-size: 22px; }
+  .craft-card h3 { margin: 18px 0 10px; font-size: 23px; }
+  .overlay-box h3 { font-size: 20px; }
+
+  /* body copy */
+  .hero-lede { margin-bottom: 22px; font-size: 15px; line-height: 1.6; }
+  .section-aside, .play-lede { font-size: 13.5px; line-height: 1.65; }
+  .about-content p, .story-copy p { font-size: 15px; line-height: 1.75; }
+  .about-content .about-lead, .story-copy .story-lead { font-size: 19px; line-height: 1.38; letter-spacing: -.02em; }
+  .about-note { margin-top: 20px; padding: 14px 16px; font-size: 17px !important; }
+  .project-card p, .cert-desc, .craft-card p, .repo-desc { font-size: 13.5px; line-height: 1.6; }
+  .project-card p { min-height: 0; margin-bottom: 14px; }
+  .cert-desc { margin-bottom: 16px; }
+  .contact-copy > p:last-child { font-size: 14px; line-height: 1.65; }
+  .modal-card > p:not(.section-number) { font-size: 13.5px; line-height: 1.7; }
+  .modal-quote { margin-top: 20px; padding: 14px 16px; font-size: 17px; }
+
+  /* buttons */
+  .hero-actions { gap: 8px; }
+  .hero-actions .button { flex: 1 1 100%; justify-content: space-between; }
+  .button { gap: 12px; padding: 13px 18px; font-size: 13px; }
+  .button span { font-size: 15px; }
+  .hero-footnote { margin-top: 26px; }
+  .filter-button, .cert-filter-button { padding: 8px 13px; font-size: 12px; }
+
+  /* hero stage */
+  .hero-stage { min-height: 400px; }
+  .stage-core { padding: 16px; border-radius: 24px; }
+  .stage-core strong { font-size: clamp(23px, 7vw, 30px); }
+  .float-card { padding: 12px; border-radius: 14px; }
+  .float-card strong { font-size: 13.5px; }
+  .float-number { font-size: 26px; }
+  .float-arrow { margin-top: 8px; font-size: 16px; }
+  .stage-stamp { width: 58px; height: 58px; }
+  .signal-track { gap: 22px; padding: 11px 0; font-size: 15px; }
+
+  /* cards */
+  .number-card { min-height: 0; gap: 18px; padding: 20px; }
+  .number-value { font-size: clamp(42px, 12.4vw, 54px); }
+  .project-card { padding: 10px; }
+  .project-art { min-height: 220px; }
+  .art-word { bottom: 40px; left: 16px; font-size: clamp(27px, 8.6vw, 36px); }
+  .project-meta { margin: 16px 6px 10px; }
+  .cert-card { padding: 18px; }
+  .cert-card[data-mark]::after { font-size: 64px; }
+  .timeline-item { gap: 10px 12px; padding: 14px; border-radius: 18px; }
+  .timeline-title { font-size: 18px; line-height: 1.05; }
+  .training-card { padding: 18px; }
+  .training-item strong { font-size: 15px; }
+  .glance-card strong { font-size: clamp(32px, 9.6vw, 42px); }
+  .craft-card { padding: 20px 18px 14px; }
+  .craft-index { width: 38px; height: 38px; }
+  .principle-list p { font-size: 20px; }
+  .repo-card { padding: 18px; }
+  .repo-card strong { font-size: 18px; }
+  .journey-step { padding: 13px 14px; }
+  .journey-step strong { font-size: 15.5px; }
+  .fact-list dd { font-size: 15px; }
+  .profile-cta-text strong { font-size: 15px; }
+
+  /* contact */
+  .contact-panel { gap: 24px; padding: 26px 20px; border-radius: 28px; }
+  .contact-actions { min-width: 0; }
+  .contact-email { gap: 12px; padding: 14px 18px; font-size: 13.5px; overflow-wrap: anywhere; }
+  .contact-email span { font-size: 16px; }
+  .social-row a, .copy-email { padding: 9px 13px; font-size: 11.5px; }
+
+  /* modal */
+  .modal-card { padding: 26px 18px; border-radius: 24px; }
+  .modal-close { top: 12px; right: 12px; width: 34px; height: 34px; font-size: 20px; }
+
+  /* welcome */
+  .welcome-title { font-size: clamp(52px, min(16vw, 13vh), 78px); }
+  .intro-text { font-size: 14.5px; line-height: 1.6; }
+  .intro-kicker { padding: 6px 12px 6px 6px; }
+  .intro-kicker .brand-mark { width: 26px; height: 26px; font-size: 10px; }
+
+  /* music player: one slim row so it does not cover the page */
+  .music-dock { display: flex; align-items: center; gap: 8px; width: auto; max-width: calc(100vw - 84px); padding: 6px 6px 6px 12px; border-radius: 999px; }
+  .music-head { margin: 0; }
+  .music-status, .music-track span, .music-progress { display: none; }
+  .music-track { margin: 0; min-width: 0; }
+  .music-track strong { max-width: 92px; font-size: 12px; }
+  .music-controls { flex: none; gap: 4px; margin: 0; }
+  .music-controls button { flex: none; width: 34px; height: 34px; font-size: 12px; }
+  .music-pill { padding: 10px 14px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  h1, .profile-hero h1 { font-size: 35px; }
+  h2 { font-size: 28px; }
+  .contact-copy h2 { font-size: 30px; }
+  .music-track { display: none; }
+}
