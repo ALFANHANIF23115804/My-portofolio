@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>document.documentElement.classList.add('js');document.documentElement.classList.add('show-intro');</script>
-    <link rel="stylesheet" href="style.css?v=24" />
+    <link rel="stylesheet" href="style.css?v=25" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -578,6 +578,7 @@
     <footer class="footer shell reveal" data-anim="up">
       <a href="#top">© <span id="year">2026</span> Alfan Hanif Dwi Putra</a>
       <span class="footer-note">Made with curiosity, not templates.</span>
+      <a class="footer-credit" href="https://pixabay.com/music/beats-no-copyright-music-211881/" target="_blank" rel="noopener">Music by Loksii from Pixabay</a>
       <nav class="footer-links" aria-label="Footer"><a href="profile.html">Profile</a><a href="#work">Work</a><a href="#play">Play</a></nav>
       <a href="#top">Back to top ↑</a>
     </footer>
@@ -621,13 +622,14 @@
       </div>
     </div>
 
-    <!-- MUSIC PLAYER (YouTube embed, visible while it plays) -->
+    <!-- MUSIC PLAYER ("No Copyright Music" by Loksii, from Pixabay, hosted with the site) -->
     <aside class="music-dock" id="music-dock" aria-label="Background music">
       <div class="music-head">
         <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="music-status">Loading</span>
       </div>
-      <div class="music-frame"><div id="yt-player"></div></div>
+      <div class="music-track"><strong>No Copyright Music</strong><span>Loksii · Pixabay</span></div>
+      <div class="music-progress" aria-hidden="true"><i></i></div>
       <div class="music-controls">
         <button type="button" data-music="play" aria-label="Play music"><span class="music-icon" aria-hidden="true">▶</span></button>
         <button type="button" data-music="mute" aria-label="Mute music" aria-pressed="false"><span class="music-icon" aria-hidden="true">🔊</span></button>
@@ -639,7 +641,7 @@
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
     <script src="script.js?v=14"></script>
     <script src="intro.js?v=1" defer></script>
-    <script src="music.js?v=3"></script>
+    <script src="music.js?v=4"></script>
     <script src="game.js?v=5"></script>
   </body>
 </html>
