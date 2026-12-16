@@ -1256,8 +1256,14 @@ html.show-intro .intro-screen { align-items: start; place-items: start center; p
 .cert-preview img.is-portrait { object-position: 50% 22%; }
 .cert-card .cert-preview img { background: var(--bg-deep); }
 /* v23 — the five new certificates use the wide Bappeda layout; portrait ones show whole, not cropped */
-.cert-card-featured .cert-preview img.is-portrait { object-fit: contain; object-position: center; padding: 10px 0; }
 @media (min-width: 861px) {
   .cert-card-featured { padding: 32px; }
   .cert-card-featured .cert-desc { max-width: 46ch; }
 }
+
+/* v24 — every wide certificate card shows the whole certificate the same way:
+   same frame, the image fitted inside it (never cropped or zoomed), and only a gentle lift on hover */
+.cert-card-featured .cert-preview { padding: clamp(10px, 1.6vw, 18px); }
+.cert-card-featured .cert-preview img,
+.cert-card-featured .cert-preview img.is-portrait { aspect-ratio: 1.41; object-fit: contain; object-position: center; padding: 0; border-radius: 8px; background: transparent; }
+.cert-card-featured:hover .cert-preview img { transform: scale(1.02); }
