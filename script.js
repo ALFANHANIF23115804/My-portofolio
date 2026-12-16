@@ -143,19 +143,25 @@ document.addEventListener('click', (event) => {
 });
 
 const THEME_KEY = 'alfan-theme';
+// Storage can be blocked (private mode, embedded previews); the theme still works without it.
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* not saved */ } },
+  remove(key) { try { localStorage.removeItem(key); } catch { /* ignore */ } },
+};
 // Earlier versions saved the choice under another key; carry it over once.
-if (!localStorage.getItem(THEME_KEY) && localStorage.getItem('davin-theme')) {
-  localStorage.setItem(THEME_KEY, localStorage.getItem('davin-theme'));
-  localStorage.removeItem('davin-theme');
+if (!store.get(THEME_KEY) && store.get('davin-theme')) {
+  store.set(THEME_KEY, store.get('davin-theme'));
+  store.remove('davin-theme');
 }
-if (localStorage.getItem(THEME_KEY) === 'light') {
+if (store.get(THEME_KEY) === 'light') {
   body.classList.add('light-theme');
   themeToggle?.setAttribute('aria-pressed', 'true');
 }
 themeToggle?.addEventListener('click', () => {
   const light = body.classList.toggle('light-theme');
   themeToggle.setAttribute('aria-pressed', String(light));
-  localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
+  store.set(THEME_KEY, light ? 'light' : 'dark');
 });
 
 /* ------------------------------------------------------------------
