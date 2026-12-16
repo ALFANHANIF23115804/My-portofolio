@@ -297,7 +297,71 @@ const modalActiveImg = $('#modal-active-img');
 const modalImgCaption = $('#modal-img-caption');
 const modalGalleryThumbs = $('#modal-gallery-thumbs');
 const galleryNavButtons = $$('[data-gallery-step]');
-const groups = { project: projectDetails, cert: certificateDetails };
+/* ------------------------------------------------------------------
+   Languages: where each one shows up in my work
+   ------------------------------------------------------------------ */
+const GITHUB = 'https://github.com/ALFANHANIF23115804/';
+const repo = (name, label) => ({ href: GITHUB + name, label: label || name });
+const LANG_LABELS = { role: 'Learned through', focus: 'Used for', year: 'First on GitHub' };
+const languageDetails = {
+  html: {
+    kicker: 'Language / 01', title: 'HTML', labels: LANG_LABELS,
+    description: 'The structure of every web page I build, including this portfolio and the Risol Primadona website.',
+    role: 'Front-End Web Development (Dicoding / RevoU)', focus: 'Page structure and accessible markup', year: 'May 2025',
+    quote: 'Good structure makes everything else easier.',
+    links: [repo('My-portofolio', 'My-portofolio: this site'), repo('Web-Risol-Primadona', 'Web-Risol-Primadona')]
+  },
+  css: {
+    kicker: 'Language / 02', title: 'CSS', labels: LANG_LABELS,
+    description: 'Layouts, themes and animation. This portfolio, with its light and dark themes, section animations and the Play game, is styled in plain CSS, and so is the Risol Primadona website.',
+    role: 'Front-End Web Development (Dicoding / RevoU)', focus: 'Responsive layouts, themes and animation', year: 'May 2025',
+    quote: 'Clean interfaces make complex work feel simple.',
+    links: [repo('My-portofolio', 'My-portofolio: this site'), repo('Web-Risol-Primadona', 'Web-Risol-Primadona')]
+  },
+  js: {
+    kicker: 'Language / 03', title: 'JavaScript', labels: LANG_LABELS,
+    description: 'Interactivity on the web, from the Risol Primadona website to everything that moves on this portfolio, including the stall-and-trading game.',
+    role: 'Full-Stack JavaScript (RevoU Masterclass)', focus: 'Interactive web pages and small games', year: 'May 2025',
+    quote: 'Building end-to-end systems that solve real daily problems.',
+    links: [repo('Web-Risol-Primadona', 'Web-Risol-Primadona'), repo('My-portofolio', 'My-portofolio: this site')]
+  },
+  ts: {
+    kicker: 'Language / 04', title: 'TypeScript', labels: LANG_LABELS,
+    description: 'Typed web apps: a to-do app and a vibe-coding platform, both deployed on Vercel.',
+    role: 'Personal projects', focus: 'Web apps', year: 'May 2026',
+    quote: 'Types catch mistakes before users do.',
+    links: [repo('todo', 'todo: to-do app'), repo('vibe-coding-platform', 'vibe-coding-platform')]
+  },
+  php: {
+    kicker: 'Language / 05', title: 'PHP', labels: LANG_LABELS,
+    description: 'Server-side web programming practice, including SQL exercises written in PHP.',
+    role: 'Web programming practice', focus: 'Server-side web pages', year: 'Jun 2025',
+    quote: 'The server side is where the data becomes useful.',
+    links: [repo('pemweb9'), repo('latihan-sql10')]
+  },
+  sql: {
+    kicker: 'Language / 06', title: 'SQL', labels: LANG_LABELS,
+    description: 'Relational database design and queries, from database design training to hands-on SQL practice.',
+    role: 'SQL & Relational Database Design (Hacktiv8 / Coursera)', focus: 'Database design and queries', year: 'Jun 2025',
+    quote: 'Reliable operations start with a well-structured schema.',
+    links: [repo('latihan-sql10')]
+  },
+  python: {
+    kicker: 'Language / 07', title: 'Python', labels: LANG_LABELS,
+    description: 'My language for data and AI work: classifying leaf diseases on the PlantVillage dataset with MobileNetV2 and CBAM, a multi-agentic model for managing Pempek sales in Banyuwangi, research on emotion prompts, Telco churn prediction in Jupyter notebooks, and my final thesis.',
+    role: 'Data mining coursework and research', focus: 'Data mining, machine learning and AI agents', year: 'Jan 2026',
+    quote: 'Data turns guesses into decisions.',
+    links: [
+      repo('Final_skripsi', 'Final_skripsi: final thesis'),
+      repo('IMPLEMENTASI-MULTI-AGENTIC-MODEL-PADA-MANAJEMEN-PENJUALAN-PEMPEK-BANYUWANGI', 'Multi-agentic model for Pempek sales'),
+      repo('PROJECT-UTS-DATA-MINING_PLANVILLAGE', 'PlantVillage leaf disease classification'),
+      repo('riset-emotion-prompt', 'riset-emotion-prompt'),
+      repo('UAS-BigDataMining-Telco-Churn-Prediction_Alfan-Hanif-Dwi-Putra_23.11.5804', 'Telco churn prediction (Jupyter)')
+    ]
+  }
+};
+
+const groups = { project: projectDetails, cert: certificateDetails, lang: languageDetails };
 const state = { group: null, key: null, images: [], imageIndex: 0, returnFocus: null };
 
 function loadImage(img, data, onFail) {
@@ -359,6 +423,24 @@ function renderGallery(images) {
   showImage(0);
 }
 
+function renderLinks(links) {
+  const box = $('#modal-links');
+  const list = $('#modal-links-list');
+  if (!box || !list) return;
+  list.innerHTML = '';
+  box.hidden = !links || !links.length;
+  (links || []).forEach((link) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = link.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = link.label;
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+}
+
 function fillModal(group, key) {
   const items = groups[group];
   const item = items?.[key];
@@ -372,7 +454,13 @@ function fillModal(group, key) {
   $('#modal-role').textContent = item.role;
   $('#modal-focus').textContent = item.focus;
   $('#modal-year').textContent = item.year;
-  $('#modal-quote').textContent = item.quote;
+  $('#modal-quote').textContent = item.quote || '';
+  $('#modal-quote').hidden = !item.quote;
+  const labels = item.labels || {};
+  $('#modal-role-label').textContent = labels.role || 'Role / Issuer';
+  $('#modal-focus-label').textContent = labels.focus || 'Focus';
+  $('#modal-year-label').textContent = labels.year || 'Year';
+  renderLinks(item.links);
   renderGallery(item.images);
 
   const keys = Object.keys(items);
@@ -472,6 +560,7 @@ function bindOpeners(attribute, group) {
 }
 bindOpeners('data-open-project', 'project');
 bindOpeners('data-open-cert', 'cert');
+bindOpeners('data-open-lang', 'lang');
 
 /* ------------------------------------------------------------------
    Copy email

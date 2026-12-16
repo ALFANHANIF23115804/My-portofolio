@@ -15,10 +15,13 @@
     { id: 'risol', name: 'Risol Primadona site', short: 'Risol', kind: 'project', base: 45000, unlock: 1, img: 'risol-primadona.jpeg', open: ['project', 'risol'] },
     { id: 'getuk', name: 'Getuk Gondok store', short: 'Getuk', kind: 'project', base: 60000, unlock: 2, img: 'getuk-gondok.jpg', open: ['project', 'getuk'] },
     { id: 'bengkel', name: 'Bengkel Gamer system', short: 'Bengkel', kind: 'project', base: 80000, unlock: 3, img: 'WhatsApp Image 2026-11-13 at 04.18.16.jpeg', open: ['project', 'bengkel'] },
-    { id: 'html', name: 'HTML layout', short: 'HTML', kind: 'skill', base: 15000, unlock: 1, icon: 'i-html', open: ['cert', 'cert1'] },
-    { id: 'css', name: 'CSS styling', short: 'CSS', kind: 'skill', base: 15000, unlock: 1, icon: 'i-css', open: ['cert', 'cert1'] },
-    { id: 'js', name: 'JavaScript feature', short: 'JS', kind: 'skill', base: 25000, unlock: 1, icon: 'i-js', open: ['cert', 'cert3'] },
-    { id: 'sql', name: 'SQL database', short: 'SQL', kind: 'skill', base: 20000, unlock: 2, icon: 'i-sql', open: ['cert', 'cert2'] },
+    { id: 'html', name: 'HTML layout', short: 'HTML', kind: 'skill', base: 15000, unlock: 1, icon: 'i-html', open: ['lang', 'html'] },
+    { id: 'css', name: 'CSS styling', short: 'CSS', kind: 'skill', base: 15000, unlock: 1, icon: 'i-css', open: ['lang', 'css'] },
+    { id: 'js', name: 'JavaScript feature', short: 'JS', kind: 'skill', base: 25000, unlock: 1, icon: 'i-js', open: ['lang', 'js'] },
+    { id: 'sql', name: 'SQL database', short: 'SQL', kind: 'skill', base: 20000, unlock: 2, icon: 'i-sql', open: ['lang', 'sql'] },
+    { id: 'php', name: 'PHP backend', short: 'PHP', kind: 'skill', base: 22000, unlock: 2, icon: 'i-php', open: ['lang', 'php'] },
+    { id: 'ts', name: 'TypeScript app', short: 'TS', kind: 'skill', base: 30000, unlock: 3, icon: 'i-ts', open: ['lang', 'ts'] },
+    { id: 'python', name: 'Python data model', short: 'Python', kind: 'skill', base: 35000, unlock: 4, icon: 'i-python', open: ['lang', 'python'] },
   ];
   const byId = Object.fromEntries(GOODS.map((g) => [g.id, g]));
 
