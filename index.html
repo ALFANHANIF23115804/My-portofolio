@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-    <script>document.documentElement.classList.add('js');document.documentElement.classList.add('show-intro');</script>
-    <link rel="stylesheet" href="style.css?v=26" />
+    <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
+    <link rel="stylesheet" href="style.css?v=28" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -82,6 +82,7 @@
       <!-- HERO -->
       <section class="hero shell section-pad" aria-labelledby="hero-title">
         <div class="hero-copy">
+          <button class="welcome-link intro" style="--d: 0" type="button" data-open-welcome><span aria-hidden="true">↺</span> Back to welcome</button>
           <p class="eyebrow intro" style="--d: 0"><span class="eyebrow-line"></span> Informatics student · designer · builder</p>
           <h1 id="hero-title" class="intro-title">
             <span class="line"><span style="--d: 1">Making digital</span></span>
@@ -639,9 +640,9 @@
     <button class="music-pill" id="music-pill" type="button" aria-label="Play background music" hidden><span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music</button>
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
-    <script src="script.js?v=14"></script>
-    <script src="intro.js?v=1" defer></script>
-    <script src="music.js?v=4"></script>
-    <script src="game.js?v=5"></script>
+    <script src="script.js?v=15" defer></script>
+    <script src="intro.js?v=3" defer></script>
+    <script src="music.js?v=5" defer></script>
+    <script src="game.js?v=5" defer></script>
   </body>
 </html>

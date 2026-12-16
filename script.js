@@ -669,8 +669,7 @@ if (finePointer && !reduceMotion) {
     if (glowQueued) return;
     glowQueued = true;
     requestAnimationFrame(() => {
-      glow.style.left = `${glowX}px`;
-      glow.style.top = `${glowY}px`;
+      glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0) translate(-50%, -50%)`;
       glowQueued = false;
     });
   }, { passive: true });
@@ -678,18 +677,33 @@ if (finePointer && !reduceMotion) {
   // Hero stage parallax
   const stage = $('[data-parallax-root]');
   const hero = $('.hero');
+  // The stage's box is read once when the pointer comes in, and layers move once per frame
+  const depthLayers = stage ? $$('[data-depth]', stage) : [];
+  let stageRect = null;
+  let parallaxEvent = null;
+  hero?.addEventListener('pointerenter', () => { stageRect = stage?.getBoundingClientRect() || null; });
+  window.addEventListener('scroll', () => { stageRect = null; }, { passive: true });
   hero?.addEventListener('pointermove', (event) => {
-    const rect = stage.getBoundingClientRect();
-    const x = (event.clientX - (rect.left + rect.width / 2)) / rect.width;
-    const y = (event.clientY - (rect.top + rect.height / 2)) / rect.height;
-    $$('[data-depth]', stage).forEach((layer) => {
-      const depth = Number(layer.dataset.depth);
-      layer.style.setProperty('--px', `${(-x * depth).toFixed(1)}px`);
-      layer.style.setProperty('--py', `${(-y * depth).toFixed(1)}px`);
+    const queued = parallaxEvent;
+    parallaxEvent = event;
+    if (queued) return;
+    requestAnimationFrame(() => {
+      const e = parallaxEvent;
+      parallaxEvent = null;
+      if (!stage || !e) return;
+      const rect = stageRect || (stageRect = stage.getBoundingClientRect());
+      const x = (e.clientX - (rect.left + rect.width / 2)) / rect.width;
+      const y = (e.clientY - (rect.top + rect.height / 2)) / rect.height;
+      depthLayers.forEach((layer) => {
+        const depth = Number(layer.dataset.depth);
+        layer.style.setProperty('--px', `${(-x * depth).toFixed(1)}px`);
+        layer.style.setProperty('--py', `${(-y * depth).toFixed(1)}px`);
+      });
     });
-  });
+  }, { passive: true });
   hero?.addEventListener('pointerleave', () => {
-    $$('[data-depth]', stage).forEach((layer) => {
+    parallaxEvent = null;
+    depthLayers.forEach((layer) => {
       layer.style.setProperty('--px', '0px');
       layer.style.setProperty('--py', '0px');
     });
@@ -697,15 +711,28 @@ if (finePointer && !reduceMotion) {
 
   // Card tilt
   $$('.tilt').forEach((card) => {
+    let rect = null;
+    let pending = null;
+    card.addEventListener('pointerenter', () => { rect = card.getBoundingClientRect(); });
     card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.classList.add('is-tilting');
-      card.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
-      card.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
-    });
+      const queued = pending;
+      pending = event;
+      if (queued) return;
+      requestAnimationFrame(() => {
+        const e = pending;
+        pending = null;
+        if (!e) return;
+        const r = rect || (rect = card.getBoundingClientRect());
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.classList.add('is-tilting');
+        card.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
+        card.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+      });
+    }, { passive: true });
     card.addEventListener('pointerleave', () => {
+      pending = null;
+      rect = null;
       card.classList.remove('is-tilting');
       card.style.setProperty('--rx', '0deg');
       card.style.setProperty('--ry', '0deg');
@@ -714,13 +741,15 @@ if (finePointer && !reduceMotion) {
 
   // Magnetic buttons
   $$('.magnetic').forEach((el) => {
+    let rect = null;
+    el.addEventListener('pointerenter', () => { el.style.translate = ''; rect = el.getBoundingClientRect(); });
     el.addEventListener('pointermove', (event) => {
-      const rect = el.getBoundingClientRect();
-      const x = event.clientX - (rect.left + rect.width / 2);
-      const y = event.clientY - (rect.top + rect.height / 2);
+      const r = rect || (rect = el.getBoundingClientRect());
+      const x = event.clientX - (r.left + r.width / 2);
+      const y = event.clientY - (r.top + r.height / 2);
       el.style.translate = `${(x * 0.18).toFixed(1)}px ${(y * 0.25).toFixed(1)}px`;
-    });
-    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+    }, { passive: true });
+    el.addEventListener('pointerleave', () => { rect = null; el.style.translate = ''; });
   });
 } else if (glow) {
   glow.style.display = 'none';
@@ -733,8 +762,13 @@ const progressBar = $('.progress');
 const toTop = $('.to-top');
 const siteHeader = $('.site-header');
 let scrollQueued = false;
+let scrollMax = -1;
+function measureScroll() { scrollMax = document.documentElement.scrollHeight - window.innerHeight; }
+if ('ResizeObserver' in window) new ResizeObserver(() => { scrollMax = -1; }).observe(document.body);
+window.addEventListener('resize', () => { scrollMax = -1; }, { passive: true });
 function onScroll() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (scrollMax < 0) measureScroll();
+  const max = scrollMax;
   progressBar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
   toTop?.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.8);
   siteHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
@@ -795,8 +829,9 @@ if ('IntersectionObserver' in window) {
     }
   }
 
-  // Plankton light: a few soft dots rising slowly behind the page
-  if (reduceMotion) return;
+  // Plankton light: a few soft dots rising slowly behind the page.
+  // Off with reduced motion and on low-power devices.
+  if (reduceMotion || document.documentElement.classList.contains('low-power')) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'plankton';
   canvas.setAttribute('aria-hidden', 'true');
@@ -878,8 +913,10 @@ if ('IntersectionObserver' in window) {
     }
     ctx.globalAlpha = 1;
   }
+  const introUp = () => document.documentElement.classList.contains('show-intro');
   function start() {
-    if (frame || document.hidden) return;
+    // Nothing to see behind the Welcome screen, so it waits until the visitor enters
+    if (frame || document.hidden || introUp()) return;
     last = performance.now();
     frame = window.requestAnimationFrame(draw);
   }
@@ -891,6 +928,14 @@ if ('IntersectionObserver' in window) {
   buildSprites();
   resize();
   start();
+  if (introUp()) {
+    const waitForEntry = new MutationObserver(() => {
+      if (introUp()) return;
+      waitForEntry.disconnect();
+      start();
+    });
+    waitForEntry.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
   let resizeQueued = 0;
   window.addEventListener('resize', () => {
     window.clearTimeout(resizeQueued);

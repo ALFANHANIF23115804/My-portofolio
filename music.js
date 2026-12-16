@@ -166,31 +166,54 @@
     }
   }
 
-  /* ---------- Welcome screen, on every load ---------- */
-  if (intro && root.classList.contains('show-intro')) {
+  /* ---------- Welcome screen ----------
+     It shows on a fresh open or a refresh (the small script in <head>
+     decides), never when moving around inside the site. The "Back to
+     welcome" button opens it again on demand. */
+  let leaveWelcome = null;
+  function wireWelcome() {
+    if (!intro) return;
     intro.hidden = false;
+    intro.classList.remove('is-leaving');
     const enter = intro.querySelector('[data-intro="enter"]');
+    let left = false;
     const leave = () => {
+      if (left) return;
+      left = true;
+      document.removeEventListener('keydown', onKey);
+      enter?.removeEventListener('click', leave);
+      leaveWelcome = null;
       unlock();
       intro.classList.add('is-leaving');
       const done = () => {
         root.classList.remove('show-intro');
         intro.hidden = true;
+        intro.classList.remove('is-leaving');
         const target = document.querySelector('main');
         target?.setAttribute('tabindex', '-1');
         target?.focus({ preventScroll: true });
       };
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else window.setTimeout(done, 900);
     };
-    let left = false;
-    const leaveOnce = () => { if (left) return; left = true; document.removeEventListener('keydown', onKey); leave(); };
     const onKey = (event) => {
       if (event.key !== 'Enter' || event.target === enter) return;
       event.preventDefault();
-      leaveOnce();
+      leave();
     };
-    enter?.addEventListener('click', leaveOnce);
+    enter?.addEventListener('click', leave);
     document.addEventListener('keydown', onKey);
+    leaveWelcome = leave;
     window.setTimeout(() => enter?.focus(), 60);
   }
+  if (intro) {
+    if (root.classList.contains('show-intro')) wireWelcome();
+    else intro.hidden = true;
+  }
+  document.querySelectorAll('[data-open-welcome]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!intro || leaveWelcome) return;
+      root.classList.add('show-intro');
+      wireWelcome();
+    });
+  });
 })();

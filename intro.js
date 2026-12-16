@@ -11,15 +11,17 @@
 (() => {
   const root = document.documentElement;
   const intro = document.getElementById('intro');
-  if (!intro || !root.classList.contains('show-intro')) return;
+  if (!intro) return;
   const canvas = intro.querySelector('.intro-sea');
   const ctx = canvas && canvas.getContext ? canvas.getContext('2d', { alpha: false }) : null;
   if (!ctx) return;
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  const PX = small ? 5 : 4;
-  const FRAME_MS = 1000 / 30;
+  const lowPower = root.classList.contains('low-power');
+  // Bigger canvas pixels and fewer frames on phones and low-power devices
+  const PX = (small ? 5 : 4) + (lowPower ? 1 : 0);
+  const FRAME_MS = 1000 / (lowPower ? 24 : 30);
 
   /* ---------- Colours, mixed from the site palette ---------- */
   const css = getComputedStyle(document.body);
@@ -221,8 +223,23 @@
   let raf = 0;
   let last = 0;
   let clock = 0;
+  let released = false;
+  function release() {
+    // Once the visitor is in, the sea stops and frees its memory
+    stop();
+    canvas.width = 0;
+    canvas.height = 0;
+    released = true;
+  }
+  function revive() {
+    if (!released) return;
+    released = false;
+    build();
+    draw(clock || 4, 0);
+    start();
+  }
   function loop(now) {
-    if (!root.classList.contains('show-intro')) { stop(); return; }
+    if (!root.classList.contains('show-intro')) { release(); return; }
     raf = window.requestAnimationFrame(loop);
     if (now - last < FRAME_MS) return;
     const dt = Math.min((now - last) / 1000, .1);
@@ -231,7 +248,7 @@
     draw(clock, dt);
   }
   function start() {
-    if (raf || reduce || document.hidden) return;
+    if (raf || reduce || document.hidden || !root.classList.contains('show-intro')) return;
     last = performance.now();
     raf = window.requestAnimationFrame(loop);
   }
@@ -240,13 +257,26 @@
     raf = 0;
   }
 
-  build();
-  draw(4, 0);
-  start();
+  if (root.classList.contains('show-intro')) {
+    build();
+    draw(4, 0);
+    start();
+  } else {
+    release();
+  }
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => { build(); draw(clock || 4, 0); }, 150);
+    resizeTimer = window.setTimeout(() => {
+      if (!root.classList.contains('show-intro')) return;
+      build();
+      draw(clock || 4, 0);
+    }, 150);
   }, { passive: true });
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  // Follow the Welcome screen: stop and free the sea when it closes, draw it again if it reopens
+  new MutationObserver(() => {
+    if (root.classList.contains('show-intro')) revive();
+    else if (!released) release();
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();
