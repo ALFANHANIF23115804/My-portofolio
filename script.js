@@ -676,11 +676,13 @@ if (finePointer && !reduceMotion) {
    ------------------------------------------------------------------ */
 const progressBar = $('.progress');
 const toTop = $('.to-top');
+const siteHeader = $('.site-header');
 let scrollQueued = false;
 function onScroll() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   progressBar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
   toTop?.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.8);
+  siteHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
   scrollQueued = false;
 }
 window.addEventListener('scroll', () => {
