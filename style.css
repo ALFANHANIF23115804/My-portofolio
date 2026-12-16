@@ -1367,3 +1367,28 @@ html.show-intro .intro-screen { height: 100vh; height: 100dvh; overflow: hidden;
   .welcome-title { font-size: clamp(48px, 16vh, 80px); }
   .intro-text { margin-bottom: 10px; }
 }
+
+/* ------------------------------------------------------------------
+   v30 — Pixel rocket that lifts off when the visitor presses Enter
+   ------------------------------------------------------------------ */
+.rocket-launch { position: fixed; left: 50%; bottom: 0; z-index: 120; width: 88px; margin-left: -44px; pointer-events: none; transform: translate3d(0, 170px, 0); animation: rocket-fly 1.3s cubic-bezier(.5, 0, .7, .4) forwards; will-change: transform; }
+.rocket-art { display: block; width: 100%; height: auto; overflow: visible; image-rendering: pixelated; animation: rocket-shake .12s steps(2) infinite; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--warm) 55%, transparent)); }
+.rocket-flame-b { animation: rocket-flicker .16s steps(1) infinite; }
+.rocket-flame-a { animation: rocket-flicker .16s steps(1) infinite reverse; }
+.rocket-smoke { position: absolute; left: 50%; top: 100%; width: 0; height: 0; }
+.rocket-smoke i { position: absolute; left: -6px; top: -14px; width: 12px; height: 12px; background: color-mix(in srgb, var(--text) 38%, transparent); opacity: 0; animation: rocket-puff .6s linear var(--d) infinite; }
+.rocket-smoke i:nth-child(3n) { background: color-mix(in srgb, var(--warm) 45%, transparent); }
+@keyframes rocket-fly {
+  0% { transform: translate3d(0, 170px, 0); }
+  18% { transform: translate3d(0, -4vh, 0); }
+  100% { transform: translate3d(0, calc(-100vh - 260px), 0); }
+}
+@keyframes rocket-shake { 0% { transform: translateX(-1px); } 100% { transform: translateX(1px); } }
+@keyframes rocket-flicker { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes rocket-puff {
+  0% { opacity: .85; transform: translate(0, 0) scale(.7); }
+  100% { opacity: 0; transform: translate(var(--x), 150px) scale(2.4); }
+}
+@media (max-width: 560px) { .rocket-launch { width: 66px; margin-left: -33px; } .rocket-smoke i { width: 9px; height: 9px; left: -4px; } }
+html.low-power .rocket-art { filter: none; }
+@media (prefers-reduced-motion: reduce) { .rocket-launch { display: none; } }

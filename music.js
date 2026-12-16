@@ -192,6 +192,49 @@
      It shows on a fresh open or a refresh (the small script in <head>
      decides), never when moving around inside the site. The "Back to
      welcome" button opens it again on demand. */
+  /* A pixel rocket lifts off when the visitor presses Enter. It flies
+     over the Welcome as it fades and is gone after about 1.3 s; the
+     music has already started by then. */
+  const ROCKET = [
+    '.....W.....',
+    '....WWW....',
+    '....WPW....',
+    '...WPPPW...',
+    '...DPPPD...',
+    '...DAAAD...',
+    '...DAPAD...',
+    '...DAAAD...',
+    '...DPPPD...',
+    '...DPPPD...',
+    '..WDPPPDW..',
+    '.WWDPPPDWW.',
+    '.WWDMMMDWW.',
+    '.W..DMD..W.',
+  ];
+  const FLAMES = [
+    ['....WPW....', '....WPW....', '.....W.....', '...........'],
+    ['...WWPWW...', '....WPW....', '....WPW....', '.....W.....'],
+  ];
+  const PIXEL_CLASS = { W: 'pi-warm', P: 'pi-paper', D: 'pi-dark', A: 'pi-accent', M: 'pi-metal' };
+  const pixels = (rows, top = 0) => rows.map((row, y) => [...row].map((c, x) => (
+    PIXEL_CLASS[c] ? `<rect x="${x}" y="${y + top}" width="1" height="1" class="${PIXEL_CLASS[c]}"/>` : ''
+  )).join('')).join('');
+  function launchRocket() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rocket = document.createElement('div');
+    rocket.className = 'rocket-launch';
+    rocket.setAttribute('aria-hidden', 'true');
+    const puffs = root.classList.contains('low-power') ? 4 : 8;
+    rocket.innerHTML = `<svg class="rocket-art" viewBox="0 0 11 18" shape-rendering="crispEdges">${pixels(ROCKET)}`
+      + `<g class="rocket-flame rocket-flame-a">${pixels(FLAMES[0], ROCKET.length)}</g>`
+      + `<g class="rocket-flame rocket-flame-b">${pixels(FLAMES[1], ROCKET.length)}</g></svg>`
+      + `<span class="rocket-smoke">${Array.from({ length: puffs }, (_, i) => `<i style="--d:${(i * 0.09).toFixed(2)}s;--x:${(i % 2 ? 1 : -1) * (4 + (i % 3) * 5)}px"></i>`).join('')}</span>`;
+    document.body.appendChild(rocket);
+    const remove = () => rocket.remove();
+    rocket.addEventListener('animationend', (event) => { if (event.target === rocket) remove(); });
+    window.setTimeout(remove, 2500);   // in case the animation never reports its end
+  }
+
   let leaveWelcome = null;
   function wireWelcome() {
     if (!intro) return;
@@ -206,6 +249,7 @@
       enter?.removeEventListener('click', leave);
       leaveWelcome = null;
       unlock();
+      launchRocket();
       intro.classList.add('is-leaving');
       const done = () => {
         root.classList.remove('show-intro');
