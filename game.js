@@ -12,9 +12,9 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const GOODS = [
-    { id: 'risol', name: 'Risol Primadona site', short: 'Risol', kind: 'project', base: 45000, unlock: 1, img: 'risol-primadona.jpeg', open: ['project', 'risol'] },
-    { id: 'getuk', name: 'Getuk Gondok store', short: 'Getuk', kind: 'project', base: 60000, unlock: 2, img: 'getuk-gondok.jpg', open: ['project', 'getuk'] },
-    { id: 'bengkel', name: 'Bengkel Gamer system', short: 'Bengkel', kind: 'project', base: 80000, unlock: 3, img: 'WhatsApp Image 2026-11-13 at 04.18.16.jpeg', open: ['project', 'bengkel'] },
+    { id: 'risol', name: 'Risol Primadona site', short: 'Risol', kind: 'project', base: 45000, unlock: 1, icon: 'px-risol', open: ['project', 'risol'] },
+    { id: 'getuk', name: 'Getuk Gondok store', short: 'Getuk', kind: 'project', base: 60000, unlock: 2, icon: 'px-getuk', open: ['project', 'getuk'] },
+    { id: 'bengkel', name: 'Bengkel Gamer system', short: 'Bengkel', kind: 'project', base: 80000, unlock: 3, icon: 'px-bengkel', open: ['project', 'bengkel'] },
     { id: 'html', name: 'HTML layout', short: 'HTML', kind: 'skill', base: 15000, unlock: 1, icon: 'i-html', open: ['lang', 'html'] },
     { id: 'css', name: 'CSS styling', short: 'CSS', kind: 'skill', base: 15000, unlock: 1, icon: 'i-css', open: ['lang', 'css'] },
     { id: 'js', name: 'JavaScript feature', short: 'JS', kind: 'skill', base: 25000, unlock: 1, icon: 'i-js', open: ['lang', 'js'] },
@@ -161,7 +161,7 @@
       style="--x: ${c.x}%; --tone: ${c.tone}; --left: ${(c.patience / c.maxPatience).toFixed(3)}"
       aria-label="${label}" ${waiting ? '' : 'tabindex="-1"'}>
         ${waiting ? `<span class="bubble">${goodIcon(g, 'bubble-icon')}<span>${g.short}</span><i class="patience"><b></b></i></span>` : ''}
-        <svg class="person" viewBox="0 0 40 72" aria-hidden="true"><circle class="person-head" cx="20" cy="11" r="8" /><path class="person-body" d="M7 50V34c0-8 5.8-14 13-14s13 6 13 14v16z" /><rect class="leg leg-a" x="11" y="48" width="7" height="22" rx="3" /><rect class="leg leg-b" x="22" y="48" width="7" height="22" rx="3" /></svg>
+        <svg class="person" viewBox="0 0 12 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="4" height="1" class="px-hair"/><rect x="3" y="1" width="6" height="1" class="px-hair"/><rect x="3" y="2" width="1" height="1" class="px-hair"/><rect x="4" y="2" width="4" height="1" class="px-skin"/><rect x="8" y="2" width="1" height="1" class="px-hair"/><rect x="3" y="3" width="1" height="1" class="px-skin"/><rect x="4" y="3" width="1" height="1" class="px-eye"/><rect x="5" y="3" width="2" height="1" class="px-skin"/><rect x="7" y="3" width="1" height="1" class="px-eye"/><rect x="8" y="3" width="1" height="1" class="px-skin"/><rect x="3" y="4" width="6" height="1" class="px-skin"/><rect x="4" y="5" width="4" height="1" class="px-skin"/><rect x="2" y="6" width="8" height="1" class="px-shirt"/><rect x="1" y="7" width="10" height="1" class="px-shirt"/><rect x="1" y="8" width="1" height="1" class="px-skin"/><rect x="2" y="8" width="8" height="1" class="px-shirt"/><rect x="10" y="8" width="1" height="1" class="px-skin"/><rect x="1" y="9" width="1" height="1" class="px-skin"/><rect x="2" y="9" width="8" height="1" class="px-shirt"/><rect x="10" y="9" width="1" height="1" class="px-skin"/><rect x="1" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="10" width="8" height="1" class="px-shirt"/><rect x="10" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="11" width="8" height="1" class="px-shirt"/><rect x="3" y="12" width="6" height="1" class="px-pants"/><g class="legs legs-a"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="3" y="14" width="2" height="1" class="px-pants"/><rect x="7" y="14" width="2" height="1" class="px-pants"/><rect x="3" y="15" width="2" height="1" class="px-pants"/><rect x="7" y="15" width="2" height="1" class="px-pants"/><rect x="3" y="16" width="2" height="1" class="px-pants"/><rect x="7" y="16" width="2" height="1" class="px-pants"/><rect x="3" y="17" width="2" height="1" class="px-pants"/><rect x="7" y="17" width="2" height="1" class="px-pants"/><rect x="2" y="18" width="3" height="1" class="px-shoe"/><rect x="7" y="18" width="3" height="1" class="px-shoe"/></g><g class="legs legs-b"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="2" y="14" width="2" height="1" class="px-pants"/><rect x="8" y="14" width="2" height="1" class="px-pants"/><rect x="2" y="15" width="2" height="1" class="px-pants"/><rect x="8" y="15" width="2" height="1" class="px-pants"/><rect x="1" y="16" width="2" height="1" class="px-pants"/><rect x="9" y="16" width="2" height="1" class="px-pants"/><rect x="1" y="17" width="2" height="1" class="px-pants"/><rect x="9" y="17" width="2" height="1" class="px-pants"/><rect x="0" y="18" width="3" height="1" class="px-shoe"/><rect x="9" y="18" width="3" height="1" class="px-shoe"/></g></svg>
       </button>`;
   }
 
@@ -183,7 +183,9 @@
     const min = Math.min(...values);
     const max = Math.max(...values);
     const span = max - min || 1;
-    return values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - 4 - ((v - min) / span) * (h - 8)).toFixed(1)}`).join(' ');
+    // Stepped line, like an 8-bit chart: move across, then up or down.
+    const pts = values.map((v, i) => [((i / (values.length - 1)) * w).toFixed(1), (h - 4 - ((v - min) / span) * (h - 8)).toFixed(1)]);
+    return pts.flatMap(([x, y], i) => (i ? [`${x},${pts[i - 1][1]}`, `${x},${y}`] : [`${x},${y}`])).join(' ');
   }
 
   function renderMarket() {
