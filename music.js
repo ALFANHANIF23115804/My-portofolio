@@ -152,6 +152,7 @@
     unlocked = true;
     UNLOCK_EVENTS.forEach((type) => window.removeEventListener(type, unlock, true));
     if (stopped) return;
+    requestApi();
     applySound();
     if (ready && player) {
       player.playVideo();
@@ -182,7 +183,7 @@
   pill.addEventListener('click', () => {
     stopped = false;
     openDock();
-    if (ready && player) { applySound(); player.playVideo(); } else loadApi();
+    if (ready && player) { applySound(); player.playVideo(); } else requestApi();
   });
 
   // Remember the song and position for the next page of the site
@@ -194,10 +195,21 @@
     } catch { /* ignore */ }
   });
 
-  /* ---------- Start ---------- */
+  /* ---------- Start ----------
+     The player loads once the page itself has finished loading and the
+     browser is idle, so it never competes with the first paint. A click
+     before that loads it straight away. */
+  let apiRequested = false;
+  function requestApi() {
+    if (apiRequested) return;
+    apiRequested = true;
+    loadApi();
+  }
   openDock();
   statusEl.textContent = 'Loading';
-  loadApi();
+  const whenIdle = (fn) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 2500 }) : window.setTimeout(fn, 900));
+  if (document.readyState === 'complete') whenIdle(requestApi);
+  else window.addEventListener('load', () => whenIdle(requestApi), { once: true });
 
   /* ---------- Welcome screen, on every load ---------- */
   if (intro && root.classList.contains('show-intro')) {

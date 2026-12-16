@@ -227,7 +227,7 @@ if ('IntersectionObserver' in window && !reduceMotion) {
   $$('.reveal').forEach((el) => revealObserver.observe(el));
 
   // The opening hero plays its entrance again when you scroll back up to it
-  const heroes = $$('.hero, .profile-hero');
+  const heroes = $$('.hero, .profile-hero, .signal-strip');
   const heroObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => entry.target.classList.toggle('is-resting', !entry.isIntersecting));
   }, { threshold: 0 });
@@ -703,3 +703,144 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-35% 0px -55% 0px' });
   $$('main section[id]').forEach((section) => activeSectionObserver.observe(section));
 }
+
+
+/* ------------------------------------------------------------------
+   Ambient life: drifting plankton light + pixel people strolling above
+   the footer. Both stay behind content, take no clicks, pause when off
+   screen or in a hidden tab, and switch off with reduced motion.
+   ------------------------------------------------------------------ */
+(function ambientLife() {
+  const PERSON = '<svg class="person" viewBox="0 0 12 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="4" height="1" class="px-hair"/><rect x="3" y="1" width="6" height="1" class="px-hair"/><rect x="3" y="2" width="1" height="1" class="px-hair"/><rect x="4" y="2" width="4" height="1" class="px-skin"/><rect x="8" y="2" width="1" height="1" class="px-hair"/><rect x="3" y="3" width="1" height="1" class="px-skin"/><rect x="4" y="3" width="1" height="1" class="px-eye"/><rect x="5" y="3" width="2" height="1" class="px-skin"/><rect x="7" y="3" width="1" height="1" class="px-eye"/><rect x="8" y="3" width="1" height="1" class="px-skin"/><rect x="3" y="4" width="6" height="1" class="px-skin"/><rect x="4" y="5" width="4" height="1" class="px-skin"/><rect x="2" y="6" width="8" height="1" class="px-shirt"/><rect x="1" y="7" width="10" height="1" class="px-shirt"/><rect x="1" y="8" width="1" height="1" class="px-skin"/><rect x="2" y="8" width="8" height="1" class="px-shirt"/><rect x="10" y="8" width="1" height="1" class="px-skin"/><rect x="1" y="9" width="1" height="1" class="px-skin"/><rect x="2" y="9" width="8" height="1" class="px-shirt"/><rect x="10" y="9" width="1" height="1" class="px-skin"/><rect x="1" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="10" width="8" height="1" class="px-shirt"/><rect x="10" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="11" width="8" height="1" class="px-shirt"/><rect x="3" y="12" width="6" height="1" class="px-pants"/><g class="legs legs-a"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="3" y="14" width="2" height="1" class="px-pants"/><rect x="7" y="14" width="2" height="1" class="px-pants"/><rect x="3" y="15" width="2" height="1" class="px-pants"/><rect x="7" y="15" width="2" height="1" class="px-pants"/><rect x="3" y="16" width="2" height="1" class="px-pants"/><rect x="7" y="16" width="2" height="1" class="px-pants"/><rect x="3" y="17" width="2" height="1" class="px-pants"/><rect x="7" y="17" width="2" height="1" class="px-pants"/><rect x="2" y="18" width="3" height="1" class="px-shoe"/><rect x="7" y="18" width="3" height="1" class="px-shoe"/></g><g class="legs legs-b"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="2" y="14" width="2" height="1" class="px-pants"/><rect x="8" y="14" width="2" height="1" class="px-pants"/><rect x="2" y="15" width="2" height="1" class="px-pants"/><rect x="8" y="15" width="2" height="1" class="px-pants"/><rect x="1" y="16" width="2" height="1" class="px-pants"/><rect x="9" y="16" width="2" height="1" class="px-pants"/><rect x="1" y="17" width="2" height="1" class="px-pants"/><rect x="9" y="17" width="2" height="1" class="px-pants"/><rect x="0" y="18" width="3" height="1" class="px-shoe"/><rect x="9" y="18" width="3" height="1" class="px-shoe"/></g></svg>';
+
+  // Pixel street, walking along the top edge of the footer
+  const footer = $('.footer');
+  if (footer) {
+    const walkers = [
+      { tone: 'var(--accent)', dur: 30, delay: -5, dir: 'right', rest: '14%' },
+      { tone: 'var(--warm)', dur: 38, delay: -21, dir: 'left', rest: '52%' },
+      { tone: 'var(--muted)', dur: 47, delay: -33, dir: 'right', rest: '82%' },
+    ];
+    const street = document.createElement('div');
+    street.className = 'pixel-street shell';
+    street.setAttribute('aria-hidden', 'true');
+    street.innerHTML = walkers.map((w) => `<span class="street-walker${w.dir === 'left' ? ' to-left' : ''}" style="--tone:${w.tone};--dur:${w.dur}s;--delay:${w.delay}s;--rest:${w.rest}">${PERSON}</span>`).join('');
+    footer.parentNode.insertBefore(street, footer);
+    const setWidth = () => street.style.setProperty('--street-w', `${street.clientWidth}px`);
+    setWidth();
+    let widthQueued = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(widthQueued);
+      widthQueued = window.setTimeout(setWidth, 150);
+    }, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        street.classList.toggle('is-paused', !entries[0].isIntersecting);
+      }).observe(street);
+    }
+  }
+
+  // Plankton light: a few soft dots rising slowly behind the page
+  if (reduceMotion) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'plankton';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.insertBefore(canvas, document.body.firstChild);
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) { canvas.remove(); return; }
+  const smallScreen = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let parts = [];
+  let sprites = [];
+  let frame = 0;
+  let last = 0;
+
+  function sprite(color) {
+    const size = 48;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    g.shadowColor = color;
+    g.shadowBlur = 14;
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(size / 2, size / 2, 4, 0, Math.PI * 2);
+    g.fill();
+    return c;
+  }
+  function buildSprites() {
+    const css = getComputedStyle(document.body);
+    const accent = css.getPropertyValue('--accent').trim() || '#c8ff3c';
+    const warm = css.getPropertyValue('--warm').trim() || '#ff7a59';
+    sprites = [sprite(accent), sprite(warm)];
+  }
+  function spawn(anywhere) {
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : height + 20 + Math.random() * 60,
+      size: 10 + Math.random() * 16,
+      speed: 7 + Math.random() * 16,
+      sway: 6 + Math.random() * 16,
+      phase: Math.random() * Math.PI * 2,
+      spin: .25 + Math.random() * .5,
+      alpha: .16 + Math.random() * .4,
+      kind: Math.random() < .75 ? 0 : 1,
+    };
+  }
+  function resize() {
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    const changed = Math.abs(nextW - width) > 1 || Math.abs(nextH - height) > 120;
+    width = nextW;
+    height = nextH;
+    dpr = smallScreen.matches ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (changed || !parts.length) {
+      const count = Math.round(Math.min(smallScreen.matches ? 14 : 38, Math.max(10, (width * height) / 38000)));
+      parts = Array.from({ length: count }, () => spawn(true));
+    }
+  }
+  function draw(now) {
+    frame = window.requestAnimationFrame(draw);
+    const gap = smallScreen.matches ? 33 : 16;
+    if (now - last < gap) return;
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    ctx.clearRect(0, 0, width, height);
+    for (const p of parts) {
+      p.y -= p.speed * dt;
+      p.phase += p.spin * dt;
+      if (p.y < -30) Object.assign(p, spawn(false));
+      const x = p.x + Math.sin(p.phase) * p.sway;
+      ctx.globalAlpha = p.alpha * (.7 + .3 * Math.sin(p.phase * 1.7));
+      ctx.drawImage(sprites[p.kind], x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function start() {
+    if (frame || document.hidden) return;
+    last = performance.now();
+    frame = window.requestAnimationFrame(draw);
+  }
+  function stop() {
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  buildSprites();
+  resize();
+  start();
+  let resizeQueued = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeQueued);
+    resizeQueued = window.setTimeout(resize, 150);
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  new MutationObserver(buildSprites).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
