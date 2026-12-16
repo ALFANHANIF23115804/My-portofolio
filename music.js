@@ -5,8 +5,8 @@
    Pixabay) played by the browser's own audio element: no third-party
    player and no outside requests. Browsers only allow sound after the
    visitor interacts, so it starts on the first click, tap or key
-   press (the Welcome's Enter button or the Enter key count). It loops,
-   and the mute choice is remembered.
+   press (the Welcome's Enter button or the Enter key count). It repeats
+   from the start every time it ends, and the mute choice is remembered.
    ------------------------------------------------------------------ */
 (() => {
   const TRACK = 'assets/music/loksii-no-copyright-music.mp3';
@@ -40,6 +40,7 @@
 
   let unlocked = false;          // the visitor has clicked, tapped or pressed a key
   let stopped = false;           // the visitor closed the player
+  let wanted = false;            // the music should be playing (not paused or closed by the visitor)
   let failed = false;
   let muted = local.get(KEYS.muted) === '1';
   audio.muted = muted;
@@ -88,12 +89,29 @@
 
   function play() {
     if (failed) return;
+    wanted = true;
+    audio.loop = true;
     const attempt = audio.play();
     if (attempt && typeof attempt.catch === 'function') attempt.catch(() => render());
   }
 
   audio.addEventListener('play', render);
   audio.addEventListener('pause', render);
+
+  /* ---------- Keep repeating ----------
+     loop = true is enough in most browsers, but some still stop at the
+     end of the file. When that happens, start again from the top. */
+  function restart() {
+    if (!wanted || stopped || failed) return;
+    try { audio.currentTime = 0; } catch { /* ignore */ }
+    play();
+  }
+  const atEnd = () => audio.ended || (audio.duration > 0 && audio.currentTime >= audio.duration - 0.35);
+  audio.addEventListener('ended', restart);
+  audio.addEventListener('pause', () => { if (wanted && atEnd()) restart(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && wanted && !stopped && audio.paused && atEnd()) restart();
+  });
   audio.addEventListener('error', () => {
     failed = true;
     dock.classList.add('has-error');
@@ -125,7 +143,7 @@
   /* ---------- Controls ---------- */
   playBtn.addEventListener('click', () => {
     unlocked = true;
-    if (audio.paused) play(); else audio.pause();
+    if (audio.paused) play(); else { wanted = false; audio.pause(); }
   });
   muteBtn.addEventListener('click', () => {
     muted = !muted;
@@ -135,6 +153,7 @@
   });
   closeBtn.addEventListener('click', () => {
     stopped = true;
+    wanted = false;
     audio.pause();
     closeDock();
   });
@@ -156,6 +175,7 @@
   // Coming from another page of the site while the song was playing: try to carry on.
   // Some browsers still want a click first; then it waits for one as usual.
   if (resume && resume.playing) {
+    wanted = true;
     const attempt = audio.play();
     if (attempt && typeof attempt.then === 'function') {
       attempt.then(() => {
@@ -215,5 +235,51 @@
       root.classList.add('show-intro');
       wireWelcome();
     });
+  });
+})();
+
+/* ------------------------------------------------------------------
+   While the Welcome screen is open the page behind it stays put:
+   no wheel, touch or keyboard scrolling. The CSS pins the page; this
+   remembers where the visitor was, so "Back to welcome" and Enter
+   bring them back to the same spot.
+   ------------------------------------------------------------------ */
+(() => {
+  const root = document.documentElement;
+  const open = () => root.classList.contains('show-intro');
+  const SCROLL_KEYS = new Set([' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+  let savedY = 0;
+  let lastY = 0;                 // kept while scrolling, read before the page gets pinned
+  let locked = false;
+  window.addEventListener('scroll', () => { if (!locked) lastY = window.scrollY || 0; }, { passive: true });
+
+  function lock() {
+    if (locked) return;
+    locked = true;
+    savedY = lastY;
+    root.style.setProperty('--lock-top', `-${savedY}px`);
+  }
+  function release() {
+    if (!locked) return;
+    locked = false;
+    root.style.removeProperty('--lock-top');
+    window.scrollTo(0, savedY);
+  }
+
+  // A refresh lands at the top of the page behind the Welcome
+  if (open() && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (open()) lock();
+  new MutationObserver(() => { if (open()) lock(); else release(); })
+    .observe(root, { attributes: true, attributeFilter: ['class'] });
+
+  const block = (event) => { if (open() && event.cancelable) event.preventDefault(); };
+  window.addEventListener('wheel', block, { passive: false });
+  window.addEventListener('touchmove', (event) => { if (event.touches && event.touches.length > 1) return; block(event); }, { passive: false });
+  window.addEventListener('keydown', (event) => {
+    if (!open() || !SCROLL_KEYS.has(event.key)) return;
+    // Space still presses the focused button (like Enter)
+    const t = event.target;
+    if ((event.key === ' ' || event.key === 'Spacebar') && t instanceof Element && t.closest('button, a, [role="button"]')) return;
+    event.preventDefault();
   });
 })();
