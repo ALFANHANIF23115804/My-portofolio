@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="style.css?v=32" />
+    <link rel="stylesheet" href="style.css?v=33" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -479,6 +479,7 @@
               <button class="term-btn" type="button" data-tf="5" aria-pressed="true">5m</button>
               <button class="term-btn" type="button" data-tf="15" aria-pressed="false">15m</button>
               <button class="term-btn" type="button" data-tf="60" aria-pressed="false">1h</button>
+              <button class="term-btn" type="button" data-tf="240" aria-pressed="false">4h</button>
             </div>
             <div class="term-group" role="group" aria-label="Indicators">
               <button class="term-btn" type="button" id="term-ma" aria-pressed="true">MA 20</button>
@@ -494,11 +495,19 @@
 
           <div class="term-body">
             <div class="term-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical">
-              <button class="term-tool" type="button" data-tool="cursor" aria-pressed="true" title="Crosshair"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14"/></svg><span class="sr-only">Crosshair</span></button>
+              <button class="term-tool" type="button" data-tool="cursor" aria-pressed="true" title="Cursor: drag to scroll, tap a drawing to select it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14"/></svg><span class="sr-only">Cursor and select</span></button>
               <button class="term-tool" type="button" data-tool="trend" aria-pressed="false" title="Trend line: drag on the chart"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5L13.5 3.5"/><circle cx="2.5" cy="12.5" r="1.6"/><circle cx="13.5" cy="3.5" r="1.6"/></svg><span class="sr-only">Trend line</span></button>
+              <button class="term-tool" type="button" data-tool="ray" aria-pressed="false" title="Ray: drag a line that runs on to the right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5L15 2.5"/><circle cx="2.5" cy="12.5" r="1.6"/><circle cx="8" cy="8.1" r="1.6"/></svg><span class="sr-only">Ray</span></button>
+              <button class="term-tool" type="button" data-tool="arrow" aria-pressed="false" title="Arrow: drag to point at a move"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5L13 3M13 3H7.5M13 3v5.5"/></svg><span class="sr-only">Arrow</span></button>
               <button class="term-tool" type="button" data-tool="hline" aria-pressed="false" title="Price line: tap a price"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h14"/><circle cx="8" cy="8" r="1.6"/></svg><span class="sr-only">Price line</span></button>
+              <button class="term-tool" type="button" data-tool="vline" aria-pressed="false" title="Time line: tap a moment"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14"/><circle cx="8" cy="8" r="1.6"/></svg><span class="sr-only">Time line</span></button>
+              <button class="term-tool" type="button" data-tool="fib" aria-pressed="false" title="Fibonacci retracement: drag from one swing to the other"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13M1.5 6h13M1.5 9.5h13M1.5 13.5h13"/></svg><span class="sr-only">Fibonacci retracement</span></button>
               <button class="term-tool" type="button" data-tool="zone" aria-pressed="false" title="Zone: drag a box on the chart"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8"/></svg><span class="sr-only">Zone</span></button>
-              <button class="term-tool term-tool-clear" type="button" id="term-clear" title="Clear drawings on this symbol"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2M5 4l1 10h4l1-10"/></svg><span class="sr-only">Clear drawings</span></button>
+              <button class="term-tool" type="button" data-tool="measure" aria-pressed="false" title="Measure: drag to see the change in price and time"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3"/></svg><span class="sr-only">Measure</span></button>
+              <span class="term-tools-sep" aria-hidden="true"></span>
+              <button class="term-tool term-tool-undo" type="button" id="term-undo" title="Undo the last drawing change"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3L2 6l3 3"/><path d="M2.5 6H10a4 4 0 010 8H6"/></svg><span class="sr-only">Undo drawing</span></button>
+              <button class="term-tool term-tool-delete" type="button" id="term-delete" title="Delete the selected drawing"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2M5 4l1 10h4l1-10M7 7v4M9 7v4"/></svg><span class="sr-only">Delete selected drawing</span></button>
+              <button class="term-tool term-tool-clear" type="button" id="term-clear" title="Clear all drawings on this symbol"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 7h7M2 10.5h5"/><path d="M10 9.5l4 4M14 9.5l-4 4"/></svg><span class="sr-only">Clear all drawings</span></button>
             </div>
 
             <div class="term-chart" id="term-chart-wrap">
@@ -558,7 +567,7 @@
               <div><span>Equity</span><strong id="term-equity">Rp 1.000.000</strong></div>
               <div><span>Open P/L</span><strong id="term-upl">Rp 0</strong></div>
               <div><span>Buying power</span><strong id="term-power">Rp 1.000.000</strong></div>
-              <div class="acct-goal"><span>Session goal <b id="term-goal">+10%</b></span><span class="goal-bar" aria-hidden="true"><i id="term-goal-bar"></i></span></div>
+              <div class="acct-goal"><span>Session goal <b id="term-goal">+5%</b></span><span class="goal-bar" aria-hidden="true"><i id="term-goal-bar"></i></span></div>
             </div>
             <div class="acct-tabs" role="tablist" aria-label="Orders">
               <button class="acct-tab" type="button" role="tab" id="tab-pos" aria-selected="true" aria-controls="term-positions">Positions <b id="term-pos-count">0</b></button>
@@ -576,7 +585,7 @@
             <div class="overlay-box">
               <p class="overlay-kicker" id="term-overlay-kicker">Session 1 · 09:00 to 16:00</p>
               <h3 id="term-overlay-title">Trade the works of Alfan.</h3>
-              <p id="term-overlay-text">You start with Rp 1.000.000 of play money. Every symbol is a real project or skill from this portfolio. Buy when you think a work will rise, sell when you think it will fall, and close before the bell. Reach +10% to beat the session.</p>
+              <p id="term-overlay-text">You start with Rp 1.000.000 of play money. Every symbol is a real project or skill from this portfolio. Buy when you think a work will rise, sell when you think it will fall, and close before the bell. Reach +5% to beat the session.</p>
               <div class="overlay-results" id="term-results" hidden></div>
               <button class="term-start" type="button" id="term-start">Open the market <span aria-hidden="true">→</span></button>
             </div>
@@ -673,6 +682,6 @@
     <script src="script.js?v=16" defer></script>
     <script src="intro.js?v=3" defer></script>
     <script src="music.js?v=9" defer></script>
-    <script src="game.js?v=6" defer></script>
+    <script src="game.js?v=7" defer></script>
   </body>
 </html>
