@@ -586,43 +586,70 @@ button { -webkit-tap-highlight-color: transparent; }
 /* The street is never wider than 16:9, so the street keeps its height and only the sides crop. */
 .street { position: relative; overflow: hidden; aspect-ratio: 16 / 9; min-height: 420px; width: 100%; }
 .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sky-top { stop-color: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
-.sky-bottom { stop-color: var(--surface-strong); }
-.far { fill: color-mix(in srgb, var(--text) 7%, var(--bg)); }
-.win rect { fill: color-mix(in srgb, var(--accent) 30%, transparent); }
-.win rect:nth-child(3n) { fill: color-mix(in srgb, var(--warm) 35%, transparent); }
-.tree { fill: color-mix(in srgb, var(--accent) 28%, var(--bg-deep)); }
-.trunk { fill: color-mix(in srgb, var(--warm) 30%, var(--bg-deep)); }
-.wall { fill: var(--surface-strong); stroke: var(--line); stroke-width: 2; }
-.wall-trim { fill: var(--accent); }
-.door-dark { fill: var(--bg-deep); }
-.shelf-back { fill: var(--line); }
-.goods-back rect { fill: color-mix(in srgb, var(--warm) 70%, transparent); }
-.goods-back rect:nth-child(2n) { fill: color-mix(in srgb, var(--accent) 70%, transparent); }
-.goods-back rect:nth-child(3n) { fill: color-mix(in srgb, var(--text) 45%, transparent); }
-.roof { fill: color-mix(in srgb, var(--warm) 65%, var(--bg-deep)); }
-.awning-a { fill: var(--accent); }
-.awning-b { fill: var(--surface-strong); }
-.awning-edge { fill: var(--accent); }
-.sign { fill: var(--bg-deep); stroke: var(--accent); stroke-width: 2; }
-.sign-text { fill: var(--accent-ink); font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .12em; }
-body.light-theme .sign-text { fill: var(--accent); }
-.counter { fill: color-mix(in srgb, var(--warm) 40%, var(--surface-strong)); }
-.counter-top { fill: var(--warm); }
-.sidewalk { fill: color-mix(in srgb, var(--text) 9%, var(--bg)); }
-.curb { fill: color-mix(in srgb, var(--text) 20%, var(--bg)); }
-.road { fill: var(--bg-deep); }
-.zebra { fill: color-mix(in srgb, var(--text) 45%, transparent); }
-.lane { fill: color-mix(in srgb, var(--accent) 60%, transparent); }
+/* Pixel-art street: every colour is a mix of the site palette */
+body { --px-paper: color-mix(in srgb, var(--text) 88%, var(--bg)); --px-ink: var(--bg-deep); --px-skin: color-mix(in srgb, var(--warm) 40%, var(--text)); --px-hair: color-mix(in srgb, var(--warm) 22%, var(--surface-strong)); }
+body.light-theme { --px-paper: var(--surface-strong); --px-ink: var(--text); --px-skin: color-mix(in srgb, var(--warm) 38%, var(--bg)); --px-hair: color-mix(in srgb, var(--warm) 28%, var(--text)); }
+.px-sky-1 { fill: color-mix(in srgb, var(--accent) 5%, var(--bg-deep)); }
+.px-sky-2 { fill: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
+.px-sky-3 { fill: color-mix(in srgb, var(--accent) 6%, var(--surface-strong)); }
+.px-sun { fill: color-mix(in srgb, var(--warm) 70%, var(--accent)); }
+.px-cloud { fill: color-mix(in srgb, var(--text) 12%, var(--bg)); }
+.px-far { fill: color-mix(in srgb, var(--text) 8%, var(--bg)); }
+.px-far-top { fill: color-mix(in srgb, var(--text) 15%, var(--bg)); }
+.px-win-dark { fill: color-mix(in srgb, var(--text) 4%, var(--bg-deep)); }
+.px-win { fill: color-mix(in srgb, var(--accent) 55%, var(--bg)); }
+.px-win-warm { fill: color-mix(in srgb, var(--warm) 55%, var(--bg)); }
+.px-tree { fill: color-mix(in srgb, var(--accent) 32%, var(--bg-deep)); }
+.px-tree-hi { fill: color-mix(in srgb, var(--accent) 58%, var(--bg-deep)); }
+.px-trunk { fill: color-mix(in srgb, var(--warm) 35%, var(--bg-deep)); }
+.px-wall { fill: color-mix(in srgb, var(--text) 6%, var(--surface-strong)); }
+.px-edge { fill: color-mix(in srgb, var(--text) 25%, var(--bg)); }
+.px-door { fill: var(--bg-deep); }
+.px-shelf { fill: color-mix(in srgb, var(--warm) 35%, var(--bg-deep)); }
+.px-roof { fill: color-mix(in srgb, var(--warm) 60%, var(--bg-deep)); }
+.px-roof-hi { fill: color-mix(in srgb, var(--warm) 80%, var(--text)); }
+.px-awning-a { fill: var(--accent); }
+.px-awning-b { fill: var(--px-paper); }
+.px-awning-line { fill: color-mix(in srgb, var(--accent) 50%, var(--bg-deep)); }
+.px-sign-edge, .px-badge { fill: var(--accent); }
+.px-sign { fill: var(--bg-deep); }
+.px-badge-text { fill: var(--on-accent); }
+.px-sign-text { fill: var(--accent-ink); }
+.px-counter-top { fill: var(--warm); }
+.px-counter { fill: color-mix(in srgb, var(--warm) 40%, var(--surface-strong)); }
+.px-counter-line { fill: color-mix(in srgb, var(--warm) 25%, var(--bg-deep)); }
+.px-till { fill: color-mix(in srgb, var(--text) 30%, var(--bg-deep)); }
+.px-till-screen { fill: var(--accent); }
+.px-walk { fill: color-mix(in srgb, var(--text) 9%, var(--bg)); }
+.px-walk-line { fill: color-mix(in srgb, var(--text) 4%, var(--bg)); }
+.px-curb { fill: color-mix(in srgb, var(--text) 22%, var(--bg)); }
+.px-road { fill: var(--bg-deep); }
+.px-zebra { fill: color-mix(in srgb, var(--text) 40%, var(--bg-deep)); }
+.px-lane { fill: color-mix(in srgb, var(--accent) 60%, var(--bg-deep)); }
+/* Pixel icons of the works */
+.pi-dark { fill: color-mix(in srgb, var(--text) 35%, var(--bg-deep)); }
+.pi-screen { fill: color-mix(in srgb, var(--accent) 12%, var(--bg-deep)); }
+.pi-warm { fill: var(--warm); }
+.pi-accent { fill: var(--accent); }
+.pi-metal { fill: color-mix(in srgb, var(--text) 55%, var(--bg)); }
+.pi-paper { fill: var(--px-paper); }
+.pi-ink { fill: color-mix(in srgb, var(--text) 50%, var(--bg)); }
+/* People */
+.px-hair { fill: var(--px-hair); }
+.px-skin { fill: var(--px-skin); }
+.px-eye { fill: var(--px-ink); }
+.px-mouth { fill: var(--warm); }
+.px-shirt { fill: var(--tone, var(--muted)); }
+.px-pants { fill: color-mix(in srgb, var(--tone, var(--muted)) 40%, var(--px-ink)); }
+.px-shoe { fill: var(--px-ink); }
+.px-keeper-shirt { fill: var(--muted); }
+.px-apron { fill: var(--accent); }
 .scene-tint { position: absolute; inset: 0; z-index: 1; background: var(--bg-deep); opacity: 0; pointer-events: none; transition: opacity 1s linear; }
 
 /* Shopkeeper behind the counter */
-.keeper { position: absolute; z-index: 1; left: 50%; bottom: 35.4%; width: 4.4%; transform: translateX(-50%); }
+.keeper { position: absolute; z-index: 1; left: 50%; bottom: 36.3%; width: 6%; transform: translateX(-50%); }
 .keeper svg { display: block; width: 100%; height: auto; }
-.keeper-head { fill: var(--text); }
-.keeper-body { fill: var(--muted); }
-.keeper-apron { fill: var(--accent); }
-.keeper-bubble { position: absolute; z-index: 2; left: 50%; bottom: 50%; max-width: min(260px, 40%); margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-strong); color: var(--text); font-size: 12px; line-height: 1.35; text-align: center; transform: translateX(-50%); box-shadow: 0 10px 30px color-mix(in srgb, var(--bg-deep) 40%, transparent); }
+.keeper-bubble { position: absolute; z-index: 2; left: 50%; bottom: 53%; max-width: min(260px, 40%); margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-strong); color: var(--text); font-size: 12px; line-height: 1.35; text-align: center; transform: translateX(-50%); box-shadow: 0 10px 30px color-mix(in srgb, var(--bg-deep) 40%, transparent); }
 .keeper-bubble::after { content: ''; position: absolute; bottom: -6px; left: 50%; width: 10px; height: 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface-strong); transform: translateX(-50%) rotate(45deg); }
 .game[data-state="idle"] .keeper-bubble, .game[data-state="done"] .keeper-bubble { opacity: 0; }
 
@@ -631,15 +658,7 @@ body.light-theme .sign-text { fill: var(--accent); }
 .walker { position: absolute; left: var(--x); bottom: 17%; display: flex; flex-direction: column; align-items: center; gap: 6px; width: clamp(34px, 4.6%, 52px); padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; pointer-events: auto; transform: translateX(-50%); transition: left .2s linear; }
 .walker.is-walking { cursor: default; }
 .person { display: block; width: 100%; height: auto; overflow: visible; }
-.person-head, .person-body { fill: var(--tone); }
-.person-head { opacity: .9; }
-.leg { fill: color-mix(in srgb, var(--tone) 55%, var(--bg-deep)); transform-box: fill-box; transform-origin: 50% 0; }
-.walker.is-walking .leg-a { animation: step .5s ease-in-out infinite alternate; }
-.walker.is-walking .leg-b { animation: step .5s ease-in-out infinite alternate-reverse; }
-.walker.is-walking .person { animation: bob .25s ease-in-out infinite alternate; }
 .walker.face-left .person { scale: -1 1; }
-@keyframes step { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
-@keyframes bob { to { translate: 0 -2px; } }
 .walker:not(.is-walking):hover .person, .walker:focus-visible .person { translate: 0 -4px; }
 .walker:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
 .bubble { position: absolute; bottom: calc(100% + 8px); left: 50%; display: grid; justify-items: center; gap: 4px; min-width: 70px; padding: 8px 10px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-strong); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; transform: translateX(-50%); transition: border-color .25s ease; animation: pop-in .35s var(--ease-out) backwards; }
@@ -764,6 +783,54 @@ body.light-theme .sign-text { fill: var(--accent); }
 .found-icon { width: 24px; height: 24px; border-radius: 999px; object-fit: cover; }
 .js .game .found-chip.is-found { animation: pop-in .5s var(--ease-out) backwards; }
 
+/* Pixel-art skin for the game: square corners, hard shadows, pixel font */
+.game { --pixel: 'Silkscreen', var(--mono); --px-shadow: 4px 4px 0 color-mix(in srgb, var(--bg-deep) 75%, transparent); border-width: 2px; border-radius: 0; box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
+.game * { border-radius: 0; }
+.game .hud-label, .game .hud-value, .game .tool, .game .stock-panel h3, .game .overlay-kicker, .game .stall-overlay h3, .game .game-start, .game .phone-head h3, .game .upgrades-head h3, .game .bubble, .game .keeper-bubble, .game .found-label, .game .chart-actions button, .game .upgrade-row button, .game .upgrade-row strong, .game .stock-count, .game .stock-price, .game .chart-head strong, .game .found-chip, .game .result-chip { font-family: var(--pixel); letter-spacing: 0; }
+.game .hud-value { font-size: clamp(14px, 1.5vw, 18px); font-weight: 700; }
+.game .stall-overlay h3 { font-size: clamp(22px, 2.6vw, 34px); line-height: 1.15; }
+.game .tool { font-size: 11px; font-weight: 400; }
+.game .tool-icon { font-family: var(--mono); }
+.game .hud-meter { height: 8px; border: 1px solid var(--line); background: var(--bg-deep); }
+.game .hud-meter i { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 8px); }
+.game .hud-day span { background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 10px); }
+.game .patience { height: 4px; }
+.game .patience b { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 5px); }
+.game .walker:not(.can-serve) .patience b { background: repeating-linear-gradient(90deg, var(--warm) 0 4px, transparent 4px 5px); }
+.game .stock-panel, .game .phone-frame, .game .upgrades, .game .keeper-bubble, .game .bubble, .game .scene-toast { border-width: 2px; box-shadow: var(--px-shadow); backdrop-filter: none; }
+.game .stock-panel { background: color-mix(in srgb, var(--surface-strong) 94%, transparent); }
+.game .stock-item, .game .tool, .game .game-start, .game .chart-actions button, .game .upgrade-row button, .game .ticker, .game .found-chip, .game .result-chip, .game .phone-close, .game .upgrade-row { border-width: 2px; }
+.game .stock-item, .game .tool, .game .game-start, .game .chart-actions button, .game .upgrade-row button, .game .found-chip, .game .result-chip, .game .phone-close { box-shadow: 3px 3px 0 color-mix(in srgb, var(--bg-deep) 70%, transparent); transition: transform .08s steps(2), box-shadow .08s steps(2), border-color .15s steps(2), background .15s steps(2); }
+.game .stock-item:hover, .game .stock-item:focus-visible, .game .tool:hover:not(:disabled), .game .tool:focus-visible, .game .game-start:hover, .game .game-start:focus-visible, .game .found-chip.is-found:hover, .game .found-chip.is-found:focus-visible, .game .result-chip:hover, .game .result-chip:focus-visible { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+.game .stock-item:active, .game .tool:active:not(:disabled), .game .game-start:active, .game .chart-actions button:active:not(:disabled), .game .upgrade-row button:active:not(:disabled), .game .found-chip.is-found:active, .game .result-chip:active, .game .phone-close:active { transform: translate(3px, 3px); box-shadow: none; }
+.game .tool:disabled, .game .chart-actions button:disabled, .game .upgrade-row button:disabled { box-shadow: none; }
+.game .stock-icon, .game .ticker-icon { width: 30px; height: 30px; }
+.game .stock-count { min-width: 22px; border: 2px solid var(--bg-deep); }
+.game .phone-frame { border-width: 3px; }
+.game .chart-line { stroke-linejoin: miter; stroke-width: 2.5; }
+.game .chart, .game .ticker-spark { shape-rendering: crispEdges; }
+.game .ticker-spark { stroke-linejoin: miter; }
+.game .phone-news { border-left-width: 4px; }
+/* Speech bubbles with a stepped pixel tail */
+.game .bubble::after, .game .keeper-bubble::after { bottom: -8px; width: 6px; height: 6px; border: 0; background: var(--line); transform: translateX(-50%); }
+.game .bubble::before, .game .keeper-bubble::before { content: ''; position: absolute; bottom: -13px; left: calc(50% + 4px); width: 3px; height: 3px; background: var(--line); }
+.game .walker.can-serve .bubble::after, .game .walker.can-serve .bubble::before { background: var(--accent); }
+.game .walker.can-serve .bubble { box-shadow: var(--px-shadow), 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.game .bubble { gap: 5px; padding: 7px 9px 8px; font-size: 10px; }
+.game .bubble-icon { width: 26px; height: 26px; }
+.game .keeper-bubble { font-size: 10px; line-height: 1.5; }
+/* Pixel people */
+.keeper svg, .person { image-rendering: pixelated; }
+.walker .legs-b { opacity: 0; }
+.walker.is-walking .legs-a { animation: px-frame-a .36s steps(1, end) infinite; }
+.walker.is-walking .legs-b { animation: px-frame-b .36s steps(1, end) infinite; }
+.walker.is-walking .person { animation: px-bob .36s steps(1, end) infinite; }
+.game[data-state="running"] .keeper svg { animation: px-bob 1.6s steps(1, end) infinite; }
+.walker:focus-visible { outline-style: dashed; }
+@keyframes px-frame-a { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes px-frame-b { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes px-bob { 0% { translate: 0 0; } 50% { translate: 0 -5%; } 100% { translate: 0 -5%; } }
+
 @media (max-width: 1100px) {
   .game-hud { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hud-item:nth-child(3) { border-right: 0; }
@@ -776,14 +843,13 @@ body.light-theme .sign-text { fill: var(--accent); }
   .stock-panel { position: static; width: auto; margin: 0 12px 12px; backdrop-filter: none; }
   .stock-projects { margin-right: 0; }
   .stock-skills { margin-left: 0; }
-  .keeper { width: 34px; }
+  .keeper { width: 44px; }
   .walker { width: 36px; }
   .game-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .phone, .upgrades { top: 12px; left: 12px; right: 12px; width: auto; max-height: calc(100% - 24px); }
   .game-foot { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 560px) {
-  .game { border-radius: 24px; }
   .game-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hud-item { padding: 12px 14px; border-right: 1px solid var(--line-soft) !important; border-bottom: 1px solid var(--line-soft); }
   .hud-item:nth-child(2n) { border-right: 0 !important; }
@@ -796,6 +862,8 @@ body.light-theme .sign-text { fill: var(--accent); }
   .tool { min-height: 56px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .walker, .walker.is-walking .person, .walker.is-walking .leg, .bubble, .js .game .found-chip.is-found, .phone, .upgrades { animation: none !important; transition: none; }
+  .walker, .walker.is-walking .person, .walker.is-walking .legs, .game .keeper svg, .bubble, .js .game .found-chip.is-found, .phone, .upgrades { animation: none !important; transition: none; }
   .hud-day span, .hud-meter i, .patience b, .scene-tint { transition: none; }
+  .walker .legs-b { opacity: 0 !important; }
+  .walker .legs-a { opacity: 1 !important; }
 }
