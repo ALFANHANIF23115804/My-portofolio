@@ -78,8 +78,63 @@ const certificateDetails = {
       { src: 'sertifikat-magang-bappeda-sleman.jpg', caption: 'Internship certificate — No. 400.14.5.4/029/2026 · 30 September 2026' }
     ]
   },
-  cert1: {
+  cert4: {
     kicker: 'Certificate / 01',
+    title: 'Hacktiv8 Technical Workshop',
+    description: 'Certificate of Training from Hacktiv8 for taking part in a technical workshop and joining a talkshow and workshop session about digital marketing. Signed by Riza Fahmi, Co-Founder of Hacktiv8.',
+    role: 'Hacktiv8',
+    focus: 'Technical workshop · Digital marketing',
+    year: '12 Sep 2025',
+    images: [
+      { src: 'certificates/hacktiv8-technical-workshop-2025.webp', caption: 'Certificate of Training — Hacktiv8 · 12 September 2025' }
+    ]
+  },
+  cert5: {
+    kicker: 'Certificate / 02',
+    title: 'DevCoach 197: Back-End Python',
+    description: 'Training certificate (Sertifikat Pelatihan) for taking part in DevCoach 197: Back-End Python, held by Dicoding Event on Wednesday, 4 June 2025 in Bandung.',
+    role: 'Dicoding Event',
+    focus: 'Back-end / Python',
+    year: '4 Jun 2025',
+    images: [
+      { src: 'certificates/dicoding-devcoach-197-back-end-python.webp', caption: 'Sertifikat Pelatihan — Dicoding Event · 4 June 2025' }
+    ]
+  },
+  cert6: {
+    kicker: 'Certificate / 03',
+    title: 'Humanizing Artificial Intelligence',
+    description: 'Competition participant certificate from the School of Electrical Engineering and Informatics (STEI), Institut Teknologi Bandung, for the competition “Humanizing Artificial Intelligence: Peta dan Masa Depan Ekosistem Kecerdasan Buatan Indonesia”, held on 31 May 2025.',
+    role: 'STEI ITB',
+    focus: 'Competition / Artificial intelligence',
+    year: '31 May 2025',
+    images: [
+      { src: 'certificates/stei-itb-humanizing-ai-2025.webp', caption: 'Sertifikat Partisipan Lomba — No. 388.185/IT1.C12/DL.09/2025 · 31 May 2025' }
+    ]
+  },
+  cert7: {
+    kicker: 'Certificate / 04',
+    title: 'Literasi Digital Perguruan Tinggi',
+    description: 'Certificate from Kominfo for taking part as a competition participant at Literasi Digital Perguruan Tinggi with Amikom Yogyakarta, themed “Mendukung Literasi Digital Mahasiswa dengan Pemanfaatan Aplikasi yang Efektif”, organised by the Directorate of Informatics Empowerment.',
+    role: 'Kominfo · Dit. Pemberdayaan Informatika',
+    focus: 'Competition / Digital literacy',
+    year: '28 Aug 2023',
+    images: [
+      { src: 'certificates/kominfo-literasi-digital-2023.webp', caption: 'Sertifikat — No. 29043822/23-29256/LITDIG/2023 · 28 August 2023' }
+    ]
+  },
+  cert8: {
+    kicker: 'Certificate / 05',
+    title: 'Show Your Creative Innovation',
+    description: 'Certificate from Universitas Amikom Yogyakarta (Amikom Creative Economy Park) for taking part as a participant in “Show Your Creative Innovation”, with the rating Sangat Baik (very good).',
+    role: 'Universitas Amikom Yogyakarta',
+    focus: 'Creative innovation',
+    year: 'Participant · Sangat Baik',
+    images: [
+      { src: 'certificates/amikom-show-your-creative-innovation.webp', caption: 'Sertifikat — Universitas Amikom Yogyakarta · Peserta, Sangat Baik' }
+    ]
+  },
+  cert1: {
+    kicker: 'Certificate / 06',
     title: 'Front-End Web Development',
     description: 'Training in modern web interfaces: responsive layouts, CSS architecture, and JavaScript interactivity.',
     role: 'Dicoding / RevoU',
@@ -88,7 +143,7 @@ const certificateDetails = {
     quote: 'Clean interfaces bridge complex business logic with effortless user journeys.'
   },
   cert2: {
-    kicker: 'Certificate / 02',
+    kicker: 'Certificate / 07',
     title: 'SQL & Relational Database Design',
     description: 'Intensive training in relational database design, stock-in and stock-out schemas, and query optimization for mid-sized applications.',
     role: 'Hacktiv8 / Coursera',
@@ -97,7 +152,7 @@ const certificateDetails = {
     quote: 'Reliable operations start with a well-structured schema.'
   },
   cert3: {
-    kicker: 'Certificate / 03',
+    kicker: 'Certificate / 08',
     title: 'Full-Stack JavaScript & Web Systems',
     description: 'A program covering end-to-end web application development, from state management and payment integration to deployment.',
     role: 'RevoU Masterclass',
@@ -211,16 +266,27 @@ function revealNow(el) {
   $$('.number-value[data-count-source]', el).forEach(countUp);
 }
 
+// Animations replay every time a block comes back into view, scrolling down or up.
+// A block resets only once it is fully off screen, so nothing flickers at the edge.
 if ('IntersectionObserver' in window && !reduceMotion) {
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        revealNow(entry.target);
-        revealObserver.unobserve(entry.target);
+      const el = entry.target;
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.1) {
+        if (!el.classList.contains('is-visible')) revealNow(el);
+      } else if (!entry.isIntersecting) {
+        el.classList.remove('is-visible');
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  }, { threshold: [0, 0.12], rootMargin: '0px 0px -6% 0px' });
   $$('.reveal').forEach((el) => revealObserver.observe(el));
+
+  // The opening hero plays its entrance again when you scroll back up to it
+  const heroes = $$('.hero, .profile-hero, .signal-strip');
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('is-resting', !entry.isIntersecting));
+  }, { threshold: 0 });
+  heroes.forEach((hero) => heroObserver.observe(hero));
 } else {
   $$('.reveal').forEach(revealNow);
 }
@@ -603,8 +669,7 @@ if (finePointer && !reduceMotion) {
     if (glowQueued) return;
     glowQueued = true;
     requestAnimationFrame(() => {
-      glow.style.left = `${glowX}px`;
-      glow.style.top = `${glowY}px`;
+      glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0) translate(-50%, -50%)`;
       glowQueued = false;
     });
   }, { passive: true });
@@ -612,18 +677,33 @@ if (finePointer && !reduceMotion) {
   // Hero stage parallax
   const stage = $('[data-parallax-root]');
   const hero = $('.hero');
+  // The stage's box is read once when the pointer comes in, and layers move once per frame
+  const depthLayers = stage ? $$('[data-depth]', stage) : [];
+  let stageRect = null;
+  let parallaxEvent = null;
+  hero?.addEventListener('pointerenter', () => { stageRect = stage?.getBoundingClientRect() || null; });
+  window.addEventListener('scroll', () => { stageRect = null; }, { passive: true });
   hero?.addEventListener('pointermove', (event) => {
-    const rect = stage.getBoundingClientRect();
-    const x = (event.clientX - (rect.left + rect.width / 2)) / rect.width;
-    const y = (event.clientY - (rect.top + rect.height / 2)) / rect.height;
-    $$('[data-depth]', stage).forEach((layer) => {
-      const depth = Number(layer.dataset.depth);
-      layer.style.setProperty('--px', `${(-x * depth).toFixed(1)}px`);
-      layer.style.setProperty('--py', `${(-y * depth).toFixed(1)}px`);
+    const queued = parallaxEvent;
+    parallaxEvent = event;
+    if (queued) return;
+    requestAnimationFrame(() => {
+      const e = parallaxEvent;
+      parallaxEvent = null;
+      if (!stage || !e) return;
+      const rect = stageRect || (stageRect = stage.getBoundingClientRect());
+      const x = (e.clientX - (rect.left + rect.width / 2)) / rect.width;
+      const y = (e.clientY - (rect.top + rect.height / 2)) / rect.height;
+      depthLayers.forEach((layer) => {
+        const depth = Number(layer.dataset.depth);
+        layer.style.setProperty('--px', `${(-x * depth).toFixed(1)}px`);
+        layer.style.setProperty('--py', `${(-y * depth).toFixed(1)}px`);
+      });
     });
-  });
+  }, { passive: true });
   hero?.addEventListener('pointerleave', () => {
-    $$('[data-depth]', stage).forEach((layer) => {
+    parallaxEvent = null;
+    depthLayers.forEach((layer) => {
       layer.style.setProperty('--px', '0px');
       layer.style.setProperty('--py', '0px');
     });
@@ -631,15 +711,28 @@ if (finePointer && !reduceMotion) {
 
   // Card tilt
   $$('.tilt').forEach((card) => {
+    let rect = null;
+    let pending = null;
+    card.addEventListener('pointerenter', () => { rect = card.getBoundingClientRect(); });
     card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.classList.add('is-tilting');
-      card.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
-      card.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
-    });
+      const queued = pending;
+      pending = event;
+      if (queued) return;
+      requestAnimationFrame(() => {
+        const e = pending;
+        pending = null;
+        if (!e) return;
+        const r = rect || (rect = card.getBoundingClientRect());
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.classList.add('is-tilting');
+        card.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
+        card.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+      });
+    }, { passive: true });
     card.addEventListener('pointerleave', () => {
+      pending = null;
+      rect = null;
       card.classList.remove('is-tilting');
       card.style.setProperty('--rx', '0deg');
       card.style.setProperty('--ry', '0deg');
@@ -648,13 +741,15 @@ if (finePointer && !reduceMotion) {
 
   // Magnetic buttons
   $$('.magnetic').forEach((el) => {
+    let rect = null;
+    el.addEventListener('pointerenter', () => { el.style.translate = ''; rect = el.getBoundingClientRect(); });
     el.addEventListener('pointermove', (event) => {
-      const rect = el.getBoundingClientRect();
-      const x = event.clientX - (rect.left + rect.width / 2);
-      const y = event.clientY - (rect.top + rect.height / 2);
+      const r = rect || (rect = el.getBoundingClientRect());
+      const x = event.clientX - (r.left + r.width / 2);
+      const y = event.clientY - (r.top + r.height / 2);
       el.style.translate = `${(x * 0.18).toFixed(1)}px ${(y * 0.25).toFixed(1)}px`;
-    });
-    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+    }, { passive: true });
+    el.addEventListener('pointerleave', () => { rect = null; el.style.translate = ''; });
   });
 } else if (glow) {
   glow.style.display = 'none';
@@ -665,11 +760,18 @@ if (finePointer && !reduceMotion) {
    ------------------------------------------------------------------ */
 const progressBar = $('.progress');
 const toTop = $('.to-top');
+const siteHeader = $('.site-header');
 let scrollQueued = false;
+let scrollMax = -1;
+function measureScroll() { scrollMax = document.documentElement.scrollHeight - window.innerHeight; }
+if ('ResizeObserver' in window) new ResizeObserver(() => { scrollMax = -1; }).observe(document.body);
+window.addEventListener('resize', () => { scrollMax = -1; }, { passive: true });
 function onScroll() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (scrollMax < 0) measureScroll();
+  const max = scrollMax;
   progressBar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
   toTop?.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.8);
+  siteHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
   scrollQueued = false;
 }
 window.addEventListener('scroll', () => {
@@ -690,3 +792,155 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-35% 0px -55% 0px' });
   $$('main section[id]').forEach((section) => activeSectionObserver.observe(section));
 }
+
+
+/* ------------------------------------------------------------------
+   Ambient life: drifting plankton light + pixel people strolling above
+   the footer. Both stay behind content, take no clicks, pause when off
+   screen or in a hidden tab, and switch off with reduced motion.
+   ------------------------------------------------------------------ */
+(function ambientLife() {
+  const PERSON = '<svg class="person" viewBox="0 0 12 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="4" height="1" class="px-hair"/><rect x="3" y="1" width="6" height="1" class="px-hair"/><rect x="3" y="2" width="1" height="1" class="px-hair"/><rect x="4" y="2" width="4" height="1" class="px-skin"/><rect x="8" y="2" width="1" height="1" class="px-hair"/><rect x="3" y="3" width="1" height="1" class="px-skin"/><rect x="4" y="3" width="1" height="1" class="px-eye"/><rect x="5" y="3" width="2" height="1" class="px-skin"/><rect x="7" y="3" width="1" height="1" class="px-eye"/><rect x="8" y="3" width="1" height="1" class="px-skin"/><rect x="3" y="4" width="6" height="1" class="px-skin"/><rect x="4" y="5" width="4" height="1" class="px-skin"/><rect x="2" y="6" width="8" height="1" class="px-shirt"/><rect x="1" y="7" width="10" height="1" class="px-shirt"/><rect x="1" y="8" width="1" height="1" class="px-skin"/><rect x="2" y="8" width="8" height="1" class="px-shirt"/><rect x="10" y="8" width="1" height="1" class="px-skin"/><rect x="1" y="9" width="1" height="1" class="px-skin"/><rect x="2" y="9" width="8" height="1" class="px-shirt"/><rect x="10" y="9" width="1" height="1" class="px-skin"/><rect x="1" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="10" width="8" height="1" class="px-shirt"/><rect x="10" y="10" width="1" height="1" class="px-skin"/><rect x="2" y="11" width="8" height="1" class="px-shirt"/><rect x="3" y="12" width="6" height="1" class="px-pants"/><g class="legs legs-a"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="3" y="14" width="2" height="1" class="px-pants"/><rect x="7" y="14" width="2" height="1" class="px-pants"/><rect x="3" y="15" width="2" height="1" class="px-pants"/><rect x="7" y="15" width="2" height="1" class="px-pants"/><rect x="3" y="16" width="2" height="1" class="px-pants"/><rect x="7" y="16" width="2" height="1" class="px-pants"/><rect x="3" y="17" width="2" height="1" class="px-pants"/><rect x="7" y="17" width="2" height="1" class="px-pants"/><rect x="2" y="18" width="3" height="1" class="px-shoe"/><rect x="7" y="18" width="3" height="1" class="px-shoe"/></g><g class="legs legs-b"><rect x="3" y="13" width="2" height="1" class="px-pants"/><rect x="7" y="13" width="2" height="1" class="px-pants"/><rect x="2" y="14" width="2" height="1" class="px-pants"/><rect x="8" y="14" width="2" height="1" class="px-pants"/><rect x="2" y="15" width="2" height="1" class="px-pants"/><rect x="8" y="15" width="2" height="1" class="px-pants"/><rect x="1" y="16" width="2" height="1" class="px-pants"/><rect x="9" y="16" width="2" height="1" class="px-pants"/><rect x="1" y="17" width="2" height="1" class="px-pants"/><rect x="9" y="17" width="2" height="1" class="px-pants"/><rect x="0" y="18" width="3" height="1" class="px-shoe"/><rect x="9" y="18" width="3" height="1" class="px-shoe"/></g></svg>';
+
+  // Pixel street, walking along the top edge of the footer
+  const footer = $('.footer');
+  if (footer) {
+    const walkers = [
+      { tone: 'var(--accent)', dur: 30, delay: -5, dir: 'right', rest: '14%' },
+      { tone: 'var(--warm)', dur: 38, delay: -21, dir: 'left', rest: '52%' },
+      { tone: 'var(--muted)', dur: 47, delay: -33, dir: 'right', rest: '82%' },
+    ];
+    const street = document.createElement('div');
+    street.className = 'pixel-street shell';
+    street.setAttribute('aria-hidden', 'true');
+    street.innerHTML = walkers.map((w) => `<span class="street-walker${w.dir === 'left' ? ' to-left' : ''}" style="--tone:${w.tone};--dur:${w.dur}s;--delay:${w.delay}s;--rest:${w.rest}">${PERSON}</span>`).join('');
+    footer.parentNode.insertBefore(street, footer);
+    const setWidth = () => street.style.setProperty('--street-w', `${street.clientWidth}px`);
+    setWidth();
+    let widthQueued = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(widthQueued);
+      widthQueued = window.setTimeout(setWidth, 150);
+    }, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        street.classList.toggle('is-paused', !entries[0].isIntersecting);
+      }).observe(street);
+    }
+  }
+
+  // Plankton light: a few soft dots rising slowly behind the page.
+  // Off with reduced motion and on low-power devices.
+  if (reduceMotion || document.documentElement.classList.contains('low-power')) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'plankton';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.insertBefore(canvas, document.body.firstChild);
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) { canvas.remove(); return; }
+  const smallScreen = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let parts = [];
+  let sprites = [];
+  let frame = 0;
+  let last = 0;
+
+  function sprite(color) {
+    const size = 48;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    g.shadowColor = color;
+    g.shadowBlur = 14;
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(size / 2, size / 2, 4, 0, Math.PI * 2);
+    g.fill();
+    return c;
+  }
+  function buildSprites() {
+    const css = getComputedStyle(document.body);
+    const accent = css.getPropertyValue('--accent').trim() || '#c8ff3c';
+    const warm = css.getPropertyValue('--warm').trim() || '#ff7a59';
+    sprites = [sprite(accent), sprite(warm)];
+  }
+  function spawn(anywhere) {
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : height + 20 + Math.random() * 60,
+      size: 10 + Math.random() * 16,
+      speed: 7 + Math.random() * 16,
+      sway: 6 + Math.random() * 16,
+      phase: Math.random() * Math.PI * 2,
+      spin: .25 + Math.random() * .5,
+      alpha: .16 + Math.random() * .4,
+      kind: Math.random() < .75 ? 0 : 1,
+    };
+  }
+  function resize() {
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    const changed = Math.abs(nextW - width) > 1 || Math.abs(nextH - height) > 120;
+    width = nextW;
+    height = nextH;
+    dpr = smallScreen.matches ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (changed || !parts.length) {
+      const count = Math.round(Math.min(smallScreen.matches ? 14 : 38, Math.max(10, (width * height) / 38000)));
+      parts = Array.from({ length: count }, () => spawn(true));
+    }
+  }
+  function draw(now) {
+    frame = window.requestAnimationFrame(draw);
+    const gap = smallScreen.matches ? 33 : 16;
+    if (now - last < gap) return;
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    ctx.clearRect(0, 0, width, height);
+    for (const p of parts) {
+      p.y -= p.speed * dt;
+      p.phase += p.spin * dt;
+      if (p.y < -30) Object.assign(p, spawn(false));
+      const x = p.x + Math.sin(p.phase) * p.sway;
+      ctx.globalAlpha = p.alpha * (.7 + .3 * Math.sin(p.phase * 1.7));
+      ctx.drawImage(sprites[p.kind], x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+  const introUp = () => document.documentElement.classList.contains('show-intro');
+  function start() {
+    // Nothing to see behind the Welcome screen, so it waits until the visitor enters
+    if (frame || document.hidden || introUp()) return;
+    last = performance.now();
+    frame = window.requestAnimationFrame(draw);
+  }
+  function stop() {
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  buildSprites();
+  resize();
+  start();
+  if (introUp()) {
+    const waitForEntry = new MutationObserver(() => {
+      if (introUp()) return;
+      waitForEntry.disconnect();
+      start();
+    });
+    waitForEntry.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+  let resizeQueued = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeQueued);
+    resizeQueued = window.setTimeout(resize, 150);
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  new MutationObserver(buildSprites).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();

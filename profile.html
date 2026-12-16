@@ -13,10 +13,25 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-    <script>document.documentElement.classList.add('js');</script>
-    <link rel="stylesheet" href="style.css?v=16" />
+    <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
+    <link rel="stylesheet" href="style.css?v=28" />
   </head>
   <body class="profile-page">
+    <!-- WELCOME SCREEN (shown once per visit) -->
+    <div class="intro-screen" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="intro-glow" aria-hidden="true"></div>
+      <canvas class="intro-sea" aria-hidden="true"></canvas>
+      <div class="intro-inner">
+        <p class="intro-kicker"><span class="brand-mark">AH</span> Alfan Hanif Dwi Putra · Portfolio</p>
+        <h2 class="welcome-title" id="intro-title" aria-label="Welcome"><span class="intro-word" aria-hidden="true"><span class="wave-letter" style="--i:0">W</span><span class="wave-letter" style="--i:1">e</span><span class="wave-letter" style="--i:2">l</span><span class="wave-letter" style="--i:3">c</span><span class="wave-letter" style="--i:4">o</span><span class="wave-letter" style="--i:5">m</span><span class="wave-letter" style="--i:6">e</span><em class="wave-letter" style="--i:7">.</em></span></h2>
+        <p class="intro-text">Thanks for stopping by. Turn your sound on, take your time, and have a look around.</p>
+        <ul class="intro-chips" aria-label="Inside this portfolio"><li style="--i:0">Projects</li><li style="--i:1">Certificates</li><li style="--i:2">Experience</li><li style="--i:3">A pixel mini game</li></ul>
+        <div class="intro-actions">
+          <button class="button button-primary intro-enter" type="button" data-intro="enter">Enter <span aria-hidden="true">♪</span></button>
+        </div>
+        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music starts when you enter. <span class="intro-key" aria-hidden="true">or press <kbd>Enter</kbd></span></p>
+      </div>
+    </div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
     <symbol id="i-html" viewBox="0 0 24 24"><path fill="#fff" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438z"/><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></symbol>
     <symbol id="i-css" viewBox="0 0 24 24"><rect width="24" height="24" rx="3.84" fill="#fff"/><path fill="#663399" d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></symbol>
@@ -68,6 +83,7 @@
       <section class="profile-hero shell" id="profile-intro" aria-labelledby="profile-title">
         <div class="profile-hero-copy">
           <a class="back-link intro" style="--d: 0" href="index.html"><span aria-hidden="true">←</span> Back to the portfolio</a>
+          <button class="welcome-link intro" style="--d: 0" type="button" data-open-welcome><span aria-hidden="true">↺</span> Back to welcome</button>
           <p class="eyebrow intro" style="--d: 0"><span class="eyebrow-line"></span> Profile · Alfan Hanif Dwi Putra</p>
           <h1 id="profile-title" class="intro-title">
             <span class="line"><span style="--d: 1">Hi, I’m</span></span>
@@ -88,7 +104,7 @@
 
         <figure class="profile-portrait pop" style="--d: 3">
           <div class="portrait-frame">
-            <img src="profile-photo.jpeg" alt="Portrait of Alfan Hanif Dwi Putra" />
+            <img src="profile-photo-web.jpg" width="750" height="1334" alt="Portrait of Alfan Hanif Dwi Putra" decoding="async" fetchpriority="high" />
           </div>
           <figcaption class="portrait-tag">
             <span>Web developer</span>
@@ -104,7 +120,7 @@
         <a class="glance-card" href="#journey"><strong>06</strong><span>roles since 2021</span></a>
         <a class="glance-card" href="index.html#work"><strong>03</strong><span>websites for local businesses</span></a>
         <a class="glance-card glance-card-accent" href="#toolkit"><strong>07</strong><span>programming languages</span></a>
-        <a class="glance-card" href="index.html#certificates"><strong>04</strong><span>certificates &amp; training</span></a>
+        <a class="glance-card" href="index.html#certificates"><strong>09</strong><span>certificates &amp; training</span></a>
       </section>
 
       <!-- 01 / STORY -->
@@ -322,6 +338,7 @@
     <footer class="footer shell reveal" data-anim="up">
       <a href="index.html">© <span id="year">2026</span> Alfan Hanif Dwi Putra</a>
       <span class="footer-note">Made with curiosity, not templates.</span>
+      <a class="footer-credit" href="https://pixabay.com/music/beats-no-copyright-music-211881/" target="_blank" rel="noopener">Music by Loksii from Pixabay</a>
       <nav class="footer-links" aria-label="Footer"><a href="index.html">Home</a><a href="index.html#work">Work</a><a href="index.html#play">Play</a></nav>
       <a href="#top">Back to top ↑</a>
     </footer>
@@ -365,7 +382,25 @@
       </div>
     </div>
 
+    <!-- MUSIC PLAYER ("No Copyright Music" by Loksii, from Pixabay, hosted with the site) -->
+    <aside class="music-dock" id="music-dock" aria-label="Background music">
+      <div class="music-head">
+        <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="music-status">Loading</span>
+      </div>
+      <div class="music-track"><strong>No Copyright Music</strong><span>Loksii · Pixabay</span></div>
+      <div class="music-progress" aria-hidden="true"><i></i></div>
+      <div class="music-controls">
+        <button type="button" data-music="play" aria-label="Play music"><span class="music-icon" aria-hidden="true">▶</span></button>
+        <button type="button" data-music="mute" aria-label="Mute music" aria-pressed="false"><span class="music-icon" aria-hidden="true">🔊</span></button>
+        <button type="button" data-music="close" aria-label="Stop music and close the player"><span class="music-icon" aria-hidden="true">×</span></button>
+      </div>
+    </aside>
+    <button class="music-pill" id="music-pill" type="button" aria-label="Play background music" hidden><span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music</button>
+
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
-    <script src="script.js?v=10"></script>
+    <script src="script.js?v=15" defer></script>
+    <script src="intro.js?v=3" defer></script>
+    <script src="music.js?v=5" defer></script>
   </body>
 </html>

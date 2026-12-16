@@ -1,0 +1,219 @@
+/* ------------------------------------------------------------------
+   Welcome screen + background music
+   The welcome shows on every load and refresh. The music is a small
+   MP3 hosted with the site ("No Copyright Music" by Loksii, from
+   Pixabay) played by the browser's own audio element: no third-party
+   player and no outside requests. Browsers only allow sound after the
+   visitor interacts, so it starts on the first click, tap or key
+   press (the Welcome's Enter button or the Enter key count). It loops,
+   and the mute choice is remembered.
+   ------------------------------------------------------------------ */
+(() => {
+  const TRACK = 'assets/music/loksii-no-copyright-music.mp3';
+  const VOLUME = 0.5;
+  const KEYS = { muted: 'alfan-music-muted', state: 'alfan-music-state' };
+
+  const safe = (storage) => ({
+    get(k) { try { return window[storage].getItem(k); } catch { return null; } },
+    set(k, v) { try { window[storage].setItem(k, v); } catch { /* not saved */ } },
+  });
+  const local = safe('localStorage');
+  const session = safe('sessionStorage');
+
+  const root = document.documentElement;
+  const intro = document.getElementById('intro');
+  const dock = document.getElementById('music-dock');
+  const pill = document.getElementById('music-pill');
+  if (!dock || !pill) return;
+
+  const playBtn = dock.querySelector('[data-music="play"]');
+  const muteBtn = dock.querySelector('[data-music="mute"]');
+  const closeBtn = dock.querySelector('[data-music="close"]');
+  const statusEl = dock.querySelector('.music-status');
+  const progress = dock.querySelector('.music-progress');
+
+  const audio = new Audio();
+  audio.loop = true;
+  audio.preload = 'none';
+  audio.volume = VOLUME;
+  audio.src = TRACK;
+
+  let unlocked = false;          // the visitor has clicked, tapped or pressed a key
+  let stopped = false;           // the visitor closed the player
+  let failed = false;
+  let muted = local.get(KEYS.muted) === '1';
+  audio.muted = muted;
+
+  // Moving from one page of the site to the other keeps the song going where it was.
+  // A refresh or a fresh visit starts the song from the top.
+  const navEntry = (typeof performance.getEntriesByType === 'function' && performance.getEntriesByType('navigation')[0]) || {};
+  let cameFromSite = false;
+  try { cameFromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch { /* ignore */ }
+  let resume = null;
+  if (navEntry.type !== 'reload' && cameFromSite) {
+    try {
+      const saved = JSON.parse(session.get(KEYS.state) || 'null');
+      if (saved && typeof saved.t === 'number') resume = { t: Math.max(0, saved.t), playing: !!saved.playing };
+    } catch { /* ignore */ }
+  }
+  if (resume && resume.t > 0) {
+    audio.addEventListener('loadedmetadata', () => {
+      try { audio.currentTime = Math.min(resume.t, Math.max(0, (audio.duration || 0) - 1)); } catch { /* ignore */ }
+    }, { once: true });
+  }
+
+  /* ---------- UI ---------- */
+  function render() {
+    const playing = !audio.paused;
+    dock.classList.toggle('is-playing', playing && !muted);
+    playBtn.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+    playBtn.querySelector('.music-icon').textContent = playing ? '❚❚' : '▶';
+    muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.setAttribute('aria-label', muted ? 'Unmute music' : 'Mute music');
+    muteBtn.querySelector('.music-icon').textContent = muted ? '🔇' : '🔊';
+    if (failed) statusEl.textContent = 'Music unavailable';
+    else if (playing) statusEl.textContent = muted ? 'Muted' : 'Now playing';
+    else statusEl.textContent = unlocked ? 'Paused' : 'Starts on your first click';
+  }
+  function openDock() {
+    dock.hidden = false;
+    pill.hidden = true;
+    requestAnimationFrame(() => dock.classList.add('is-open'));
+  }
+  function closeDock() {
+    dock.classList.remove('is-open');
+    dock.hidden = true;
+    pill.hidden = false;
+  }
+
+  function play() {
+    if (failed) return;
+    const attempt = audio.play();
+    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => render());
+  }
+
+  audio.addEventListener('play', render);
+  audio.addEventListener('pause', render);
+  audio.addEventListener('error', () => {
+    failed = true;
+    dock.classList.add('has-error');
+    render();
+  });
+  if (progress) {
+    audio.addEventListener('timeupdate', () => {
+      const d = audio.duration;
+      progress.style.setProperty('--p', d ? String(Math.min(1, audio.currentTime / d)) : '0');
+    });
+  }
+
+  /* ---------- First interaction turns the music on ---------- */
+  const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchstart'];
+  const QUIET_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape', 'CapsLock']);
+  function unlock(event) {
+    if (unlocked) return;
+    if (event && event.type === 'keydown' && QUIET_KEYS.has(event.key)) return;
+    unlocked = true;
+    UNLOCK_EVENTS.forEach((type) => window.removeEventListener(type, unlock, true));
+    // A press on the player's own buttons is left to those buttons
+    const target = event && event.target;
+    if (target instanceof Node && (dock.contains(target) || pill.contains(target))) { render(); return; }
+    if (!stopped) play();
+    render();
+  }
+  UNLOCK_EVENTS.forEach((type) => window.addEventListener(type, unlock, { capture: true, passive: true }));
+
+  /* ---------- Controls ---------- */
+  playBtn.addEventListener('click', () => {
+    unlocked = true;
+    if (audio.paused) play(); else audio.pause();
+  });
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    audio.muted = muted;
+    local.set(KEYS.muted, muted ? '1' : '0');
+    render();
+  });
+  closeBtn.addEventListener('click', () => {
+    stopped = true;
+    audio.pause();
+    closeDock();
+  });
+  pill.addEventListener('click', () => {
+    stopped = false;
+    unlocked = true;
+    openDock();
+    play();
+  });
+
+  // Remember the position for the next page of the site
+  window.addEventListener('pagehide', () => {
+    session.set(KEYS.state, JSON.stringify({ t: audio.currentTime || 0, playing: !audio.paused }));
+  });
+
+  /* ---------- Start ---------- */
+  openDock();
+  render();
+  // Coming from another page of the site while the song was playing: try to carry on.
+  // Some browsers still want a click first; then it waits for one as usual.
+  if (resume && resume.playing) {
+    const attempt = audio.play();
+    if (attempt && typeof attempt.then === 'function') {
+      attempt.then(() => {
+        unlocked = true;
+        UNLOCK_EVENTS.forEach((type) => window.removeEventListener(type, unlock, true));
+        render();
+      }).catch(() => render());
+    }
+  }
+
+  /* ---------- Welcome screen ----------
+     It shows on a fresh open or a refresh (the small script in <head>
+     decides), never when moving around inside the site. The "Back to
+     welcome" button opens it again on demand. */
+  let leaveWelcome = null;
+  function wireWelcome() {
+    if (!intro) return;
+    intro.hidden = false;
+    intro.classList.remove('is-leaving');
+    const enter = intro.querySelector('[data-intro="enter"]');
+    let left = false;
+    const leave = () => {
+      if (left) return;
+      left = true;
+      document.removeEventListener('keydown', onKey);
+      enter?.removeEventListener('click', leave);
+      leaveWelcome = null;
+      unlock();
+      intro.classList.add('is-leaving');
+      const done = () => {
+        root.classList.remove('show-intro');
+        intro.hidden = true;
+        intro.classList.remove('is-leaving');
+        const target = document.querySelector('main');
+        target?.setAttribute('tabindex', '-1');
+        target?.focus({ preventScroll: true });
+      };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else window.setTimeout(done, 900);
+    };
+    const onKey = (event) => {
+      if (event.key !== 'Enter' || event.target === enter) return;
+      event.preventDefault();
+      leave();
+    };
+    enter?.addEventListener('click', leave);
+    document.addEventListener('keydown', onKey);
+    leaveWelcome = leave;
+    window.setTimeout(() => enter?.focus(), 60);
+  }
+  if (intro) {
+    if (root.classList.contains('show-intro')) wireWelcome();
+    else intro.hidden = true;
+  }
+  document.querySelectorAll('[data-open-welcome]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!intro || leaveWelcome) return;
+      root.classList.add('show-intro');
+      wireWelcome();
+    });
+  });
+})();
