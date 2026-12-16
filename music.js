@@ -8,6 +8,8 @@
    press (the Welcome's Enter button or the Enter key count). It repeats
    from the start every time it ends, and the mute choice is remembered.
    ------------------------------------------------------------------ */
+// Everything here lives for the whole visit, also while moving between pages (see nav.js)
+((run) => run(() => {
 (() => {
   const TRACK = 'assets/music/loksii-no-copyright-music.mp3';
   const VOLUME = 0.5;
@@ -229,12 +231,12 @@
     if (root.classList.contains('show-intro')) wireWelcome();
     else intro.hidden = true;
   }
-  document.querySelectorAll('[data-open-welcome]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (!intro || leaveWelcome) return;
-      root.classList.add('show-intro');
-      wireWelcome();
-    });
+  // One listener for every "Back to welcome" button, also those on a page opened later
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-open-welcome]')) return;
+    if (!intro || leaveWelcome) return;
+    root.classList.add('show-intro');
+    wireWelcome();
   });
 })();
 
@@ -283,3 +285,4 @@
     event.preventDefault();
   });
 })();
+}))(window.SiteNav ? window.SiteNav.persist : (fn) => fn());
