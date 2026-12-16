@@ -1255,3 +1255,9 @@ html.show-intro .intro-screen { align-items: start; place-items: start center; p
 /* v22 — new certificate cards: keep portrait certificates framed on the name, not the logo strip */
 .cert-preview img.is-portrait { object-position: 50% 22%; }
 .cert-card .cert-preview img { background: var(--bg-deep); }
+/* v23 — the five new certificates use the wide Bappeda layout; portrait ones show whole, not cropped */
+.cert-card-featured .cert-preview img.is-portrait { object-fit: contain; object-position: center; padding: 10px 0; }
+@media (min-width: 861px) {
+  .cert-card-featured { padding: 32px; }
+  .cert-card-featured .cert-desc { max-width: 46ch; }
+}
