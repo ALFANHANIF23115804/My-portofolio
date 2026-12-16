@@ -282,6 +282,11 @@ $$('.project-card, .cert-card').forEach((card) => {
 $$('[data-filter-link]').forEach((el) => {
   el.addEventListener('click', (event) => {
     event.preventDefault();
+    // On the profile page there is no work grid, so go to it on the home page
+    if (!document.getElementById('work')) {
+      window.location.href = 'index.html#work';
+      return;
+    }
     setProjectFilter(el.dataset.filterLink);
     scrollToSection('work');
   });

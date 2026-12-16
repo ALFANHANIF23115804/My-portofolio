@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>document.documentElement.classList.add('js');</script>
-    <link rel="stylesheet" href="style.css?v=14" />
+    <link rel="stylesheet" href="style.css?v=16" />
   </head>
   <body>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -43,7 +43,7 @@
         </a>
 
         <div class="nav-links" id="nav-links">
-          <a href="#about">Profile</a>
+          <a href="profile.html">Profile</a>
           <a href="#work">Selected work</a>
           <a href="#certificates">Certificates</a>
           <a href="#experience">Experience</a>
@@ -93,21 +93,21 @@
             <strong>make<br /><i>meaning</i><br />visible.</strong>
             <span class="core-caption">UI/UX · Branding · AI</span>
           </a>
-          <a class="profile-photo-wrap pop" href="#about" style="--d: 4" data-depth="18" aria-label="Read Alfan's profile">
+          <a class="profile-photo-wrap pop" href="profile.html" style="--d: 4" data-depth="18" aria-label="Read Alfan's profile">
             <img class="profile-photo" src="profile-photo.jpeg" alt="Alfan Hanif Dwi Putra" />
             <span class="profile-tag">
               <span>ALFAN HANIF</span>
               <strong>Visual + code</strong>
             </span>
           </a>
-          <a class="float-card float-card-top pop" href="#about" style="--d: 5" data-depth="26">
+          <a class="float-card float-card-top pop" href="profile.html#research" style="--d: 5" data-depth="26">
             <span class="float-label">Currently exploring</span>
             <strong>AI × Human<br />Interfaces</strong>
             <span class="float-arrow">↗</span>
           </a>
-          <a class="float-card float-card-bottom pop" href="#work" style="--d: 6" data-depth="22">
-            <span class="float-number">03</span>
-            <span>layers of<br />every concept</span>
+          <a class="float-card float-card-bottom pop" href="#experience" style="--d: 6" data-depth="22">
+            <span class="float-number">07</span>
+            <span>languages<br />I build with</span>
           </a>
           <a class="stage-stamp pop" href="#contact" style="--d: 7" data-depth="30" aria-label="Contact Alfan">AH<br /><span>2026</span></a>
         </div>
@@ -116,7 +116,7 @@
       <!-- MARQUEE -->
       <section class="signal-strip" aria-label="Areas of focus">
         <div class="signal-track">
-          <a href="#work" data-filter-link="web">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel">PROTOTYPING</a><i>✳</i><a href="#about">MACHINE LEARNING</a><i>✳</i><a href="#work" data-filter-link="web" tabindex="-1">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk" tabindex="-1">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel" tabindex="-1">PROTOTYPING</a><i>✳</i><a href="#about" tabindex="-1">MACHINE LEARNING</a><i>✳</i>
+          <a href="#work" data-filter-link="web">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel">PROTOTYPING</a><i>✳</i><a href="profile.html#research">MACHINE LEARNING</a><i>✳</i><a href="#work" data-filter-link="web" tabindex="-1">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk" tabindex="-1">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel" tabindex="-1">PROTOTYPING</a><i>✳</i><a href="profile.html#research" tabindex="-1">MACHINE LEARNING</a><i>✳</i>
         </div>
       </section>
 
@@ -130,6 +130,11 @@
           <p class="about-lead">I’m a web developer with a background in customer service, UI/UX design, and full-stack development.</p>
           <p>I design, build, and maintain integrated websites for SMEs and retail businesses — from responsive interfaces and inventory systems to cash-flow tracking and digital payment integrations.</p>
           <p class="about-note"><span class="note-mark">↳</span> Technology should make the next step feel obvious.</p>
+          <a class="profile-cta" href="profile.html">
+            <span class="profile-cta-photo"><img src="profile-photo.jpeg" loading="lazy" alt="" /></span>
+            <span class="profile-cta-text"><strong>Read my full profile</strong><span>Story, journey, research and how I work</span></span>
+            <span class="profile-cta-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
       </section>
 
@@ -221,7 +226,7 @@
             <span class="text-link">Open experience notes <span>↗</span></span>
           </article>
         </div>
-        <p class="work-footnote reveal" data-anim="up"><span></span> More experiments are quietly loading.</p>
+        <p class="work-footnote reveal" data-anim="up"><span></span> <a href="profile.html#research">More code and research on my profile →</a></p>
       </section>
 
       <!-- 03 / CERTIFICATES -->
@@ -259,7 +264,7 @@
             </div>
           </article>
 
-          <article class="cert-card" data-cert-category="dev" data-open-cert="cert1" tabindex="0" role="button" aria-label="Front-End Web Development credential notes">
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert1" data-mark="Dicoding" tabindex="0" role="button" aria-label="Front-End Web Development credential notes">
             <div class="cert-top">
               <span class="cert-badge">Front-End</span>
               <span class="cert-year">Oct 2025</span>
@@ -273,7 +278,7 @@
             </div>
           </article>
 
-          <article class="cert-card" data-cert-category="data" data-open-cert="cert2" tabindex="0" role="button" aria-label="SQL and Relational Database Design credential notes">
+          <article class="cert-card" data-cert-category="data" data-open-cert="cert2" data-mark="Hacktiv8" tabindex="0" role="button" aria-label="SQL and Relational Database Design credential notes">
             <div class="cert-top">
               <span class="cert-badge">Database &amp; SQL</span>
               <span class="cert-year">Sep 2025</span>
@@ -287,7 +292,7 @@
             </div>
           </article>
 
-          <article class="cert-card" data-cert-category="dev" data-open-cert="cert3" tabindex="0" role="button" aria-label="Full-Stack JavaScript and Web Systems credential notes">
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert3" data-mark="RevoU" tabindex="0" role="button" aria-label="Full-Stack JavaScript and Web Systems credential notes">
             <div class="cert-top">
               <span class="cert-badge">Software Engineering</span>
               <span class="cert-year">Aug 2025</span>
@@ -470,7 +475,8 @@
 
     <footer class="footer shell reveal" data-anim="up">
       <a href="#top">© <span id="year">2026</span> Alfan Hanif Dwi Putra</a>
-      <span>Made with curiosity, not templates.</span>
+      <span class="footer-note">Made with curiosity, not templates.</span>
+      <nav class="footer-links" aria-label="Footer"><a href="profile.html">Profile</a><a href="#work">Work</a><a href="#play">Play</a></nav>
       <a href="#top">Back to top ↑</a>
     </footer>
 
@@ -514,7 +520,7 @@
     </div>
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
-    <script src="script.js?v=9"></script>
+    <script src="script.js?v=10"></script>
     <script src="game.js?v=5"></script>
   </body>
 </html>
