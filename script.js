@@ -211,16 +211,27 @@ function revealNow(el) {
   $$('.number-value[data-count-source]', el).forEach(countUp);
 }
 
+// Animations replay every time a block comes back into view, scrolling down or up.
+// A block resets only once it is fully off screen, so nothing flickers at the edge.
 if ('IntersectionObserver' in window && !reduceMotion) {
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        revealNow(entry.target);
-        revealObserver.unobserve(entry.target);
+      const el = entry.target;
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.1) {
+        if (!el.classList.contains('is-visible')) revealNow(el);
+      } else if (!entry.isIntersecting) {
+        el.classList.remove('is-visible');
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  }, { threshold: [0, 0.12], rootMargin: '0px 0px -6% 0px' });
   $$('.reveal').forEach((el) => revealObserver.observe(el));
+
+  // The opening hero plays its entrance again when you scroll back up to it
+  const heroes = $$('.hero, .profile-hero');
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('is-resting', !entry.isIntersecting));
+  }, { threshold: 0 });
+  heroes.forEach((hero) => heroObserver.observe(hero));
 } else {
   $$('.reveal').forEach(revealNow);
 }

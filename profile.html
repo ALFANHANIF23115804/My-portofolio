@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-    <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('alfan-intro-seen'))document.documentElement.classList.add('show-intro');}catch(e){document.documentElement.classList.add('show-intro');}</script>
-    <link rel="stylesheet" href="style.css?v=17" />
+    <script>document.documentElement.classList.add('js');document.documentElement.classList.add('show-intro');</script>
+    <link rel="stylesheet" href="style.css?v=18" />
   </head>
   <body class="profile-page">
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -23,12 +23,11 @@
       <div class="intro-inner">
         <p class="intro-kicker"><span class="brand-mark">AH</span> Alfan Hanif Dwi Putra · Portfolio</p>
         <h2 class="welcome-title" id="intro-title"><span class="intro-word">Welcome<em>.</em></span></h2>
-        <p class="intro-text">Thanks for stopping by. Turn the sound on, take your time, and have a look around.</p>
+        <p class="intro-text">Thanks for stopping by. Turn your sound on, take your time, and have a look around.</p>
         <div class="intro-actions">
-          <button class="button button-primary intro-enter" type="button" data-intro="music">Enter with music <span aria-hidden="true">♪</span></button>
-          <button class="button button-quiet" type="button" data-intro="quiet">Enter quietly <span aria-hidden="true">→</span></button>
+          <button class="button button-primary intro-enter" type="button" data-intro="enter">Enter <span aria-hidden="true">♪</span></button>
         </div>
-        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> The music plays in a small YouTube player in the corner. Pause, mute or close it any time.</p>
+        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music starts when you enter. Pause or mute it any time in the corner.</p>
       </div>
     </div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -380,13 +379,12 @@
     </div>
 
     <!-- MUSIC PLAYER (YouTube embed, visible while it plays) -->
-    <aside class="music-dock" id="music-dock" aria-label="Background music" hidden>
+    <aside class="music-dock" id="music-dock" aria-label="Background music">
       <div class="music-head">
         <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="music-status">Loading</span>
       </div>
       <div class="music-frame"><div id="yt-player"></div></div>
-      <p class="music-fallback" hidden>This song can’t play here. <a href="#" target="_blank" rel="noopener noreferrer">Listen on YouTube ↗</a></p>
       <div class="music-controls">
         <button type="button" data-music="play" aria-label="Play music"><span class="music-icon" aria-hidden="true">▶</span></button>
         <button type="button" data-music="mute" aria-label="Mute music" aria-pressed="false"><span class="music-icon" aria-hidden="true">🔊</span></button>
@@ -396,7 +394,7 @@
     <button class="music-pill" id="music-pill" type="button" aria-label="Play background music" hidden><span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music</button>
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
-    <script src="script.js?v=10"></script>
-    <script src="music.js?v=1"></script>
+    <script src="script.js?v=11"></script>
+    <script src="music.js?v=2"></script>
   </body>
 </html>
