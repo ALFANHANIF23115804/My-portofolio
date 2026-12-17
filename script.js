@@ -954,7 +954,7 @@ if ('IntersectionObserver' in window) {
   if (!cv) return;
   const frame = document.getElementById('cv-frame');
   const card = cv.querySelector('.cv-card');
-  const PDF = 'cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=3';
+  const PDF = 'cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=4';
   const wide = () => !(window.matchMedia && window.matchMedia('(max-width: 760px), (hover: none)').matches);
   let back = null;
 
