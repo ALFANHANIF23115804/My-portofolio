@@ -217,6 +217,7 @@ themeToggle?.addEventListener('click', () => {
   const light = body.classList.toggle('light-theme');
   themeToggle.setAttribute('aria-pressed', String(light));
   store.set(THEME_KEY, light ? 'light' : 'dark');
+  document.dispatchEvent(new CustomEvent('themechange', { detail: { light } }));
 });
 
 /* ------------------------------------------------------------------

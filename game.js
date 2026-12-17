@@ -499,11 +499,16 @@
   try { ctx = cv && cv.getContext ? cv.getContext('2d') : null; } catch { ctx = null; }
   let W = 0; let H = 0; let dpr = 1;
   const cssVar = (name, fallback) => (getComputedStyle(term).getPropertyValue(name).trim() || fallback);
-  const C = {
-    up: cssVar('--c-up', '#c8ff3c'), down: cssVar('--c-down', '#ff7a59'), grid: cssVar('--c-grid', 'rgba(255,255,255,.05)'), axis: cssVar('--c-axis', '#6b7266'),
-    text: cssVar('--c-text', '#a3a99c'), strong: cssVar('--c-strong', '#f5f2ea'), ma: cssVar('--c-ma', 'rgba(245,242,234,.6)'), zone: cssVar('--c-zone', '#c8ff3c'),
-    level: cssVar('--c-level', '#e6c35c'), trend: cssVar('--c-trend', '#f5f2ea'), bg: cssVar('--c-bg', '#0a0b0a'), tip: '#2a2f27',
-  };
+  const C = {};
+  // Chart colours come from the CSS, so the cream theme gets its own paper-coloured desk
+  function readColors() {
+    Object.assign(C, {
+      up: cssVar('--c-up', '#c8ff3c'), down: cssVar('--c-down', '#ff7a59'), grid: cssVar('--c-grid', 'rgba(255,255,255,.05)'), axis: cssVar('--c-axis', '#6b7266'),
+      text: cssVar('--c-text', '#a3a99c'), strong: cssVar('--c-strong', '#f5f2ea'), ma: cssVar('--c-ma', 'rgba(245,242,234,.6)'), zone: cssVar('--c-zone', '#c8ff3c'),
+      level: cssVar('--c-level', '#e6c35c'), trend: cssVar('--c-trend', '#f5f2ea'), bg: cssVar('--c-bg', '#0a0b0a'), tip: cssVar('--c-tip', '#2a2f27'),
+    });
+  }
+  readColors();
   const AXIS_W = 66;
   const TIME_H = 22;
   let geo = null;
@@ -1112,6 +1117,7 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; if (inView && pending) paint(); }, { rootMargin: '120px 0px' }).observe(term);
   } else inView = true;
+  document.addEventListener('themechange', () => { readColors(); draw(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && pending) paint(); });
   paint();
 
