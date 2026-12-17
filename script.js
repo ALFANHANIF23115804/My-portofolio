@@ -992,3 +992,244 @@ if ('IntersectionObserver' in window) {
   });
   window.openCV = open;
 })();
+
+/* ------------------------------------------------------------------
+   Christmas: soft snow over every page and theme, an original pixel
+   Santa sleigh that flies along the bottom of the page dropping
+   gifts, and a few seasonal touches. Everything here is decoration:
+   it takes no clicks, is hidden from screen readers, pauses when off
+   screen or in a hidden tab, and stays still with reduced motion.
+   ------------------------------------------------------------------ */
+(function christmas() {
+  const root = document.documentElement;
+  const lowPower = root.classList.contains('low-power');
+  const introUp = () => root.classList.contains('show-intro');
+  root.classList.add('xmas');
+
+  // A small seasonal line on the Welcome screen and in the footer
+  const kicker = $('.intro-kicker');
+  if (kicker && !$('.intro-xmas')) {
+    const line = document.createElement('p');
+    line.className = 'intro-xmas';
+    line.textContent = 'Merry Christmas & happy holidays';
+    kicker.insertAdjacentElement('afterend', line);
+  }
+  const footer = $('.footer');
+  if (footer && !$('.footer-xmas', footer)) {
+    const note = document.createElement('span');
+    note.className = 'footer-xmas';
+    note.textContent = 'Merry Christmas from Alfan';
+    const anchor = $('.footer-note', footer);
+    if (anchor) anchor.insertAdjacentElement('afterend', note);
+    else footer.appendChild(note);
+  }
+
+  // Original pixel art, drawn here row by row. One letter is one pixel.
+  const SLEIGH = [
+    '..............RRR.........',
+    '...........WRRRRRR........',
+    '............RRRRRRR.......',
+    '.............WWWWWW.......',
+    '.............SKSSKS.......',
+    '.....PP......SSSSSS.......',
+    '....PGGGA...WWWWWWWW......',
+    '...GGGGGG..RWWWWWWWWRRS...',
+    '...GGGGGG.RRRRWWWWRRRR....',
+    '...GGGGGG.RRRRRYYRRRR.....',
+    'YDDDDDDDDDDDDDDDDDDDDDDY..',
+    '.DDDDDDDDDDDDDDDDDDDDDDDY.',
+    '..DDYDDDDDDDDDDDDDDYDDDD..',
+    '...YYYYYYYYYYYYYYYYYYYYY..',
+    '.....M..........M......M.M',
+    '..MMMMMMMMMMMMMMMMMMMMMM.M',
+  ];
+  const DEER = (nose) => [
+    '...........b.b.',
+    '...........bbb.',
+    '...........BBB.',
+    '...........BKBB',
+    '..........BBBB' + nose,
+    'B.........BB...',
+    '.BBBBBBBBBB....',
+    '.BBLBBBBBBB....',
+    '..BBBBBBBB.....',
+    '..b.b...b.b....',
+    '.b...b.b...b...',
+  ];
+  const W = 62;
+  const H = 16;
+  const grid = Array.from({ length: H }, () => Array(W).fill('.'));
+  const put = (rows, ox, oy) => rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '.' && grid[y + oy] && x + ox < W) grid[y + oy][x + ox] = c;
+  }));
+  put(SLEIGH, 0, 0);
+  put(DEER('K'), 30, 1);
+  put(DEER('N'), 46, 0);
+  for (let x = 22; x <= 31; x += 1) if (grid[7][x] === '.') grid[7][x] = 'y';
+  for (let x = 41; x <= 47; x += 1) if (grid[6][x] === '.') grid[6][x] = 'y';
+  let rects = '';
+  grid.forEach((row, y) => {
+    let x = 0;
+    while (x < W) {
+      const c = row[x];
+      let n = 1;
+      while (x + n < W && row[x + n] === c) n += 1;
+      if (c !== '.') rects += `<rect x="${x}" y="${y}" width="${n}" height="1" class="xs-${c}"/>`;
+      x += n;
+    }
+  });
+  const santaSvg = `<svg class="santa-art" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+
+  // Santa flies across a strip just above the strolling pixel people
+  const street = $('.pixel-street');
+  const before = street || footer;
+  if (before && !$('.xmas-sky')) {
+    const sky = document.createElement('div');
+    sky.className = 'xmas-sky shell';
+    sky.setAttribute('aria-hidden', 'true');
+    sky.innerHTML = `<span class="xmas-santa">${santaSvg}</span>`;
+    before.parentNode.insertBefore(sky, before);
+    const santa = $('.xmas-santa', sky);
+    const setWidth = () => sky.style.setProperty('--sky-w', `${sky.clientWidth}px`);
+    setWidth();
+    let widthQueued = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(widthQueued);
+      widthQueued = window.setTimeout(setWidth, 150);
+    }, { passive: true });
+
+    const tones = ['var(--xm-red)', 'var(--accent)', 'var(--warm)', 'var(--xm-gold)'];
+    const giftHTML = (tone) => `<i class="xmas-gift" style="--tone:${tone}"></i>`;
+    if (reduceMotion) {
+      // Still picture: Santa resting mid air, a few gifts already delivered
+      sky.classList.add('is-still');
+      sky.insertAdjacentHTML('beforeend', ['18%', '46%', '74%'].map((left, i) => `<i class="xmas-gift is-landed" style="--tone:${tones[i]};left:${left}"></i>`).join(''));
+    } else {
+      let onScreen = true;
+      let gifts = 0;
+      let turn = 0;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          onScreen = entries[0].isIntersecting;
+          sky.classList.toggle('is-paused', !onScreen);
+        }, { rootMargin: '80px 0px' }).observe(sky);
+      }
+      const dropGift = () => {
+        if (!onScreen || document.hidden || introUp() || gifts > 5) return;
+        const area = sky.getBoundingClientRect();
+        const s = santa.getBoundingClientRect();
+        // Drop from the sack, only while the sleigh is over the page
+        const x = s.left - area.left + s.width * .16;
+        if (x < 8 || x > area.width - 20) return;
+        const y = s.top - area.top + s.height * .5;
+        const ground = street ? street.getBoundingClientRect().bottom - area.top - 2 : area.height - 2;
+        sky.insertAdjacentHTML('beforeend', giftHTML(tones[turn % tones.length]));
+        turn += 1;
+        const gift = sky.lastElementChild;
+        gift.style.left = `${x}px`;
+        gift.style.top = `${y}px`;
+        gift.style.setProperty('--drop', `${Math.max(20, ground - y - 11)}px`);
+        gifts += 1;
+        gift.addEventListener('animationend', () => { gift.remove(); gifts -= 1; }, { once: true });
+      };
+      window.setInterval(dropGift, lowPower ? 2200 : 1300);
+    }
+  }
+
+  // Falling snow: small pixel flakes drifting down in front of the page.
+  // It never covers anything that can be clicked and turns off with reduced motion.
+  if (reduceMotion) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'snowfall';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) { canvas.remove(); return; }
+  const smallScreen = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+  let width = 0;
+  let height = 0;
+  let flakes = [];
+  let colors = { fill: '#f2f6f0', edge: '' };
+  let frame = 0;
+  let last = 0;
+
+  function readColors() {
+    const css = getComputedStyle(document.body);
+    colors = {
+      fill: css.getPropertyValue('--xm-snow').trim() || '#f2f6f0',
+      edge: css.getPropertyValue('--xm-snow-edge').trim(),
+    };
+    if (colors.edge === 'none') colors.edge = '';
+  }
+  function flake(anywhere) {
+    const size = Math.random() < .25 ? 3 : 2;
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -10 - Math.random() * 40,
+      size: Math.random() < .12 ? 4 : size,
+      speed: 16 + Math.random() * 34,
+      sway: 8 + Math.random() * 22,
+      phase: Math.random() * Math.PI * 2,
+      spin: .4 + Math.random() * .8,
+      alpha: .45 + Math.random() * .5,
+    };
+  }
+  function resize() {
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    const changed = Math.abs(nextW - width) > 1 || Math.abs(nextH - height) > 120;
+    width = nextW;
+    height = nextH;
+    // Pixel flakes look right at 1:1, and it keeps the canvas cheap
+    canvas.width = width;
+    canvas.height = height;
+    if (changed || !flakes.length) {
+      const most = lowPower ? 22 : (smallScreen.matches ? 34 : 80);
+      const count = Math.round(Math.min(most, Math.max(16, (width * height) / 20000)));
+      flakes = Array.from({ length: count }, () => flake(true));
+    }
+  }
+  function draw(now) {
+    frame = window.requestAnimationFrame(draw);
+    const gap = smallScreen.matches || lowPower ? 33 : 16;
+    if (now - last < gap) return;
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    ctx.clearRect(0, 0, width, height);
+    for (const f of flakes) {
+      f.y += f.speed * dt;
+      f.phase += f.spin * dt;
+      if (f.y > height + 10) Object.assign(f, flake(false));
+      const x = Math.round(f.x + Math.sin(f.phase) * f.sway);
+      const y = Math.round(f.y);
+      ctx.globalAlpha = f.alpha;
+      if (colors.edge) {
+        ctx.fillStyle = colors.edge;
+        ctx.fillRect(x - 1, y - 1, f.size + 2, f.size + 2);
+      }
+      ctx.fillStyle = colors.fill;
+      ctx.fillRect(x, y, f.size, f.size);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function start() {
+    if (frame || document.hidden) return;
+    last = performance.now();
+    frame = window.requestAnimationFrame(draw);
+  }
+  function stop() {
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  readColors();
+  resize();
+  start();
+  let resizeQueued = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeQueued);
+    resizeQueued = window.setTimeout(resize, 150);
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  document.addEventListener('themechange', readColors);
+  new MutationObserver(readColors).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
