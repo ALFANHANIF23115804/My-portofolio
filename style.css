@@ -1632,3 +1632,107 @@ body.light-theme .journey-step:hover, body.light-theme .journey-step:focus-visib
 body.light-theme .welcome-link:focus-visible { border-color: color-mix(in srgb, var(--accent-deep) 75%, var(--accent)); }
 body.light-theme .training-item:hover, body.light-theme .training-item:focus-visible { border-top-color: var(--accent-deep); }
 body.light-theme .craft-card-accent { border-color: color-mix(in srgb, var(--accent-deep) 40%, transparent); }
+
+/* Pixel people colours (skin, hair, ink, paper) for both themes */
+body { --px-paper: color-mix(in srgb, var(--text) 88%, var(--bg)); --px-ink: var(--bg-deep); --px-skin: color-mix(in srgb, var(--warm) 40%, var(--text)); --px-hair: color-mix(in srgb, var(--warm) 22%, var(--surface-strong)); }
+body.light-theme { --px-paper: var(--surface-strong); --px-ink: var(--text); --px-skin: color-mix(in srgb, var(--warm) 38%, var(--bg)); --px-hair: color-mix(in srgb, var(--warm) 28%, var(--text)); }
+
+/* ==================================================================
+   Christmas
+   ================================================================== */
+body {
+  --xm-red: #ef4a3a; --xm-red-deep: #b7322a; --xm-fur: #f7f3ea; --xm-gold: #f2c24c;
+  --xm-deer: #b07b52; --xm-antler: #e1bd8f; --xm-metal: #c9d0c4; --xm-skin: #f2c7a5;
+  --xm-snow: #f3f7f1; --xm-snow-edge: none; --xm-green: #3f9a4b;
+}
+body.light-theme {
+  --xm-red: #c9392a; --xm-red-deep: #93271d; --xm-fur: #fffdf7; --xm-gold: #b98614;
+  --xm-deer: #8b5a35; --xm-antler: #5f3f22; --xm-metal: #4a4232; --xm-skin: #e6b089;
+  --xm-snow: #ffffff; --xm-snow-edge: rgba(98, 116, 134, .38); --xm-green: #3d8a45;
+}
+
+/* Snow sits in front of the page but never takes a click */
+.snowfall { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+html.show-intro .snowfall { z-index: 101; }
+
+/* Santa hat on the AH logo */
+.brand-mark { position: relative; }
+.xmas .brand-mark::after { content: ''; position: absolute; top: -9px; right: -8px; width: 24px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7' shape-rendering='crispEdges'%3E%3Crect x='4' y='0' width='1' height='1' fill='%23b8301f'/%3E%3Crect x='5' y='0' width='3' height='1' fill='%23e0402f'/%3E%3Crect x='3' y='1' width='7' height='1' fill='%23e0402f'/%3E%3Crect x='2' y='2' width='9' height='1' fill='%23e0402f'/%3E%3Crect x='11' y='2' width='1' height='1' fill='%23fbf7ee'/%3E%3Crect x='2' y='3' width='6' height='1' fill='%23e0402f'/%3E%3Crect x='10' y='3' width='1' height='1' fill='%23fbf7ee'/%3E%3Crect x='11' y='3' width='1' height='1' fill='%23d9d2c3'/%3E%3Crect x='1' y='4' width='7' height='1' fill='%23e0402f'/%3E%3Crect x='0' y='5' width='9' height='1' fill='%23fbf7ee'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%23d9d2c3'/%3E%3Crect x='1' y='6' width='7' height='1' fill='%23fbf7ee'/%3E%3Crect x='8' y='6' width='1' height='1' fill='%23d9d2c3'/%3E%3C/svg%3E") center / contain no-repeat; image-rendering: pixelated; rotate: 16deg; pointer-events: none; }
+.xmas .intro-kicker .brand-mark::after { top: -8px; right: -7px; width: 21px; height: 12px; }
+
+/* Snow resting on the navbar, and a string of lights under it */
+.nav { position: relative; }
+.xmas .nav::before { content: ''; position: absolute; top: -4px; left: 26px; right: 26px; height: 7px; pointer-events: none; border-radius: 6px 6px 3px 3px;
+  background: radial-gradient(circle at 6px 7px, var(--xm-fur) 5px, transparent 5.5px) 0 0 / 22px 7px repeat-x, linear-gradient(var(--xm-fur), var(--xm-fur)) 0 3px / 100% 4px no-repeat;
+  opacity: .92; filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--text) 14%, transparent)); }
+.xmas .nav::after { content: ''; position: absolute; left: 34px; right: 34px; bottom: -9px; height: 9px; pointer-events: none;
+  background:
+    radial-gradient(circle at 4px 6px, var(--xm-red) 2.6px, transparent 3.2px) 0 0 / 54px 9px repeat-x,
+    radial-gradient(circle at 22px 6px, var(--xm-gold) 2.6px, transparent 3.2px) 0 0 / 54px 9px repeat-x,
+    radial-gradient(circle at 40px 6px, var(--accent) 2.6px, transparent 3.2px) 0 0 / 54px 9px repeat-x,
+    linear-gradient(color-mix(in srgb, var(--text) 30%, transparent), color-mix(in srgb, var(--text) 30%, transparent)) 0 2px / 100% 1px no-repeat;
+  animation: xmas-chase 2.4s steps(1, end) infinite; }
+@keyframes xmas-chase { 33% { background-position: 18px 0, 18px 0, 18px 0, 0 2px; } 66% { background-position: 36px 0, 36px 0, 36px 0, 0 2px; } }
+
+/* Holly in front of every section label */
+.xmas .section-number::before { content: ''; display: inline-block; width: 13px; height: 8px; margin-right: 8px; vertical-align: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='8' y='0' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='3' y='1' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='7' y='1' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='9' y='1' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='10' y='1' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='0' y='2' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='3' y='2' width='3' height='1' fill='%233f9a4b'/%3E%3Crect x='7' y='2' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='9' y='2' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='10' y='2' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='1' y='3' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='5' y='3' width='2' height='1' fill='%23e0402f'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='8' y='3' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='9' y='3' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='2' y='4' width='3' height='1' fill='%233f9a4b'/%3E%3Crect x='5' y='4' width='2' height='1' fill='%23e0402f'/%3E%3Crect x='7' y='4' width='3' height='1' fill='%233f9a4b'/%3E%3Crect x='4' y='5' width='4' height='1' fill='%23e0402f'/%3E%3Crect x='5' y='6' width='2' height='1' fill='%23e0402f'/%3E%3C/svg%3E") center / contain no-repeat; image-rendering: pixelated; }
+
+/* Seasonal lines */
+.intro-xmas { margin: -14px 0 18px; color: var(--xm-red); font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; animation: rise-in .9s var(--ease-out) .25s backwards; }
+.intro-xmas::before, .intro-xmas::after { content: '✦'; margin: 0 8px; color: var(--xm-gold); }
+.footer-xmas { color: var(--xm-red); }
+.footer-xmas::before { content: ''; display: inline-block; width: 13px; height: 8px; margin-right: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='8' y='0' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='3' y='1' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='7' y='1' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='9' y='1' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='10' y='1' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='0' y='2' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='3' y='2' width='3' height='1' fill='%233f9a4b'/%3E%3Crect x='7' y='2' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='9' y='2' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='10' y='2' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='1' y='3' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='5' y='3' width='2' height='1' fill='%23e0402f'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%233f9a4b'/%3E%3Crect x='8' y='3' width='1' height='1' fill='%237cc95a'/%3E%3Crect x='9' y='3' width='2' height='1' fill='%233f9a4b'/%3E%3Crect x='2' y='4' width='3' height='1' fill='%233f9a4b'/%3E%3Crect x='5' y='4' width='2' height='1' fill='%23e0402f'/%3E%3Crect x='7' y='4' width='3' height='1' fill='%233f9a4b'/%3E%3Crect x='4' y='5' width='4' height='1' fill='%23e0402f'/%3E%3Crect x='5' y='6' width='2' height='1' fill='%23e0402f'/%3E%3C/svg%3E") center / contain no-repeat; image-rendering: pixelated; }
+
+/* Santa's sky above the pixel street */
+.xmas-sky { position: relative; z-index: 1; height: 92px; margin-top: 40px; margin-bottom: -30px; overflow-x: clip; overflow-y: visible; pointer-events: none; }
+.xmas-sky + .pixel-street { margin-top: 0; }
+.xmas-santa { position: absolute; left: 0; top: 6px; width: 186px; animation: sleigh-fly 24s linear -4s infinite; will-change: transform; }
+.santa-art { display: block; width: 100%; height: auto; image-rendering: pixelated; animation: sleigh-bob 1.2s steps(2, end) infinite; }
+body.light-theme .santa-art { filter: drop-shadow(0 0 1px rgba(74, 58, 30, .5)); }
+@keyframes sleigh-fly { 0% { transform: translate(-220px, 10px); } 72% { transform: translate(calc(var(--sky-w, 100vw) + 30px), -4px); } 100% { transform: translate(calc(var(--sky-w, 100vw) + 30px), -4px); } }
+@keyframes sleigh-bob { 50% { translate: 0 -3px; } }
+.xs-R { fill: var(--xm-red); }
+.xs-D { fill: var(--xm-red-deep); }
+.xs-W { fill: var(--xm-fur); }
+.xs-S { fill: var(--xm-skin); }
+.xs-K { fill: #1c1a12; }
+.xs-Y, .xs-y, .xs-L, .xs-A { fill: var(--xm-gold); }
+.xs-G { fill: var(--accent); }
+.xs-P { fill: var(--warm); }
+.xs-B { fill: var(--xm-deer); }
+.xs-b { fill: var(--xm-antler); }
+.xs-M { fill: var(--xm-metal); }
+.xs-N { fill: #ff3b30; }
+body.light-theme .xs-G { fill: var(--accent-deep); }
+
+/* Gifts: a box with a ribbon and a bow, falling to the street */
+.xmas-gift { position: absolute; width: 12px; height: 10px; background: linear-gradient(90deg, transparent 42%, var(--xm-fur) 42% 58%, transparent 58%), linear-gradient(transparent 38%, var(--xm-fur) 38% 56%, transparent 56%), var(--tone, var(--xm-red)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg-deep) 40%, transparent); animation: gift-drop 3.4s cubic-bezier(.45, 0, .7, 1) forwards; }
+.xmas-gift::before { content: ''; position: absolute; left: 2px; top: -4px; width: 8px; height: 4px; background: radial-gradient(circle at 2px 2px, var(--xm-gold) 1.8px, transparent 2px), radial-gradient(circle at 6px 2px, var(--xm-gold) 1.8px, transparent 2px); }
+@keyframes gift-drop {
+  0% { transform: translate(0, 0) rotate(-12deg); opacity: 0; }
+  6% { opacity: 1; }
+  46% { transform: translate(14px, var(--drop, 60px)) rotate(8deg); }
+  52% { transform: translate(15px, calc(var(--drop, 60px) - 5px)) rotate(0deg); }
+  58% { transform: translate(16px, var(--drop, 60px)) rotate(0deg); opacity: 1; }
+  100% { transform: translate(16px, var(--drop, 60px)) rotate(0deg); opacity: 0; }
+}
+.xmas-sky.is-paused .xmas-santa, .xmas-sky.is-paused .santa-art, .xmas-sky.is-paused .xmas-gift { animation-play-state: paused; }
+
+/* Still picture for reduced motion */
+.xmas-sky.is-still .xmas-santa { left: calc(50% - 93px); animation: none; }
+.xmas-sky.is-still .santa-art { animation: none; }
+.xmas-gift.is-landed { top: auto; bottom: -21px; animation: none; }
+
+@media (max-width: 560px) {
+  .xmas-sky { height: 78px; margin-top: 28px; margin-bottom: -26px; }
+  .xmas-santa { width: 140px; }
+  .xmas-sky.is-still .xmas-santa { left: calc(50% - 70px); }
+  .xmas-gift.is-landed { bottom: -17px; }
+  .xmas .nav::before { left: 20px; right: 20px; }
+  .xmas .nav::after { left: 26px; right: 26px; }
+  .intro-xmas { font-size: 9px; letter-spacing: .1em; margin-top: -18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas .nav::after { animation: none; }
+}
+html.low-power.xmas .nav::after { animation: none; }
