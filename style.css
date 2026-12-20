@@ -1736,3 +1736,75 @@ body.light-theme .xs-G { fill: var(--accent-deep); }
   .xmas .nav::after { animation: none; }
 }
 html.low-power.xmas .nav::after { animation: none; }
+
+/* ==================================================================
+   3D: depth for sections, cards, titles, buttons and the Welcome
+   screen. Built with CSS 3D (perspective and rotate), so it stays
+   light on phones. Reduced motion keeps everything flat and still.
+   ================================================================== */
+main > section, .section-heading, .stagger, .hero { perspective: 1300px; }
+.section-heading, .section-intro, .stagger > * { backface-visibility: hidden; }
+
+/* Blocks swing up from depth as they scroll in */
+.js .reveal { transition: opacity .9s ease, translate .9s var(--ease), scale .9s var(--ease), rotate 1.1s var(--ease-out); transform-origin: 50% 100%; }
+.js .reveal, .js .reveal[data-anim="up"] { rotate: x 18deg; }
+.js .reveal[data-anim="left"] { rotate: y 22deg; transform-origin: 0 50%; }
+.js .reveal[data-anim="right"] { rotate: y -22deg; transform-origin: 100% 50%; }
+.js .reveal[data-anim="scale"] { rotate: x 14deg; }
+.js .reveal.is-visible, .js .reveal.stagger, .js main > .reveal, .js .footer.reveal { rotate: none; }
+
+/* Items in a group flip up one after another */
+@keyframes rise-in-3d { from { opacity: 0; translate: 0 34px; rotate: x 62deg; } to { opacity: 1; translate: 0 0; rotate: none; } }
+@keyframes flip-in-right { from { opacity: 0; translate: 40px 0; rotate: y -55deg; } to { opacity: 1; translate: 0 0; rotate: none; } }
+@keyframes pop-in-3d { from { opacity: 0; scale: .9; rotate: x 80deg; } to { opacity: 1; scale: 1; rotate: none; } }
+.js .stagger.is-visible > * { animation-name: rise-in-3d; transform-origin: 50% 100%; }
+.js .stagger[data-anim="right"].is-visible > * { animation-name: flip-in-right; transform-origin: 100% 50%; }
+.js .skill-cloud.stagger.is-visible > * { animation-name: pop-in-3d; }
+
+/* Titles with a solid, extruded edge */
+h1, h2.reveal-title, .welcome-title, .contact h2 {
+  --edge: color-mix(in srgb, var(--text) 24%, var(--bg));
+  --edge-deep: color-mix(in srgb, var(--text) 12%, var(--bg));
+  text-shadow: 0 1px 0 var(--edge), 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), 0 4px 0 var(--edge-deep), 0 5px 0 var(--edge-deep), 0 12px 22px color-mix(in srgb, var(--bg-deep) 70%, transparent);
+}
+h1 em, h2 span, .welcome-title em { text-shadow: 0 1px 0 color-mix(in srgb, var(--accent-ink) 55%, var(--bg)), 0 2px 0 color-mix(in srgb, var(--accent-ink) 45%, var(--bg)), 0 3px 0 color-mix(in srgb, var(--accent-ink) 35%, var(--bg)), 0 4px 0 color-mix(in srgb, var(--accent-ink) 25%, var(--bg)), 0 10px 20px color-mix(in srgb, var(--bg-deep) 60%, transparent); }
+.contact h2 { --edge: color-mix(in srgb, var(--on-accent) 40%, var(--accent)); --edge-deep: color-mix(in srgb, var(--on-accent) 25%, var(--accent)); }
+body.light-theme h1, body.light-theme h2.reveal-title, body.light-theme .welcome-title { --edge: #d9cfb8; --edge-deep: #c7bb9f; }
+.js .reveal.is-visible .reveal-title { clip-path: inset(-.3em -.3em -.45em -.3em); }
+
+/* Buttons with a raised edge that presses down */
+.button-primary { box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 45%, #000), 0 12px 40px color-mix(in srgb, var(--accent) 26%, transparent); }
+.button-primary:hover { box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 45%, #000), 0 18px 56px color-mix(in srgb, var(--accent) 42%, transparent); }
+.button-quiet { box-shadow: 0 4px 0 var(--line); }
+.button-quiet:hover { box-shadow: 0 7px 0 var(--line); }
+.button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); transition-duration: .08s; }
+body.light-theme .button-primary { box-shadow: 0 5px 0 var(--accent-deep), 0 12px 28px color-mix(in srgb, var(--accent-deep) 24%, transparent), inset 0 1px 0 rgba(255, 253, 240, .6); }
+body.light-theme .button-primary:hover { box-shadow: 0 8px 0 var(--accent-deep), 0 16px 34px color-mix(in srgb, var(--accent-deep) 30%, transparent), inset 0 1px 0 rgba(255, 253, 240, .6); }
+
+/* Welcome: letters flip up in 3D and the word sways gently */
+.intro-inner { perspective: 1100px; }
+.intro-word { perspective: 700px; }
+@keyframes letter-rise { from { opacity: 0; translate: 0 60px; rotate: x 95deg; } to { opacity: 1; translate: 0 0; rotate: none; } }
+@keyframes letter-wave { 0%, 100% { transform: translateY(0) rotateX(0deg); } 50% { transform: translateY(-.06em) rotateX(16deg); } }
+.welcome-title { animation: welcome-sway 9s ease-in-out 1.6s infinite; }
+@keyframes welcome-sway { 0%, 100% { rotate: y -7deg; } 50% { rotate: y 7deg; } }
+.wave-letter { transform-origin: 50% 80%; }
+
+/* Hero visual and cards follow the pointer (or a finger) in 3D */
+.hero-stage { transition: rotate .6s var(--ease-out); }
+.hero-stage.is-turning { transition: none; }
+.tilt3d { backface-visibility: hidden; }
+
+@media (max-width: 760px) {
+  main > section, .section-heading, .stagger, .hero { perspective: 900px; }
+  .js .reveal, .js .reveal[data-anim="up"] { rotate: x 12deg; }
+  .js .reveal[data-anim="left"] { rotate: y 14deg; }
+  .js .reveal[data-anim="right"] { rotate: y -14deg; }
+  .js .reveal.is-visible, .js .reveal.stagger, .js main > .reveal, .js .footer.reveal { rotate: none; }
+  h1, h2.reveal-title, .welcome-title, .contact h2 { text-shadow: 0 1px 0 var(--edge), 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), 0 8px 14px color-mix(in srgb, var(--bg-deep) 60%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal, .js .reveal[data-anim] { rotate: none; }
+  .welcome-title { animation: none; }
+}
+html.low-power .welcome-title { animation: none; }
