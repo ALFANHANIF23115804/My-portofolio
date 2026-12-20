@@ -729,8 +729,8 @@ if (finePointer && !reduceMotion) {
         const x = (e.clientX - r.left) / r.width - 0.5;
         const y = (e.clientY - r.top) / r.height - 0.5;
         card.classList.add('is-tilting');
-        card.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
-        card.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+        card.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`);
+        card.style.setProperty('--rx', `${(-y * 12).toFixed(2)}deg`);
       });
     }, { passive: true });
     card.addEventListener('pointerleave', () => {
@@ -1162,16 +1162,19 @@ if ('IntersectionObserver' in window) {
     if (colors.edge === 'none') colors.edge = '';
   }
   function flake(anywhere) {
-    const size = Math.random() < .25 ? 3 : 2;
+    // Three depths: far flakes are small, slow and faint; near ones big, fast and bright
+    const near = Math.random();
+    const size = near > .88 ? 4 : (near > .6 ? 3 : 2);
+    const depth = size / 4;
     return {
       x: Math.random() * width,
       y: anywhere ? Math.random() * height : -10 - Math.random() * 40,
-      size: Math.random() < .12 ? 4 : size,
-      speed: 16 + Math.random() * 34,
-      sway: 8 + Math.random() * 22,
+      size,
+      speed: (10 + Math.random() * 14) * (1 + depth * 2),
+      sway: (6 + Math.random() * 12) * (1 + depth),
       phase: Math.random() * Math.PI * 2,
       spin: .4 + Math.random() * .8,
-      alpha: .45 + Math.random() * .5,
+      alpha: .3 + depth * .55 + Math.random() * .15,
     };
   }
   function resize() {
@@ -1232,4 +1235,64 @@ if ('IntersectionObserver' in window) {
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   document.addEventListener('themechange', readColors);
   new MutationObserver(readColors).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+
+/* ------------------------------------------------------------------
+   3D: cards and the hero visual turn toward the pointer, or toward a
+   finger on touch screens. One update per frame, nothing with reduced
+   motion, and the turn eases back when the pointer leaves.
+   ------------------------------------------------------------------ */
+(function depth3d() {
+  if (reduceMotion) return;
+  const CARDS = '.cert-card, .repo-card, .glance-card, .number-card, .craft-card, .tech-tile, .training-item, .timeline-item';
+  const settle = (el, from) => {
+    el.style.rotate = '';
+    if (from && el.animate) el.animate([{ rotate: from }, { rotate: 'none' }], { duration: 450, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+  };
+  function follow(el, max, onTurn) {
+    let rect = null;
+    let pending = null;
+    let current = '';
+    const turn = () => {
+      const e = pending;
+      pending = null;
+      if (!e) return;
+      const r = rect || (rect = el.getBoundingClientRect());
+      if (!r.width || !r.height) return;
+      const x = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+      const y = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+      const rx = -y * max * 2;
+      const ry = x * max * 2;
+      const angle = Math.hypot(rx, ry);
+      current = angle < 0.05 ? '' : `${rx.toFixed(3)} ${ry.toFixed(3)} 0 ${angle.toFixed(2)}deg`;
+      el.style.rotate = current;
+      if (onTurn) onTurn(true);
+    };
+    const move = (event) => {
+      const queued = pending;
+      pending = event;
+      if (!queued) requestAnimationFrame(turn);
+    };
+    const leave = () => {
+      pending = null;
+      rect = null;
+      if (onTurn) onTurn(false);
+      settle(el, current);
+      current = '';
+    };
+    el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); });
+    el.addEventListener('pointermove', move, { passive: true });
+    el.addEventListener('pointerdown', (event) => { rect = el.getBoundingClientRect(); move(event); }, { passive: true });
+    el.addEventListener('pointerleave', leave);
+    el.addEventListener('pointercancel', leave);
+    el.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') leave(); });
+  }
+  $$(CARDS).forEach((card) => {
+    if (card.classList.contains('reveal') || card.classList.contains('tilt')) return;
+    card.classList.add('tilt3d');
+    const big = card.classList.contains('timeline-item');
+    follow(card, big ? 3.5 : 7);
+  });
+  const stage = $('.hero-stage');
+  if (stage) follow(stage, 6, (on) => stage.classList.toggle('is-turning', on));
 })();
