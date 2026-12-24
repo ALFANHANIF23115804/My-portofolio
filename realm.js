@@ -15,8 +15,9 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smallScreen = window.matchMedia && window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 
-  let activeRealm = 'crimson';
+  let activeRealm = document.documentElement.dataset.realm || 'crimson';
   const REALM_ID = { crimson: 0, mono: 1, phosphor: 2 };
+  $$('[data-set-realm]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setRealm === activeRealm)));
 
   let isScrolling = false;
   let scrollTimer = 0;
@@ -192,12 +193,19 @@
         }
       } else {
         float depth = waterLine - uv.y;
-        float ripple = sin(uv.y * 190.0 - t * 2.8 + noise(uv * 22.0) * 6.0) * 0.008 * (0.4 + depth * 4.0);
-        vec2 refUv = vec2(uv.x + ripple, waterLine + depth * 1.45);
-        vec3 refl = renderSky(refUv, aspect, center, t);
-        float glint = smoothstep(0.75, 0.98, sin(uv.y * 260.0 - t * 3.5 + uv.x * 18.0) * 0.5 + 0.5);
         float horizonGlow = exp(-depth * 18.0);
-        col = refl * (0.48 + 0.35 * glint) * (1.0 - depth * 2.2) + vec3(0.9, 0.78, 0.7) * horizonGlow * 0.16;
+        if (u_lite > 0.5) {
+          // Fast single-pass mobile water shimmer (cuts GPU fragment cost by ~50% on phones!)
+          float ripple = sin(uv.y * 160.0 - t * 2.4 + uv.x * 14.0) * 0.5 + 0.5;
+          vec3 waterTone = u_mode > 1.5 ? vec3(0.45, 0.25, 0.72) : (u_mode > 0.5 ? vec3(0.42) : vec3(0.56, 0.14, 0.12));
+          col = waterTone * (0.14 + 0.26 * ripple) * (1.0 - depth * 2.8) + vec3(0.85, 0.72, 0.66) * horizonGlow * 0.22;
+        } else {
+          float ripple = sin(uv.y * 190.0 - t * 2.8 + noise(uv * 22.0) * 6.0) * 0.008 * (0.4 + depth * 4.0);
+          vec2 refUv = vec2(uv.x + ripple, waterLine + depth * 1.45);
+          vec3 refl = renderSky(refUv, aspect, center, t);
+          float glint = smoothstep(0.75, 0.98, sin(uv.y * 260.0 - t * 3.5 + uv.x * 18.0) * 0.5 + 0.5);
+          col = refl * (0.48 + 0.35 * glint) * (1.0 - depth * 2.2) + vec3(0.9, 0.78, 0.7) * horizonGlow * 0.16;
+        }
       }
 
       float pxSize = u_res.x > 800.0 ? 2.0 : 1.5;
@@ -253,7 +261,7 @@
     function resize() {
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const dpr = isLite ? 0.72 : Math.min(window.devicePixelRatio || 1, 1.15);
+      const dpr = isLite ? 0.55 : Math.min(window.devicePixelRatio || 1, 1.15);
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -501,7 +509,7 @@
 
   const gPointer = { x: 0.5, y: 0.36, active: false };
   const gRipples = [];
-  let gW = 0, gH = 0, gLast = 0;
+  let gW = 0, gH = 0, gLast = 0, gateRaf = 0;
   let gDotBg = null;
   const gctx = gateCanvas ? gateCanvas.getContext('2d') : null;
   function resizeGateCanvas() {
@@ -530,10 +538,10 @@
 
   const ASCII_GLYPHS = ['.', ':', '+', '#', '/'];
   function drawGateMosaic(now) {
-    if (!gateOpen) return;
-    requestAnimationFrame(drawGateMosaic);
+    if (!gateOpen) { gateRaf = 0; return; }
+    gateRaf = requestAnimationFrame(drawGateMosaic);
     if (!gctx || !gW || !gH || document.hidden) return;
-    if (now - gLast < (smallScreen ? 55 : 34)) return;
+    if (now - gLast < (smallScreen ? 58 : 34)) return;
     gLast = now;
     const t = now * 0.001;
 
@@ -668,8 +676,12 @@
     document.documentElement.removeAttribute('data-skip-gate');
     document.documentElement.classList.remove('is-locked');
     gateOpen = false;
+    if (gateRaf) { cancelAnimationFrame(gateRaf); gateRaf = 0; }
+    // Free mobile GPU canvas memory immediately once gate closes!
+    if (gateCanvas) { gateCanvas.width = 0; gateCanvas.height = 0; gDotBg = null; }
     heroGL?.resize();
     startWebpunkBG();
+    if (typeof window.__startHeroLoop === 'function') window.__startHeroLoop();
   }
 
   function openGate() {
@@ -683,7 +695,7 @@
     if (gatePct) gatePct.textContent = '100%';
     if (gateStep) gateStep.textContent = 'CREATION SIGNAL LOCKED';
     resizeGateCanvas();
-    requestAnimationFrame(drawGateMosaic);
+    if (!gateRaf) gateRaf = requestAnimationFrame(drawGateMosaic);
   }
 
   if (gate && gateOpen) {
@@ -906,16 +918,32 @@
     });
 
     let heroInView = true;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => { heroInView = entries[0].isIntersecting; }, { threshold: 0.02 }).observe(hudCanvas);
-    }
-
+    let heroRaf = 0;
     const startT = performance.now();
     let lastDraw = 0;
+
+    function stopHeroLoop() {
+      if (heroRaf) { cancelAnimationFrame(heroRaf); heroRaf = 0; }
+    }
+    function startHeroLoop() {
+      if (heroRaf || !heroInView || document.hidden || gateOpen) return;
+      heroRaf = requestAnimationFrame(drawHeroFrame);
+    }
+    window.__startHeroLoop = startHeroLoop;
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        heroInView = entries[0].isIntersecting;
+        if (heroInView) startHeroLoop(); else stopHeroLoop();
+      }, { threshold: 0.02 }).observe(hudCanvas);
+    }
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopHeroLoop() : startHeroLoop()));
+
     function drawHeroFrame(now) {
-      requestAnimationFrame(drawHeroFrame);
-      if (!heroInView || document.hidden || isScrolling || gateOpen) return;
-      if (now - lastDraw < (smallScreen ? 46 : 24)) return;
+      if (!heroInView || document.hidden || gateOpen) { heroRaf = 0; return; }
+      heroRaf = requestAnimationFrame(drawHeroFrame);
+      if (isScrolling) return;
+      if (now - lastDraw < (smallScreen ? 52 : 26)) return;
       lastDraw = now;
       const t = (now - startT) * 0.001;
 
@@ -1010,7 +1038,7 @@
       }
       if (heroCoordsEl) heroCoordsEl.textContent = `X: ${Math.round(bfly.x)}  Y: ${Math.round(bfly.y)}`;
     }
-    requestAnimationFrame(drawHeroFrame);
+    startHeroLoop();
   }
 
   /* ==================================================================
@@ -1029,11 +1057,19 @@
     img1Bit.onload = onImgLoad; imgPhos.onload = onImgLoad;
     img1Bit.src = 'assets/alfan-1bit.webp'; imgPhos.src = 'assets/alfan-phosphor.webp';
 
-    let pMode = 'scan', px = PW * 0.5, py = PH * 0.42, pHover = false, pInView = false, pStaticDone = false;
+    let pMode = 'scan', px = PW * 0.5, py = PH * 0.42, pHover = false, pInView = false, pStaticDone = false, pRaf = 0;
+    let pt = 0, pLast = 0;
+    function stopPortraitLoop() { if (pRaf) { cancelAnimationFrame(pRaf); pRaf = 0; } }
+    function startPortraitLoop() {
+      if (pRaf || !pInView || document.hidden || loaded < 2) return;
+      if (pMode === '1bit' && pStaticDone) return;
+      pRaf = requestAnimationFrame(drawPortrait);
+    }
     pModeBtns.forEach((b) => b.addEventListener('click', () => {
       pMode = b.dataset.pMode;
       pStaticDone = false;
       pModeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      startPortraitLoop();
     }));
     pCanvas.addEventListener('pointermove', (e) => {
       const r = pCanvas.getBoundingClientRect();
@@ -1041,6 +1077,7 @@
       py = ((e.clientY - r.top) / r.height) * PH;
       pHover = true;
       if (pCoords) pCoords.textContent = `X:${Math.round(px)} Y:${Math.round(py)}`;
+      startPortraitLoop();
     }, { passive: true });
     pCanvas.addEventListener('pointerleave', () => { pHover = false; });
     pCanvas.addEventListener('click', () => {
@@ -1048,20 +1085,25 @@
       pMode = order[(order.indexOf(pMode) + 1) % order.length];
       pStaticDone = false;
       pModeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pMode === pMode)));
+      startPortraitLoop();
     });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => { pInView = entries[0].isIntersecting; }, { threshold: 0.05 }).observe(pCanvas);
+      new IntersectionObserver((entries) => {
+        pInView = entries[0].isIntersecting;
+        if (pInView) startPortraitLoop(); else stopPortraitLoop();
+      }, { threshold: 0.05 }).observe(pCanvas);
     }
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopPortraitLoop() : startPortraitLoop()));
 
-    let pt = 0, pLast = 0;
     function drawPortrait(now) {
-      requestAnimationFrame(drawPortrait);
-      if (loaded < 2 || (!pInView && now > 0) || document.hidden || isScrolling || now - pLast < (smallScreen ? 72 : 52)) return;
-      if (pMode === '1bit' && pStaticDone) return;
+      if (loaded < 2 || !pInView || document.hidden) { pRaf = 0; return; }
+      if (pMode === '1bit' && pStaticDone) { pRaf = 0; return; }
+      pRaf = requestAnimationFrame(drawPortrait);
+      if (isScrolling || now - pLast < (smallScreen ? 75 : 52)) return;
       pLast = now;
       pt += reduceMotion ? 0 : 0.06;
       pctx.clearRect(0, 0, PW, PH);
-      if (pMode === '1bit') { pctx.drawImage(img1Bit, 0, 0, PW, PH); pStaticDone = true; return; }
+      if (pMode === '1bit') { pctx.drawImage(img1Bit, 0, 0, PW, PH); pStaticDone = true; stopPortraitLoop(); return; }
       if (pMode === 'phosphor') {
         pctx.drawImage(imgPhos, 0, 0, PW, PH);
         const sy = Math.floor((pt * 110) % PH);
@@ -1085,7 +1127,8 @@
       pctx.fillStyle = '#f2f2f2'; pctx.font = '11px "JetBrains Mono", monospace';
       pctx.fillText(`PHOSPHOR // ${Math.round(cx)},${Math.round(cy)}`, sx + 6, sy - 7);
     }
-    requestAnimationFrame(drawPortrait);
+    img1Bit.addEventListener('load', () => { if (loaded >= 2) startPortraitLoop(); });
+    imgPhos.addEventListener('load', () => { if (loaded >= 2) startPortraitLoop(); });
   }
 
   /* ==================================================================
@@ -1390,6 +1433,7 @@
     btn.addEventListener('click', () => {
       activeRealm = btn.dataset.setRealm;
       document.documentElement.dataset.realm = activeRealm;
+      storeSet('alfan-dark-realm', activeRealm);
       $$('[data-set-realm]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       buildWebpunkStatic();
       drawWebpunkFrame(performance.now(), true);
@@ -1446,6 +1490,10 @@
   workBtns.forEach((b) => b.addEventListener('click', () => setProjectFilter(b.dataset.filter)));
   $$('[data-filter-link]').forEach((el) => el.addEventListener('click', (e) => {
     e.preventDefault();
+    if (!$('#work')) {
+      window.location.href = 'realm.html?skip=1#work';
+      return;
+    }
     setProjectFilter(el.dataset.filterLink);
     $('#work')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }));

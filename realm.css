@@ -90,10 +90,6 @@ main, .foot { position: relative; z-index: 2; }
 .progress { position: fixed; z-index: 60; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--accent), var(--starlight)); transform-origin: left; transform: scaleX(0); pointer-events: none; }
 .shell { width: min(1200px, calc(100% - 36px)); margin: 0 auto; }
 .section { padding: 96px 0; position: relative; border-top: 1px solid var(--hairline); scroll-margin-top: 64px; background: transparent; }
-#work, #github, #videos, #internship, #certificates, #experience, #play, #contact {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
-}
 
 /* Darkness-Matched Smooth GPU Scroll Reveal & Stagger (Zero blur, zero lag) */
 .reveal { opacity: 0; transform: translate3d(0, 22px, 0); transition: opacity .65s cubic-bezier(.16, 1, .3, 1), transform .65s cubic-bezier(.16, 1, .3, 1); }
@@ -325,6 +321,7 @@ html[data-skip-gate="1"] .gate,
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--muted);
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color .2s ease, color .2s ease, background .2s ease;
@@ -1584,4 +1581,175 @@ html[data-realm="phosphor"] .term {
   .acct-row > :nth-child(3), .acct-row > :nth-child(4), .acct-row > :nth-child(5) { display: none; }
   .overlay-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .term-manifesto-quote { text-align: left; }
+}
+
+/* ==================================================================
+   13. DARKNESS PROFILE PAGE (realm-profile.html — Full Theme Parity)
+   ================================================================== */
+.profile-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(270px, .82fr);
+  align-items: start;
+  gap: 44px;
+  padding: 56px 0 72px;
+}
+.profile-nav-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.profile-nav-chips .welcome-back-btn { margin: 0; text-decoration: none; }
+.profile-h1 {
+  margin: 0 0 18px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(50px, 7.6vw, 96px);
+  line-height: .92;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.profile-h1 em { font-style: italic; color: var(--accent); }
+.fact-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  max-width: 560px;
+  margin: 0 0 28px;
+  border: 1px solid var(--hairline);
+  background: var(--hairline);
+}
+.fact-list div { padding: 14px 16px; background: var(--surface); }
+.fact-list dt { margin-bottom: 5px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.fact-list dd { margin: 0; font-family: var(--serif); font-size: 20px; color: var(--ink); }
+
+.glance-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.story-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+
+.craft-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.craft-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 22px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  transition: border-color .22s ease, transform .22s ease;
+}
+.craft-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+.craft-card-accent { border-color: color-mix(in srgb, var(--accent) 55%, var(--hairline)); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.craft-index {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+.craft-card-accent .craft-index { background: var(--accent); border-color: var(--accent); color: #fff; }
+.craft-card h3 { margin: 20px 0 12px; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3vw, 38px); line-height: 1.02; }
+.craft-card h3 em { font-style: italic; color: var(--starlight); }
+.craft-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.craft-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; padding: 0; list-style: none; }
+.craft-tags li { padding: 4px 10px; border: 1px solid var(--hairline); font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.craft-card .text-act { margin-top: auto; align-self: flex-start; padding-top: 12px; border-top: 1px solid var(--hairline); width: 100%; text-align: left; }
+
+.journey-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journey-rail::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hairline), var(--accent));
+}
+.journey-year { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.journey-label { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.journey-label span {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  min-width: 56px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-strong);
+  background: #000;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.journey-year-now .journey-label span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.journey-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.journey-step:hover { border-color: var(--accent); transform: translateX(4px); }
+.journey-step strong { font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.05; color: var(--ink); }
+.journey-step span { font-size: 12.5px; color: var(--muted); }
+
+.repo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.repo-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 196px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color .22s ease, transform .22s ease;
+}
+.repo-card::after {
+  content: '↗';
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+.repo-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+.repo-card:hover::after { color: var(--accent); }
+.repo-card-wide { grid-column: span 2; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.repo-kind { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.repo-card strong { padding-right: 22px; font-family: var(--serif); font-size: 24px; font-weight: 400; line-height: 1.08; color: var(--ink); overflow-wrap: anywhere; }
+.repo-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.repo-lang { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.repo-lang svg { width: 16px; height: 16px; filter: grayscale(.85) contrast(1.2); }
+
+.principle-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
+.principle-list li { display: flex; gap: 22px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--hairline); transition: padding-left .25s ease; }
+.principle-list li:hover { padding-left: 8px; }
+.principle-list span { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.principle-list p { margin: 0; font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.2; color: var(--ink); }
+
+@media (max-width: 1040px) {
+  .repo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .profile-hero, .story-grid, .craft-grid, .journey-rail { grid-template-columns: 1fr; }
+  .glance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journey-rail::before { display: none; }
+}
+@media (max-width: 680px) {
+  .profile-hero { padding: 32px 0 48px; gap: 28px; }
+  .fact-list, .glance-grid, .repo-grid { grid-template-columns: 1fr; }
+  .repo-card-wide { grid-column: auto; }
+  .repo-card { min-height: 0; }
 }

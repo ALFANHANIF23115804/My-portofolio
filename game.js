@@ -1571,10 +1571,21 @@
     resize();
   }
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; if (inView && pending) paint(); }, { rootMargin: '120px 0px' }).observe(term);
+    new IntersectionObserver((entries) => {
+      inView = entries[0].isIntersecting;
+      if (inView) {
+        if (state === 'running' && !document.hidden) run();
+        if (pending) paint();
+      } else {
+        stop();
+      }
+    }, { rootMargin: '120px 0px' }).observe(term);
   } else inView = true;
   document.addEventListener('themechange', () => { readColors(); draw(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && pending) paint(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else { if (state === 'running' && inView) run(); if (pending) paint(); }
+  });
   paint();
 
   // a small handle for tests

@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-    <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};var q=new URLSearchParams(location.search);if(q.get('skip')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="realm.css?v=7" />
+    <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};try{var r=localStorage.getItem('alfan-dark-realm');if(r==='crimson'||r==='mono'||r==='phosphor')d.dataset.realm=r;}catch(x){}var q=new URLSearchParams(location.search);if(q.get('skip')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
+    <link rel="stylesheet" href="realm.css?v=8" />
   </head>
   <body>
     <a class="skip-link" href="#about">Skip to content</a>
@@ -70,7 +70,7 @@
         </a>
 
         <div class="nav-links" id="nav-links">
-          <a href="profile.html">Profile</a>
+          <a href="realm-profile.html">Profile</a>
           <a href="#work">Work</a>
           <a href="#github">GitHub</a>
           <a href="#videos">Videos</a>
@@ -177,8 +177,8 @@
             <p class="about-body">I design, build, and maintain integrated websites for SMEs and retail businesses — from responsive interfaces and inventory systems to cash-flow tracking and digital payment integrations.</p>
             <blockquote class="about-quote"><span>↳</span> Technology should make the next step feel obvious.</blockquote>
 
-            <a class="profile-link-box" href="profile.html">
-              <img src="profile-photo-web.jpg" loading="lazy" alt="Alfan Hanif Dwi Putra" />
+            <a class="profile-link-box" href="realm-profile.html">
+              <img src="profile-photo-web.jpg" loading="lazy" decoding="async" alt="Alfan Hanif Dwi Putra" />
               <div>
                 <strong>Read my full profile</strong>
                 <span>Story, journey, research and how I work</span>
@@ -279,7 +279,7 @@
           </article>
         </div>
 
-        <p class="work-footnote"><i aria-hidden="true"></i> <a href="profile.html#research">More code and research on my profile →</a></p>
+        <p class="work-footnote"><i aria-hidden="true"></i> <a href="realm-profile.html#research">More code and research on my profile →</a></p>
       </section>
 
       <!-- 02.2 / COMPLETE GITHUB REPOSITORY ARCHIVE & DEPLOYED APPS -->
@@ -928,7 +928,7 @@
         <span>© <span id="year">2026</span> Alfan Hanif Dwi Putra — Darkness Theme</span>
         <span>Made with curiosity, not templates.</span>
         <div style="display:flex;gap:16px;flex-wrap:wrap;">
-          <a href="profile.html">Profile</a>
+          <a href="realm-profile.html">Profile</a>
           <a href="index.html">Classic Theme ↗</a>
           <a href="#work">Work</a>
           <a href="#github">GitHub</a>
@@ -1027,7 +1027,7 @@
     <a class="to-top" id="to-top" href="#top" aria-label="Back to top">↑</a>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="realm.js?v=7" defer></script>
-    <script src="game.js?v=11" defer></script>
+    <script src="realm.js?v=8" defer></script>
+    <script src="game.js?v=12" defer></script>
   </body>
 </html>

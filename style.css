@@ -2328,10 +2328,23 @@ html.low-power .welcome-title { animation: none; }
 /* Eliminate expensive full-screen feTurbulence SVG compositing lag */
 .noise { display: none !important; }
 
-/* Skip layout & paint cost of off-screen sections until scrolled near */
-#work, #videos, #internship, #certificates, #experience, #play, #contact {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
+/* Zero-lag mobile/touch rule: eliminate ALL 54 backdrop-filter blur passes & will-change GPU thrashing! */
+@media (max-width: 860px), (hover: none), (pointer: coarse) {
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    will-change: auto !important;
+  }
+  .intro-glow, .profile-portrait::before { filter: none !important; }
+  .aurora, .cursor-glow, .snowfall, .plankton { display: none !important; }
+  .profile-tag, .float-card, .art-chip, .project-photo-chip, .getuk-photo-chip,
+  .art-count, .music-dock, .music-pill, .to-top, .gallery-nav, .portrait-tag {
+    background: var(--surface-strong) !important;
+  }
+}
+html.lite *, html.lite *::before, html.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* Click-to-play poster overlay for Internship MP4 videos */
