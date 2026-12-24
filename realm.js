@@ -293,183 +293,15 @@
   }
 
   /* ==================================================================
-     1B. DARKNESS AUDIO ENGINE: "ECLIPSE NOCTURNE" OST + WEB AUDIO SFX
+     1B. STORAGE & PERSISTENT AUDIO HANDLES (powered by realm-audio.js)
      ================================================================== */
-  const AUDIO_KEYS = { muted: 'alfan-dark-muted', sfx: 'alfan-dark-sfx' };
-  const storeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const storeSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
-
-  let sfxEnabled = storeGet(AUDIO_KEYS.sfx) !== '0';
-  let audioCtx = null;
-  function getCtx() {
-    if (!sfxEnabled) return null;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    return audioCtx;
-  }
-
-  const darkSFX = {
-    click() {
-      const ac = getCtx();
-      if (!ac) return;
-      const now = ac.currentTime;
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1080, now);
-      osc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
-      gain.gain.setValueAtTime(0.055, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
-      osc.connect(gain).connect(ac.destination);
-      osc.start(now);
-      osc.stop(now + 0.038);
-    },
-    spark() {
-      const ac = getCtx();
-      if (!ac) return;
-      const now = ac.currentTime;
-      [587.33, 880, 1174.66].forEach((freq, i) => {
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = i === 0 ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(freq, now + i * 0.025);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.45);
-        gain.gain.setValueAtTime(0.0001, now + i * 0.025);
-        gain.gain.linearRampToValueAtTime(0.045 / (i + 1), now + i * 0.025 + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
-        osc.connect(gain).connect(ac.destination);
-        osc.start(now + i * 0.025);
-        osc.stop(now + 0.55);
-      });
-    },
-    enter() {
-      const ac = getCtx();
-      if (!ac) return;
-      const now = ac.currentTime;
-      // Deep gothic sub swell + D-minor crystalline chord bloom
-      const sub = ac.createOscillator();
-      const subGain = ac.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(110, now);
-      sub.frequency.exponentialRampToValueAtTime(36.71, now + 0.95);
-      subGain.gain.setValueAtTime(0.001, now);
-      subGain.gain.linearRampToValueAtTime(0.16, now + 0.08);
-      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-      sub.connect(subGain).connect(ac.destination);
-      sub.start(now); sub.stop(now + 1.15);
-
-      [293.66, 440.0, 523.25, 659.25].forEach((freq, idx) => {
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.05);
-        g.gain.setValueAtTime(0.0001, now + idx * 0.05);
-        g.gain.linearRampToValueAtTime(0.042, now + idx * 0.05 + 0.08);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
-        osc.connect(g).connect(ac.destination);
-        osc.start(now + idx * 0.05);
-        osc.stop(now + 1.4);
-      });
-    },
-    trade(side) {
-      const ac = getCtx();
-      if (!ac) return;
-      const now = ac.currentTime;
-      const notes = side === 'buy' ? [440, 587.33, 880] : [440, 349.23, 293.66];
-      notes.forEach((freq, i) => {
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + i * 0.045);
-        g.gain.setValueAtTime(0.05, now + i * 0.045);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.28);
-        osc.connect(g).connect(ac.destination);
-        osc.start(now + i * 0.045);
-        osc.stop(now + i * 0.045 + 0.3);
-      });
-    },
+  const sfx = {
+    click: () => window.darkSFX?.click(),
+    spark: () => window.darkSFX?.spark(),
+    enter: () => window.darkSFX?.enter(),
   };
-  window.darkSFX = darkSFX;
-
-  // Ambient Looping Darkness Backsound ("Eclipse Nocturne")
-  const darkDock = $('#dark-audio-dock');
-  const darkPill = $('#dark-audio-pill');
-  const darkPlayBtn = $('#dark-play');
-  const darkMuteBtn = $('#dark-mute');
-  const darkSfxBtn = $('#dark-sfx');
-  const darkCloseBtn = $('#dark-close');
-  const darkStatusEl = $('#dark-audio-status');
-  const darkBarEl = $('#dark-audio-bar');
-
-  const bgAudio = new Audio('assets/music/darkness-ambient.mp3');
-  bgAudio.loop = true;
-  bgAudio.preload = 'none';
-  bgAudio.volume = 0.48;
-  let audioMuted = storeGet(AUDIO_KEYS.muted) === '1';
-  let audioStopped = false;
-  bgAudio.muted = audioMuted;
-
-  function renderAudioUI() {
-    const playing = !bgAudio.paused;
-    darkDock?.classList.toggle('is-playing', playing && !audioMuted);
-    darkPill?.classList.toggle('is-playing', playing && !audioMuted);
-    if (darkPlayBtn) darkPlayBtn.textContent = playing ? '❚❚' : '▶';
-    if (darkMuteBtn) {
-      darkMuteBtn.textContent = audioMuted ? 'OFF' : 'VOL';
-      darkMuteBtn.setAttribute('aria-pressed', String(audioMuted));
-    }
-    if (darkSfxBtn) darkSfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
-    if (darkStatusEl) darkStatusEl.textContent = playing ? (audioMuted ? 'MUTED' : 'NOW PLAYING') : 'PAUSED';
-  }
-  function startDarkMusic() {
-    if (audioStopped) return;
-    const p = bgAudio.play();
-    if (p && p.catch) p.catch(() => renderAudioUI());
-  }
-  bgAudio.addEventListener('play', renderAudioUI);
-  bgAudio.addEventListener('pause', renderAudioUI);
-  bgAudio.addEventListener('timeupdate', () => {
-    if (darkBarEl && bgAudio.duration) darkBarEl.style.width = `${Math.min(100, (bgAudio.currentTime / bgAudio.duration) * 100)}%`;
-  });
-  darkPlayBtn?.addEventListener('click', () => {
-    darkSFX.click();
-    if (bgAudio.paused) { audioStopped = false; startDarkMusic(); } else bgAudio.pause();
-  });
-  darkMuteBtn?.addEventListener('click', () => {
-    audioMuted = !audioMuted;
-    bgAudio.muted = audioMuted;
-    storeSet(AUDIO_KEYS.muted, audioMuted ? '1' : '0');
-    darkSFX.click();
-    renderAudioUI();
-  });
-  darkSfxBtn?.addEventListener('click', () => {
-    sfxEnabled = !sfxEnabled;
-    storeSet(AUDIO_KEYS.sfx, sfxEnabled ? '1' : '0');
-    if (sfxEnabled) darkSFX.click();
-    renderAudioUI();
-  });
-  darkCloseBtn?.addEventListener('click', () => {
-    darkSFX.click();
-    if (darkDock) darkDock.hidden = true;
-    if (darkPill) darkPill.hidden = false;
-  });
-  darkPill?.addEventListener('click', () => {
-    darkSFX.click();
-    if (darkDock) darkDock.hidden = false;
-    if (darkPill) darkPill.hidden = true;
-    if (bgAudio.paused && !audioStopped) startDarkMusic();
-  });
-  renderAudioUI();
-
-  // Tactile click SFX on Darkness UI buttons & links
-  document.addEventListener('click', (e) => {
-    const el = e.target instanceof Element && e.target.closest('button, .project-card, .cert-card, .timeline-item, .tech-tile, .banner-tile');
-    if (!el || el.id === 'gate-enter' || el.id === 'term-buy' || el.id === 'term-sell' || el.closest('#dark-audio-dock')) return;
-    darkSFX.click();
-  });
+  const startDarkMusic = () => window.DarkAudio?.start();
 
   /* ==================================================================
      2. WELCOME GATE: CREATION OF ADAM CRT PIXEL/ASCII MOSAIC (Pin 1!)
@@ -487,12 +319,19 @@
 
   if (skippedGate && gate) {
     gate.classList.add('is-gone');
-    try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* ignore */ }
+    try {
+      history.replaceState(
+        { ...(history.state || {}), realmNav: true, skipGate: true },
+        '',
+        location.pathname + location.hash,
+      );
+    } catch { /* ignore */ }
   }
 
-  // Load sculpted 3D SDF hands plates into lightweight pixel buffers
-  const handBuf = { left: null, right: null, ready: 0 };
+  // Load sculpted 3D SDF hands plates into lightweight pixel buffers (cached globally across SPA swaps!)
+  const handBuf = window.__DARK_HAND_BUF || (window.__DARK_HAND_BUF = { left: null, right: null, ready: 0, loading: false });
   function loadHandPlate(key, src) {
+    if (handBuf[key]) return;
     const im = new Image();
     im.onload = () => {
       const c = document.createElement('canvas');
@@ -500,20 +339,25 @@
       const g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(im, 0, 0);
       handBuf[key] = { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
-      handBuf.ready += 1;
+      handBuf.ready = (handBuf.left ? 1 : 0) + (handBuf.right ? 1 : 0);
     };
     im.src = src;
   }
-  loadHandPlate('left', 'assets/hand-left.webp');
-  loadHandPlate('right', 'assets/hand-right.webp');
+  if (!handBuf.loading) {
+    handBuf.loading = true;
+    loadHandPlate('left', 'assets/hand-left.webp');
+    loadHandPlate('right', 'assets/hand-right.webp');
+  }
 
   const gPointer = { x: 0.5, y: 0.36, active: false };
   const gRipples = [];
   let gW = 0, gH = 0, gLast = 0, gateRaf = 0;
   let gDotBg = null;
   const gctx = gateCanvas ? gateCanvas.getContext('2d') : null;
+  const getGateCell = (w) => (w < 620 ? 6 : w > 1440 ? 9 : 8);
+
   function resizeGateCanvas() {
-    if (!gateCanvas || !gctx) return;
+    if (!gateCanvas || !gctx || !gateOpen) return;
     const r = gateCanvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
     gW = Math.round(r.width); gH = Math.round(r.height);
@@ -521,8 +365,8 @@
     gateCanvas.width = Math.round(gW * dpr);
     gateCanvas.height = Math.round(gH * dpr);
     gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Pre-render static CRT dot-matrix grid ONCE on resize (zero per-frame dot loops!)
-    const cell = gW < 620 ? 9 : 9;
+    // Pre-render static CRT dot-matrix grid ONCE on resize (aligned to exact hand mosaic cell!)
+    const cell = getGateCell(gW);
     gDotBg = document.createElement('canvas');
     gDotBg.width = gW; gDotBg.height = gH;
     const dg = gDotBg.getContext('2d');
@@ -548,20 +392,27 @@
     if (gDotBg) gctx.drawImage(gDotBg, 0, 0, gW, gH);
     else { gctx.fillStyle = '#000000'; gctx.fillRect(0, 0, gW, gH); }
 
-    const cell = gW < 620 ? 9 : 9;
+    const cell = getGateCell(gW);
     const cols = Math.ceil(gW / cell);
     const rows = Math.ceil(gH / cell);
 
-    // Hands approach each other smoothly as progress -> 100%, plus subtle breathing & cursor proximity!
-    const handsY = gH * (gW < 620 ? 0.34 : 0.37);
-    const handW = Math.min(gW * 0.48, gH * 0.72);
-    const handH = handW * (220 / 340);
+    // Full-screen edge-to-edge responsive hands across PC, laptop, tablet & mobile!
+    // Left fingertip sits at ~91.8% across hand-left.webp; right fingertip at ~5.8% across hand-right.webp.
+    // Anchoring handW >= (gW * 0.5 + 24) / 0.918 guarantees BOTH arms always bleed past left/right edges!
+    const isPhone = gW < 620;
+    const handsY = gH * (isPhone ? 0.36 : (gH < 760 ? 0.35 : 0.38));
     const approach = 1.0 - Math.pow(1.0 - gateProgress, 2.2);
-    const proxPull = gPointer.active ? Math.max(0, 1.0 - Math.hypot(gPointer.x - 0.5, gPointer.y - 0.37) * 2.4) * 16 : 0;
-    const breathe = Math.sin(t * 1.35) * 4.5;
-    const gap = Math.max(8, (1.0 - approach) * Math.min(110, gW * 0.14) + 22 - proxPull + breathe);
-    const leftX0 = gW * 0.5 - gap * 0.5 - handW;
-    const rightX0 = gW * 0.5 + gap * 0.5;
+    const proxPull = gPointer.active ? Math.max(0, 1.0 - Math.hypot(gPointer.x - 0.5, gPointer.y - 0.37) * 2.3) * (isPhone ? 10 : 20) : 0;
+    const breathe = Math.sin(t * 1.35) * (isPhone ? 2.5 : 4.5);
+    const baseGap = isPhone ? 16 : Math.round(Math.min(44, gW * 0.03));
+    const gap = Math.max(8, (1.0 - approach) * Math.min(96, gW * 0.12) + baseGap - proxPull + breathe);
+    const handW = Math.ceil((gW * 0.5 + 24) / 0.918);
+    const naturalH = handW * (220 / 340);
+    const handH = isPhone
+      ? Math.min(gH * 0.42, Math.min(naturalH * 1.35, Math.max(naturalH, gH * 0.25)))
+      : Math.min(gH * 0.78, Math.max(gH * 0.50, naturalH));
+    const leftX0 = gW * 0.5 - gap * 0.5 - handW * 0.918;
+    const rightX0 = gW * 0.5 + gap * 0.5 - handW * 0.058;
     const y0 = handsY - handH * 0.5;
 
     // Update ripples
@@ -670,7 +521,7 @@
 
   function enterSite() {
     if (!gate || gate.classList.contains('is-gone')) return;
-    darkSFX.enter();
+    sfx.enter();
     startDarkMusic();
     gate.classList.add('is-gone');
     document.documentElement.removeAttribute('data-skip-gate');
@@ -697,6 +548,7 @@
     resizeGateCanvas();
     if (!gateRaf) gateRaf = requestAnimationFrame(drawGateMosaic);
   }
+  window.__openDarkGate = openGate;
 
   if (gate && gateOpen) {
     let pct = 0;
@@ -725,7 +577,7 @@
     gate.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, a')) return;
       gRipples.push({ x: e.clientX, y: e.clientY, r: 8, a: 0.95 });
-      darkSFX.spark();
+      sfx.spark();
     });
     requestAnimationFrame(drawGateMosaic);
   }
@@ -908,7 +760,7 @@
       const r = hudCanvas.getBoundingClientRect();
       const px = e.clientX - r.left; const py = e.clientY - r.top;
       heroGL?.triggerPulse(px / Math.max(1, r.width), py / Math.max(1, r.height));
-      darkSFX.spark();
+      sfx.spark();
       bfly.tx = px; bfly.ty = py;
       for (let i = 0; i < 24; i++) {
         const a = (i / 24) * Math.PI * 2 + Math.random() * 0.4;
@@ -1491,7 +1343,8 @@
   $$('[data-filter-link]').forEach((el) => el.addEventListener('click', (e) => {
     e.preventDefault();
     if (!$('#work')) {
-      window.location.href = 'realm.html?skip=1#work';
+      if (window.RealmNav) window.RealmNav.navigate('realm.html?skip=1#work');
+      else window.location.href = 'realm.html?skip=1#work';
       return;
     }
     setProjectFilter(el.dataset.filterLink);
@@ -1652,4 +1505,17 @@
   });
   const yr = $('#year');
   if (yr) yr.textContent = String(new Date().getFullYear());
+
+  // Release canvas GPU buffers cleanly when SPA swaps between Darkness pages
+  window.RealmNav?.onTeardown(() => {
+    gateOpen = false;
+    window.__startHeroLoop = null;
+    window.__openDarkGate = null;
+    const glEl = $('#hero-gl');
+    if (glEl) { glEl.width = 0; glEl.height = 0; }
+    if (gateCanvas) { gateCanvas.width = 0; gateCanvas.height = 0; }
+    if (wpCanvas) { wpCanvas.width = 0; wpCanvas.height = 0; }
+    gDotBg = null;
+    wpStatic = null;
+  });
 })();
