@@ -294,22 +294,20 @@ function revealNow(el) {
   $$('.number-value[data-count-source]', el).forEach(countUp);
 }
 
-// Animations replay every time a block comes back into view, scrolling down or up.
-// A block resets only once it is fully off screen, so nothing flickers at the edge.
+// Reveal once per block so scrolling back up/down never re-triggers heavy reflows/jank.
 if ('IntersectionObserver' in window && !reduceMotion) {
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       const el = entry.target;
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.1) {
+      if (entry.isIntersecting) {
         if (!el.classList.contains('is-visible')) revealNow(el);
-      } else if (!entry.isIntersecting) {
-        el.classList.remove('is-visible');
+        revealObserver.unobserve(el);
       }
     });
-  }, { threshold: [0, 0.12], rootMargin: '0px 0px -6% 0px' });
+  }, { threshold: 0.04, rootMargin: '0px 0px -4% 0px' });
   $$('.reveal').forEach((el) => revealObserver.observe(el));
 
-  // The opening hero plays its entrance again when you scroll back up to it
+  // Pause looping hero/marquee decorations when scrolled off screen
   const heroes = $$('.hero, .profile-hero, .signal-strip');
   const heroObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => entry.target.classList.toggle('is-resting', !entry.isIntersecting));
@@ -1237,14 +1235,22 @@ if ('IntersectionObserver' in window) {
     canvas.width = width;
     canvas.height = height;
     if (changed || !flakes.length) {
-      const most = lowPower ? 22 : (smallScreen.matches ? 34 : 80);
-      const count = Math.round(Math.min(most, Math.max(16, (width * height) / 20000)));
+      const most = lowPower || smallScreen.matches ? 16 : 36;
+      const count = Math.round(Math.min(most, Math.max(12, (width * height) / 42000)));
       flakes = Array.from({ length: count }, () => flake(true));
     }
   }
+  let scrolling = false;
+  let scrollResume = 0;
+  window.addEventListener('scroll', () => {
+    scrolling = true;
+    window.clearTimeout(scrollResume);
+    scrollResume = window.setTimeout(() => { scrolling = false; last = performance.now(); }, 160);
+  }, { passive: true });
   function draw(now) {
     frame = window.requestAnimationFrame(draw);
-    const gap = smallScreen.matches || lowPower ? 33 : 16;
+    if (scrolling) return;
+    const gap = smallScreen.matches || lowPower ? 55 : 40;
     if (now - last < gap) return;
     const dt = Math.min((now - last) / 1000, .05);
     last = now;
@@ -1293,7 +1299,7 @@ if ('IntersectionObserver' in window) {
    motion, and the turn eases back when the pointer leaves.
    ------------------------------------------------------------------ */
 (function depth3d() {
-  if (reduceMotion) return;
+  if (reduceMotion || !finePointer || document.documentElement.classList.contains('lite')) return;
   const CARDS = '.cert-card, .repo-card, .glance-card, .number-card, .craft-card, .tech-tile, .training-item, .timeline-item';
   const settle = (el, from) => {
     el.style.rotate = '';
@@ -1406,6 +1412,32 @@ if ('IntersectionObserver' in window) {
         window.openModal('project', 'bappedaBanners');
         showImage(idx);
       }
+    });
+  });
+
+  // Click-to-play local MP4 facades for Internship Videos (zero media decode until tapped!)
+  $$('.intern-video-wrap[data-mp4-src]').forEach((wrap) => {
+    wrap.addEventListener('click', () => {
+      if (wrap.classList.contains('is-playing')) return;
+      const src = wrap.dataset.mp4Src;
+      const poster = wrap.dataset.mp4Poster || '';
+      if (!src) return;
+      // Pause any other playing internship video so audio never overlaps
+      $$('.intern-video-wrap video').forEach((v) => v.pause());
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.autoplay = true;
+      video.preload = 'auto';
+      if (poster) video.poster = poster;
+      const source = document.createElement('source');
+      source.src = src;
+      source.type = 'video/mp4';
+      video.appendChild(source);
+      wrap.classList.add('is-playing');
+      wrap.innerHTML = '';
+      wrap.appendChild(video);
+      video.play().catch(() => {});
     });
   });
 })();

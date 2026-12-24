@@ -1742,24 +1742,13 @@ html.low-power.xmas .nav::after { animation: none; }
    screen. Built with CSS 3D (perspective and rotate), so it stays
    light on phones. Reduced motion keeps everything flat and still.
    ================================================================== */
-main > section, .section-heading, .stagger, .hero { perspective: 1300px; }
-.section-heading, .section-intro, .stagger > * { backface-visibility: hidden; }
-
-/* Blocks swing up from depth as they scroll in */
-.js .reveal { transition: opacity .9s ease, translate .9s var(--ease), scale .9s var(--ease), rotate 1.1s var(--ease-out); transform-origin: 50% 100%; }
-.js .reveal, .js .reveal[data-anim="up"] { rotate: x 18deg; }
-.js .reveal[data-anim="left"] { rotate: y 22deg; transform-origin: 0 50%; }
-.js .reveal[data-anim="right"] { rotate: y -22deg; transform-origin: 100% 50%; }
-.js .reveal[data-anim="scale"] { rotate: x 14deg; }
-.js .reveal.is-visible, .js .reveal.stagger, .js main > .reveal, .js .footer.reveal { rotate: none; }
-
-/* Items in a group flip up one after another */
-@keyframes rise-in-3d { from { opacity: 0; translate: 0 34px; rotate: x 62deg; } to { opacity: 1; translate: 0 0; rotate: none; } }
-@keyframes flip-in-right { from { opacity: 0; translate: 40px 0; rotate: y -55deg; } to { opacity: 1; translate: 0 0; rotate: none; } }
-@keyframes pop-in-3d { from { opacity: 0; scale: .9; rotate: x 80deg; } to { opacity: 1; scale: 1; rotate: none; } }
-.js .stagger.is-visible > * { animation-name: rise-in-3d; transform-origin: 50% 100%; }
-.js .stagger[data-anim="right"].is-visible > * { animation-name: flip-in-right; transform-origin: 100% 50%; }
-.js .skill-cloud.stagger.is-visible > * { animation-name: pop-in-3d; }
+/* Smooth lightweight scroll transitions (3D kept only on opening Welcome title) */
+main > section, .section-heading, .stagger, .hero { perspective: none; }
+.js .reveal { transition: opacity .55s ease, translate .55s var(--ease); rotate: none !important; }
+.js .reveal, .js .reveal[data-anim="up"], .js .reveal[data-anim="left"], .js .reveal[data-anim="right"], .js .reveal[data-anim="scale"] { rotate: none; }
+.js .stagger.is-visible > * { animation-name: rise-in; }
+.js .stagger[data-anim="right"].is-visible > * { animation-name: rise-in; }
+.js .skill-cloud.stagger.is-visible > * { animation-name: pop-in; }
 
 /* Titles: 3D extruded font kept ONLY on the opening welcome title */
 .welcome-title {
@@ -2326,4 +2315,81 @@ html.low-power .welcome-title { animation: none; }
 @media (max-width: 680px) {
   .intern-video-grid, .intern-banner-grid, .intern-excel-grid { grid-template-columns: 1fr; }
   .intern-stat { padding: 16px; }
+}
+
+
+/* ==================================================================
+   ANTI-LAG PERFORMANCE & FULL MOBILE ACCESSIBILITY PASS (v44)
+   ================================================================== */
+/* Eliminate expensive full-screen feTurbulence SVG compositing lag */
+.noise { display: none !important; }
+
+/* Skip layout & paint cost of off-screen sections until scrolled near */
+#work, #videos, #internship, #certificates, #experience, #play, #contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+/* Click-to-play poster overlay for Internship MP4 videos */
+.intern-video-wrap { cursor: pointer; }
+.intern-video-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(5, 6, 5, .22) 0%, rgba(5, 6, 5, .1) 45%, rgba(5, 6, 5, .68) 100%);
+  pointer-events: none;
+}
+.intern-video-wrap.is-playing::after { display: none; }
+.intern-video-wrap:hover .video-thumb { transform: scale(1.05); }
+.intern-video-wrap:hover .video-play-icon { transform: scale(1.08); }
+
+/* Smooth hardware-friendly mobile access across all phone widths (320px–860px) */
+html.show-intro .intro-screen { min-height: 100dvh; height: 100dvh; }
+.site-header { z-index: 30; }
+
+@media (max-width: 860px) {
+  /* Zero expensive blur filters or full-screen GPU passes on mobile */
+  .aurora, .cursor-glow, .snowfall { display: none !important; }
+  .nav, .site-header.is-scrolled .nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: color-mix(in srgb, var(--surface-strong) 96%, var(--bg)) !important;
+    position: relative;
+  }
+  /* Scrollable full-access mobile nav drawer (never clips off short screens) */
+  .nav-links {
+    z-index: 40;
+    max-height: calc(100dvh - 86px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-links a {
+    padding: 13px 16px;
+    min-height: 46px;
+    font-size: 14px;
+  }
+  /* Prevent horizontal overflow from marquee or rotated hero elements */
+  main { overflow-x: clip; }
+  .signal-strip { transform: none; }
+  .project-card { transform: none !important; }
+  .project-card:hover { transform: none !important; }
+  /* Ensure trading terminal & modals fit comfortably on narrow mobile screens */
+  .term { max-width: 100%; overflow: hidden; }
+  .term-top { flex-wrap: wrap; gap: 8px; }
+  .cv-card { width: 100%; max-height: 92dvh; }
+  .cv-actions { flex-wrap: wrap; }
+  .cv-actions .button { flex: 1 1 140px; justify-content: center; }
+}
+
+@media (max-width: 560px) {
+  .intern-video-card { padding: 10px; border-radius: 18px; }
+  .intern-video-card h4, .intern-excel-card h4 { font-size: 19px; }
+  .intern-excel-card { padding: 18px 16px; border-radius: 20px; }
+  .intern-archive-note { padding: 12px 14px; font-size: 12px; }
+  .intern-stats { gap: 10px; }
+  .intern-stat strong { font-size: 24px; }
+  /* Keep music dock compact & out of the way on phones */
+  .music-dock { left: 12px; bottom: 12px; width: 184px; }
+  .to-top { right: 12px; bottom: 12px; width: 42px; height: 42px; }
 }
