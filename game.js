@@ -14,6 +14,14 @@
   const root = document.documentElement;
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lite = root.classList.contains('lite') || root.classList.contains('low-power');
+  const isStipple = term.dataset.chartStyle === 'stipple';
+
+  // Fast deterministic 0..1 PRNG so cosmic stipple dots stay rock-solid per candle (zero flicker)
+  const hash32 = (a, b, s = 0) => {
+    let h = ((a | 0) * 374761393) ^ ((b | 0) * 668265263) ^ ((s | 0) * 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
 
   const GOODS = [
     { id: 'risol', sym: 'RISOL', name: 'Risol Primadona site', base: 48000, vol: 0.0062, icon: 'px-risol', open: ['project', 'risol'] },
@@ -633,8 +641,12 @@
       case 'zone': {
         const x1 = xT(Math.min(d.t1, d.t2)); const x2 = xT(Math.max(d.t1, d.t2));
         const y1 = y(Math.max(d.p1, d.p2)); const y2 = y(Math.min(d.p1, d.p2));
-        ctx.globalAlpha = mode === 'sel' ? 0.2 : 0.13; ctx.fillStyle = C.zone; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
-        ctx.globalAlpha = mode === 'sel' ? 0.95 : 0.6; ctx.strokeStyle = C.zone; ctx.strokeRect(Math.round(x1) + 0.5, Math.round(y1) + 0.5, Math.round(x2 - x1), Math.round(y2 - y1));
+        if (isStipple) {
+          drawStippleBox(x1, y1, x2 - x1, y2 - y1, 901, mode === 'sel' ? 0.24 : 0.16, mode === 'sel' ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.65)');
+        } else {
+          ctx.globalAlpha = mode === 'sel' ? 0.2 : 0.13; ctx.fillStyle = C.zone; ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+          ctx.globalAlpha = mode === 'sel' ? 0.95 : 0.6; ctx.strokeStyle = C.zone; ctx.strokeRect(Math.round(x1) + 0.5, Math.round(y1) + 0.5, Math.round(x2 - x1), Math.round(y2 - y1));
+        }
         break;
       }
       case 'measure': {
@@ -711,10 +723,420 @@
     }
   }
 
+  /* ---------- Darkness stippled particle drawing helpers ---------- */
+  function drawStippleBox(x, y0, w, h, seed, density = 0.14, borderColor = 'rgba(255,255,255,0.58)') {
+    if (w < 2 || h < 2) return;
+    const rx = Math.round(x); const ry = Math.round(y0);
+    const rw = Math.round(w); const rh = Math.round(h);
+    const step = lite ? 4 : 3;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    for (let py = ry + 1; py < ry + rh - 1; py += step) {
+      for (let px = rx + 1; px < rx + rw - 1; px += step) {
+        const edgeDist = Math.min(px - rx, rx + rw - px, py - ry, ry + rh - py);
+        const boost = edgeDist < 10 ? 1.85 : 1.0;
+        const r = hash32(px, py, seed);
+        if (r < density * boost) {
+          ctx.globalAlpha = 0.16 + hash32(py, px, seed + 7) * 0.44;
+          const jx = (hash32(px, py, seed + 13) - 0.5) * 1.6;
+          const jy = (hash32(py, px, seed + 29) - 0.5) * 1.6;
+          ctx.fillRect(Math.round(px + jx), Math.round(py + jy), 1, 1);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3]);
+    ctx.strokeRect(rx + 0.5, ry + 0.5, rw, rh);
+    ctx.restore();
+  }
+
+  function drawStippleChart(L) {
+    const { g, all, vis, plotL, plotR, plotT, plotB, priceB, volH, stepX, firstKey, lo, hi, vmax, y, pOf, xKey, xT } = L;
+    const drawings = acct.drawings[selected] || [];
+    const symSeed = selected.split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 17);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 1;
+
+    // 1. Subtle cosmic stardust background (stationary, zero flicker)
+    const starCount = lite ? 90 : 190;
+    for (let i = 0; i < starCount; i++) {
+      const sx = Math.floor(hash32(i, 1, symSeed) * (plotR - 4)) + 2;
+      const sy = Math.floor(hash32(i, 2, symSeed) * (plotB - 8)) + 4;
+      const isEmber = i % 19 === 0;
+      ctx.fillStyle = isEmber ? 'rgba(255, 108, 56, 0.62)' : `rgba(255, 255, 255, ${(0.12 + hash32(i, 3, symSeed) * 0.3).toFixed(2)})`;
+      ctx.fillRect(sx, sy, isEmber && i % 38 === 0 ? 2 : 1, isEmber && i % 38 === 0 ? 2 : 1);
+    }
+
+    // 2. Crisp right price axis & bottom time axis hairlines + tick marks (exact reference look)
+    const ps = niceStep(hi - lo, Math.max(4, Math.round((priceB - plotT) / 48)));
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(plotR + 0.5, 0); ctx.lineTo(plotR + 0.5, plotB + 6);
+    ctx.moveTo(plotL, plotB + 0.5); ctx.lineTo(plotR + 6, plotB + 0.5);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    for (let p = Math.ceil(lo / ps) * ps; p <= hi; p += ps) {
+      const yy = Math.round(y(p)) + 0.5;
+      if (yy < plotT - 12 || yy > priceB + 4) continue;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.beginPath(); ctx.moveTo(plotR - 3, yy); ctx.lineTo(plotR + 4, yy); ctx.stroke();
+      ctx.fillStyle = '#d8d8e0';
+      ctx.fillText(fmt(p), plotR + 9, yy);
+    }
+
+    const every = Math.max(1, Math.ceil(84 / stepX));
+    ctx.textAlign = 'center';
+    vis.forEach((c) => {
+      const time = Math.round(timeOfKey(c.k));
+      const xx = Math.round(xKey(c.k)) + 0.5;
+      if (c.k % every !== 0) return;
+      if (xx > 26 && xx < plotR - 24) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.beginPath(); ctx.moveTo(xx, plotB - 3); ctx.lineTo(xx, plotB + 4); ctx.stroke();
+        ctx.fillStyle = '#c4c4cc';
+        const n = sessionOf(time) - HISTORY_SESSIONS + 1;
+        ctx.fillText(time % SESSION_MIN === 0 && n >= 1 ? `S${n}` : clockOf(time), xx, plotB + TIME_H / 2 + 2);
+      }
+    });
+
+    // 3. Minimalist editorial mantra in top-left open void (only on desktop widths)
+    if (W >= 540 && plotB - plotT > 260) {
+      ctx.save();
+      const mx = 16; const my = plotT + 12;
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 26, my); ctx.stroke();
+      ctx.fillStyle = 'rgba(242,242,246,0.58)';
+      ctx.font = '9.5px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('D I S C I P L I N E', mx, my + 16);
+      ctx.fillText('P A T I E N C E', mx, my + 30);
+      ctx.fillText('P R O F I T', mx, my + 44);
+      ctx.beginPath(); ctx.moveTo(mx, my + 58); ctx.lineTo(mx + 26, my + 58); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Clip plot area
+    ctx.save();
+    ctx.beginPath(); ctx.rect(plotL, plotT - 6, plotR - plotL, plotB - plotT + 6); ctx.clip();
+
+    // 4. Automatic Stippled Structure & Liquidity Range Boxes (Signature reference aesthetic!)
+    let structHi = null; let structLo = null;
+    if (vis.length >= 16) {
+      const i0 = Math.floor(vis.length * 0.56);
+      const i1 = vis.length - 1;
+      let zHi = -Infinity; let zLo = Infinity;
+      for (let i = i0; i <= i1; i++) {
+        if (vis[i].h > zHi) zHi = vis[i].h;
+        if (vis[i].l < zLo) zLo = vis[i].l;
+      }
+      structHi = zHi; structLo = zLo;
+      const xA = xKey(vis[i0].k) - stepX * 0.4;
+      const xB = xKey(vis[i1].k) + stepX * 0.4;
+      const yTop = y(zHi); const yBot = y(zLo);
+      // Main vertical stippled range cloud (like right-side box in reference)
+      drawStippleBox(xA, yTop, xB - xA, yBot - yTop, symSeed + 41, lite ? 0.11 : 0.15, 'rgba(255,255,255,0.52)');
+      // Upper supply strip at top 14% of box
+      const capH = Math.max(12, (yBot - yTop) * 0.14);
+      drawStippleBox(xA, yTop, xB - xA, capH, symSeed + 83, lite ? 0.18 : 0.24, 'rgba(255,255,255,0.72)');
+
+      // Secondary mid-structure equilibrium dotted level extending leftward
+      const midP = (zHi + zLo) * 0.5;
+      const yMid = Math.round(y(midP)) + 0.5;
+      const iPrev = Math.floor(vis.length * 0.26);
+      const xPrev = xKey(vis[iPrev].k);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xPrev, Math.round(yTop + capH) + 0.5); ctx.lineTo(xB, Math.round(yTop + capH) + 0.5);
+      ctx.moveTo(xPrev, yMid); ctx.lineTo(xB, yMid);
+      ctx.moveTo(xPrev + 40, Math.round(yBot) + 0.5); ctx.lineTo(xB, Math.round(yBot) + 0.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // User box drawings sit beneath candles
+    drawings.forEach((d) => { if (BOXES.has(d.type)) shape(d, L, d === sel ? 'sel' : ''); });
+    if (draft && BOXES.has(draft.type)) shape(draft, L, 'draft');
+
+    // 5. Stippled Volume dust columns
+    const bw = Math.max(2, Math.floor(stepX * 0.66));
+    if (showVol && vmax) {
+      ctx.fillStyle = '#ffffff';
+      vis.forEach((c) => {
+        const h = Math.max(2, Math.round((c.v / vmax) * volH));
+        const cx = Math.round(xKey(c.k));
+        const half = Math.max(1, Math.floor(bw / 2));
+        for (let dy = 0; dy < h; dy += 2) {
+          for (let dx = -half; dx <= half; dx += 2) {
+            if (hash32(c.k * 7 + dx, dy, 31) < 0.42) {
+              ctx.globalAlpha = 0.14 + (1 - dy / Math.max(1, h)) * 0.18;
+              ctx.fillRect(cx + dx, plotB - dy - 1, 1, 1);
+            }
+          }
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // 6. Stippled Particle Candlesticks (Engraved 1-Bit Monochrome + Subtle Dust Dispersion)
+    vis.forEach((c) => {
+      const xx = Math.round(xKey(c.k));
+      const yH = Math.round(y(c.h));
+      const yL = Math.round(y(c.l));
+      const yO = y(c.o); const yC = y(c.c);
+      const topY = Math.round(Math.min(yO, yC));
+      const botY = Math.round(Math.max(yO, yC));
+      const bh = Math.max(2, botY - topY);
+      const isUp = c.c >= c.o;
+      const leftX = xx - Math.floor(bw / 2);
+
+      // Soft stippled atmospheric dust halo around candle
+      const spread = Math.min(7, Math.max(2, Math.round(stepX * 0.55)));
+      const haloDots = lite ? 6 : 14;
+      ctx.fillStyle = '#ffffff';
+      for (let d = 0; d < haloDots; d++) {
+        const hx = xx + Math.round((hash32(c.k, d, 5) - 0.5) * 2 * (bw * 0.7 + spread));
+        const hy = yH + Math.round(hash32(c.k, d, 9) * Math.max(4, yL - yH));
+        ctx.globalAlpha = 0.14 + hash32(c.k, d, 11) * 0.32;
+        ctx.fillRect(hx, hy, 1, 1);
+      }
+
+      // Stippled Wick
+      for (let wy = yH; wy <= yL; wy++) {
+        const r = hash32(c.k, wy, 19);
+        if (r < 0.84) {
+          ctx.globalAlpha = 0.55 + r * 0.45;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(xx, wy, 1, 1);
+          if (r > 0.66) ctx.fillRect(xx + (r > 0.75 ? 1 : -1), wy, 1, 1);
+        }
+      }
+
+      // Body
+      if (isUp) {
+        // Luminous high-density white stippled candle body
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(leftX, topY, 1, bh);
+        ctx.fillRect(leftX + bw - 1, topY, 1, bh);
+        ctx.fillRect(leftX, topY, bw, 1);
+        ctx.fillRect(leftX, topY + bh - 1, bw, 1);
+        const stepP = bw > 6 ? 2 : 1;
+        for (let py = topY + 1; py < topY + bh - 1; py += stepP) {
+          for (let px = leftX + 1; px < leftX + bw - 1; px += 1) {
+            const rv = hash32(c.k * 13 + px, py, 23);
+            if (rv < 0.72) {
+              ctx.globalAlpha = 0.5 + rv * 0.65;
+              ctx.fillRect(px, py, 1, 1);
+            }
+          }
+        }
+      } else {
+        // Dark obsidian interior with crisp stippled white contour + subtle ember rim
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#040406';
+        ctx.fillRect(leftX, topY, bw, bh);
+        // Dotted perimeter
+        for (let py = topY; py < topY + bh; py++) {
+          const rL = hash32(c.k, py, 37);
+          if (rL < 0.82) {
+            ctx.fillStyle = rL < 0.14 ? '#ff5a36' : '#e8e8f0';
+            ctx.globalAlpha = 0.75;
+            ctx.fillRect(leftX, py, 1, 1);
+            ctx.fillRect(leftX + bw - 1, py, 1, 1);
+          }
+        }
+        ctx.fillStyle = '#e8e8f0';
+        ctx.globalAlpha = 0.78;
+        ctx.fillRect(leftX, topY, bw, 1);
+        ctx.fillRect(leftX, topY + bh - 1, bw, 1);
+        // Sparse inner grain
+        for (let py = topY + 1; py < topY + bh - 1; py += 2) {
+          for (let px = leftX + 1; px < leftX + bw - 1; px += 2) {
+            if (hash32(c.k * 17 + px, py, 43) < 0.28) {
+              ctx.globalAlpha = 0.42;
+              ctx.fillRect(px, py, 1, 1);
+            }
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    });
+
+    // 7. Moving Average 20 — razor-thin dotted starlight trace
+    if (showMA && vis.length) {
+      const start = all.indexOf(vis[0]);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.setLineDash([2, 3]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < vis.length; i++) {
+        const j = start + i;
+        if (j < MA_LEN - 1) continue;
+        let sum = 0;
+        for (let k = j - MA_LEN + 1; k <= j; k++) sum += all[k].c;
+        const px = xKey(vis[i].k); const py = y(sum / MA_LEN);
+        if (started) ctx.lineTo(px, py); else { ctx.moveTo(px, py); started = true; }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8. Glowing Ember-Orange Swing-High Liquidity Orbs (Exact signature from reference!)
+    if (vis.length >= 12) {
+      const peaks = [];
+      const win = Math.max(3, Math.min(6, Math.floor(vis.length / 14)));
+      for (let i = win; i < vis.length - 2; i++) {
+        let isPeak = true;
+        for (let j = i - win; j <= Math.min(vis.length - 1, i + win); j++) {
+          if (j !== i && vis[j].h >= vis[i].h) { isPeak = false; break; }
+        }
+        if (isPeak) peaks.push(vis[i]);
+      }
+      peaks.sort((a, b) => b.h - a.h);
+      const topPeaks = [];
+      for (const pk of peaks) {
+        if (topPeaks.every((t) => Math.abs(xKey(t.k) - xKey(pk.k)) > 48)) topPeaks.push(pk);
+        if (topPeaks.length >= 2) break;
+      }
+      topPeaks.forEach((pk) => {
+        const px = Math.round(xKey(pk.k));
+        const py = Math.max(plotT + 12, Math.round(y(pk.h)) - 11);
+        // Tiny dotted stem
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 110, 56, 0.55)';
+        ctx.setLineDash([1, 2]);
+        ctx.beginPath(); ctx.moveTo(px + 0.5, py + 4); ctx.lineTo(px + 0.5, Math.round(y(pk.h)) - 1); ctx.stroke();
+        ctx.restore();
+        // Radial ember halo
+        const grd = ctx.createRadialGradient(px, py, 0.5, px, py, 12);
+        grd.addColorStop(0, 'rgba(255, 240, 224, 1)');
+        grd.addColorStop(0.24, 'rgba(255, 106, 52, 0.92)');
+        grd.addColorStop(0.55, 'rgba(225, 29, 72, 0.34)');
+        grd.addColorStop(1, 'rgba(225, 29, 72, 0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff0e2';
+        ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // User line drawings & trade markers
+    drawings.forEach((d) => { if (!BOXES.has(d.type)) shape(d, L, d === sel ? 'sel' : ''); });
+    if (draft && !BOXES.has(draft.type)) shape(draft, L, 'draft');
+
+    (acct.marks[selected] || []).forEach((m) => {
+      const px = xT(m.t); const py = y(m.price);
+      if (px < plotL - 10 || px > plotR + 10) return;
+      ctx.fillStyle = m.side === 'buy' ? '#ffffff' : '#ff5a36';
+      ctx.beginPath();
+      if (m.side === 'buy') { ctx.moveTo(px, py + 5); ctx.lineTo(px - 5, py + 13); ctx.lineTo(px + 5, py + 13); }
+      else { ctx.moveTo(px, py - 5); ctx.lineTo(px - 5, py - 13); ctx.lineTo(px + 5, py - 13); }
+      ctx.closePath(); ctx.fill();
+    });
+    ctx.restore();
+
+    // 9. Right-axis boxed key level tags (Solid white = live price, 1px white-outlined black = key levels!)
+    const boxedTag = (price, solid, strokeCol, text) => {
+      const yy = Math.round(y(price));
+      if (yy < plotT - 8 || yy > priceB + 8) return;
+      if (solid) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(plotR + 3, yy - 9, AXIS_W - 6, 18);
+        ctx.fillStyle = '#000000';
+      } else {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(plotR + 3, yy - 9, AXIS_W - 6, 18);
+        ctx.strokeStyle = strokeCol || '#ffffff';
+        ctx.strokeRect(plotR + 3.5, yy - 8.5, AXIS_W - 7, 17);
+        ctx.fillStyle = strokeCol || '#ffffff';
+      }
+      ctx.textAlign = 'left';
+      ctx.fillText(text || fmt(price), plotR + 8, yy + 0.5);
+    };
+    const hline = (price, color, dash, label) => {
+      const yy = Math.round(y(price)) + 0.5;
+      if (yy < plotT || yy > priceB) return;
+      ctx.save(); ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(plotL, yy); ctx.lineTo(plotR, yy); ctx.stroke(); ctx.restore();
+      if (label) { ctx.fillStyle = color; ctx.textAlign = 'right'; ctx.fillText(label, plotR - 8, yy - 9); }
+    };
+
+    // Outlined key structure high & low boxes on the right axis (like 158.016 & 157.461 in reference!)
+    const liveY = y(g.price);
+    if (structHi !== null && Math.abs(y(structHi) - liveY) > 22) boxedTag(structHi, false, 'rgba(255,255,255,0.88)');
+    if (structLo !== null && Math.abs(y(structLo) - liveY) > 22) boxedTag(structLo, false, 'rgba(255,255,255,0.88)');
+
+    drawings.concat(draft ? [draft] : []).forEach((d) => {
+      if (d.type === 'hline') boxedTag(d.p, false, '#ff6e3a');
+      else if (d.type === 'vline') {
+        const xx = xT(d.t);
+        if (xx < plotL || xx > plotR) return;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(xx - 26, plotB + 2, 52, TIME_H - 4);
+        ctx.fillStyle = '#000000'; ctx.textAlign = 'center'; ctx.fillText(clockOf(d.t), xx, plotB + TIME_H / 2);
+      }
+    });
+    if (sel && drawings.includes(sel)) {
+      handlesOf(sel, L).forEach(([hx, hy]) => {
+        ctx.fillStyle = '#000000'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+        ctx.fillRect(hx - 4, hy - 4, 8, 8); ctx.strokeRect(hx - 4, hy - 4, 8, 8);
+        ctx.lineWidth = 1;
+      });
+    }
+    const pos = acct.positions[selected];
+    if (pos) {
+      const pl = pos.qty * (markOf(selected, pos.qty) - pos.avg);
+      const col = pos.qty > 0 ? '#ffffff' : '#ff5a36';
+      hline(pos.avg, col, [5, 4], `${pos.qty > 0 ? 'LONG' : 'SHORT'} ${Math.abs(pos.qty)} @ ${fmt(pos.avg)}  ${signed(pl)}`);
+      boxedTag(pos.avg, false, col);
+    }
+    const last = vis[vis.length - 1];
+    if (last && offset < 1) {
+      hline(g.price, 'rgba(255,255,255,0.45)', [2, 3], '');
+      boxedTag(g.price, true);
+    }
+
+    // Crosshair
+    const k = hover ? Math.floor((hover.x - plotL) / stepX) + firstKey : null;
+    if (hover && tool === 'cursor' && hover.x < plotR && hover.y > plotT && hover.y < plotB) {
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(Math.round(hover.x) + 0.5, plotT); ctx.lineTo(Math.round(hover.x) + 0.5, plotB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(plotL, Math.round(hover.y) + 0.5); ctx.lineTo(plotR, Math.round(hover.y) + 0.5); ctx.stroke();
+      ctx.restore();
+      if (hover.y < priceB) {
+        ctx.fillStyle = '#0d0c10'; ctx.fillRect(plotR + 3, hover.y - 9, AXIS_W - 6, 18);
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.strokeRect(plotR + 3.5, hover.y - 8.5, AXIS_W - 7, 17);
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText(fmt(pOf(hover.y)), plotR + 8, hover.y + 0.5);
+      }
+      ctx.fillStyle = '#0d0c10'; ctx.fillRect(hover.x - 26, plotB + 2, 52, TIME_H - 4);
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.strokeRect(hover.x - 25.5, plotB + 2.5, 51, TIME_H - 5);
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(clockOf(timeOfKey(k)), hover.x, plotB + TIME_H / 2);
+    }
+
+    const shown = (hover && tool === 'cursor' && vis.find((c) => c.k === k)) || last;
+    if (shown) {
+      const d = shown.c - shown.o;
+      const html = `O <b>${fmt(shown.o)}</b> H <b>${fmt(shown.h)}</b> L <b>${fmt(shown.l)}</b> C <b>${fmt(shown.c)}</b> <b>${signed(d)} (${pct(d / shown.o)})</b>`;
+      if (els.ohlc.innerHTML !== html) els.ohlc.innerHTML = html;
+      setDir(els.ohlc, d);
+    }
+  }
+
   function draw() {
     if (!W || !H) return;
     const L = layout();
     if (!ctx) return;
+    if (isStipple) { drawStippleChart(L); return; }
     const { g, all, vis, plotL, plotR, plotT, plotB, priceB, volH, stepX, firstKey, lo, hi, vmax, y, pOf, xKey, xT } = L;
     const drawings = acct.drawings[selected] || [];
 

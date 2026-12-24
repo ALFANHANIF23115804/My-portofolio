@@ -3,58 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Alfan Hanif Dwi Putra — Dark Fantasy Pixelated Personal Blog, GitHub Archive, Internship Deliverables & Applied AI Chronicle." />
+    <meta name="description" content="Alfan Hanif Dwi Putra — Darkness Theme Portfolio: Selected Work, GitHub Archive, Bappeda Sleman Internship, Certificates, Experience & Stippled Trading Terminal." />
     <meta name="theme-color" content="#000000" />
-    <title>Alfan Hanif — The Chronicle</title>
+    <title>Alfan Hanif — Darkness Theme Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600&family=Silkscreen:wght@400&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="realm.css?v=4" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+    <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};var q=new URLSearchParams(location.search);if(q.get('enter')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
+    <link rel="stylesheet" href="realm.css?v=5" />
   </head>
   <body>
-    <!-- 1. INTERACTIVE WELCOME / LOADING GATE (GLSL Eclipse Shader + CV Lock) -->
+    <!-- Shared SVG Icon Sprite (Language Marks + Pixel Work Badges for AWX & Certificates) -->
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-html" viewBox="0 0 24 24"><path fill="#fff" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438z"/><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></symbol>
+      <symbol id="i-css" viewBox="0 0 24 24"><rect width="24" height="24" rx="3.84" fill="#fff"/><path fill="#663399" d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></symbol>
+      <symbol id="i-js" viewBox="0 0 24 24"><rect width="24" height="24" fill="#000"/><path fill="#F7DF1E" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></symbol>
+      <symbol id="i-sql" viewBox="0 0 24 24"><g fill="none" stroke="#4479A1" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3" fill="#4479A1" fill-opacity=".25"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></g></symbol>
+      <symbol id="i-python" viewBox="0 0 24 24"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095"/><path fill="#FFD43B" d="M18.418 6.119v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zM15.202 19.926a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
+      <symbol id="i-php" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5.6" fill="#fff"/><path fill="#777BB4" d="M7.01 10.207h-.944l-.515 2.648h.838c.556 0 .97-.105 1.242-.314.272-.21.455-.559.55-1.049.092-.47.05-.802-.124-.995-.175-.193-.523-.29-1.047-.29zM12 5.688C5.373 5.688 0 8.514 0 12s5.373 6.313 12 6.313S24 15.486 24 12c0-3.486-5.373-6.312-12-6.312zm-3.26 7.451c-.261.25-.575.438-.917.551-.336.108-.765.164-1.285.164H5.357l-.327 1.681H3.652l1.23-6.326h2.65c.797 0 1.378.209 1.744.628.366.418.476 1.002.33 1.752a2.836 2.836 0 0 1-.305.847c-.143.255-.33.49-.561.703zm4.024.715l.543-2.799c.063-.318.039-.536-.068-.651-.107-.116-.336-.174-.687-.174H11.46l-.704 3.625H9.388l1.23-6.327h1.367l-.327 1.682h1.218c.767 0 1.295.134 1.586.401s.378.7.263 1.299l-.572 2.944h-1.389zm7.597-2.265a2.782 2.782 0 0 1-.305.847c-.143.255-.33.49-.561.703a2.44 2.44 0 0 1-.917.551c-.336.108-.765.164-1.286.164h-1.18l-.327 1.682h-1.378l1.23-6.326h2.649c.797 0 1.378.209 1.744.628.366.417.477 1.001.331 1.751zM17.766 10.207h-.943l-.516 2.648h.838c.557 0 .971-.105 1.242-.314.272-.21.455-.559.551-1.049.092-.47.049-.802-.125-.995s-.524-.29-1.047-.29z"/></symbol>
+      <symbol id="i-ts" viewBox="0 0 24 24"><rect x=".5" y=".5" width="23" height="23" rx="1.1" fill="#fff"/><path fill="#3178C6" d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></symbol>
+      <symbol id="px-risol" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="7" height="1" class="pi-screen"/><rect x="8" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="1" height="1" class="pi-screen"/><rect x="2" y="2" width="4" height="1" class="pi-warm"/><rect x="6" y="2" width="2" height="1" class="pi-screen"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-screen"/><rect x="2" y="3" width="1" height="1" class="pi-warm"/><rect x="3" y="3" width="3" height="1" class="pi-accent"/><rect x="6" y="3" width="1" height="1" class="pi-warm"/><rect x="7" y="3" width="1" height="1" class="pi-screen"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="1" height="1" class="pi-screen"/><rect x="2" y="4" width="4" height="1" class="pi-warm"/><rect x="6" y="4" width="2" height="1" class="pi-screen"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="7" height="1" class="pi-screen"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="9" height="1" class="pi-dark"/><rect x="1" y="7" width="7" height="1" class="pi-metal"/><rect x="0" y="8" width="9" height="1" class="pi-metal"/></symbol>
+      <symbol id="px-getuk" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="3" y="0" width="3" height="1" class="pi-dark"/><rect x="2" y="1" width="1" height="1" class="pi-dark"/><rect x="6" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="9" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="7" height="1" class="pi-paper"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="7" height="1" class="pi-accent"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="7" height="1" class="pi-warm"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="7" height="1" class="pi-paper"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="0" y="7" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="7" height="1" class="pi-accent"/><rect x="8" y="7" width="1" height="1" class="pi-dark"/><rect x="0" y="8" width="9" height="1" class="pi-dark"/></symbol>
+      <symbol id="px-bengkel" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="1" y="1" width="7" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="7" height="1" class="pi-metal"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-metal"/><rect x="2" y="3" width="1" height="1" class="pi-accent"/><rect x="3" y="3" width="3" height="1" class="pi-metal"/><rect x="6" y="3" width="1" height="1" class="pi-warm"/><rect x="7" y="3" width="1" height="1" class="pi-metal"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="3" height="1" class="pi-accent"/><rect x="4" y="4" width="1" height="1" class="pi-metal"/><rect x="5" y="4" width="1" height="1" class="pi-warm"/><rect x="6" y="4" width="1" height="1" class="pi-metal"/><rect x="7" y="4" width="1" height="1" class="pi-warm"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="1" height="1" class="pi-metal"/><rect x="2" y="5" width="1" height="1" class="pi-accent"/><rect x="3" y="5" width="3" height="1" class="pi-metal"/><rect x="6" y="5" width="1" height="1" class="pi-warm"/><rect x="7" y="5" width="1" height="1" class="pi-metal"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="2" height="1" class="pi-metal"/><rect x="3" y="6" width="3" height="1" class="pi-dark"/><rect x="6" y="6" width="2" height="1" class="pi-metal"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="2" height="1" class="pi-dark"/><rect x="6" y="7" width="2" height="1" class="pi-dark"/></symbol>
+      <symbol id="px-cert" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="7" height="1" class="pi-paper"/><rect x="8" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="1" height="1" class="pi-paper"/><rect x="2" y="2" width="4" height="1" class="pi-ink"/><rect x="6" y="2" width="2" height="1" class="pi-paper"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="7" height="1" class="pi-paper"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="1" height="1" class="pi-paper"/><rect x="2" y="4" width="2" height="1" class="pi-ink"/><rect x="4" y="4" width="4" height="1" class="pi-paper"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="4" height="1" class="pi-paper"/><rect x="5" y="5" width="2" height="1" class="pi-warm"/><rect x="7" y="5" width="1" height="1" class="pi-paper"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="3" height="1" class="pi-paper"/><rect x="4" y="6" width="3" height="1" class="pi-warm"/><rect x="7" y="6" width="1" height="1" class="pi-paper"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="0" y="7" width="5" height="1" class="pi-dark"/><rect x="5" y="7" width="1" height="1" class="pi-warm"/><rect x="6" y="7" width="3" height="1" class="pi-dark"/><rect x="5" y="8" width="1" height="1" class="pi-warm"/></symbol>
+      <symbol id="px-code" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="1" height="1" class="pi-warm"/><rect x="2" y="1" width="1" height="1" class="pi-accent"/><rect x="3" y="1" width="1" height="1" class="pi-paper"/><rect x="4" y="1" width="5" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="8" height="1" class="pi-screen"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-screen"/><rect x="2" y="3" width="2" height="1" class="pi-accent"/><rect x="4" y="3" width="5" height="1" class="pi-screen"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="3" height="1" class="pi-screen"/><rect x="4" y="4" width="2" height="1" class="pi-paper"/><rect x="6" y="4" width="3" height="1" class="pi-screen"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="1" height="1" class="pi-screen"/><rect x="2" y="5" width="3" height="1" class="pi-accent"/><rect x="5" y="5" width="1" height="1" class="pi-screen"/><rect x="6" y="5" width="2" height="1" class="pi-paper"/><rect x="8" y="5" width="1" height="1" class="pi-screen"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="7" height="1" class="pi-screen"/><rect x="0" y="7" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="8" height="1" class="pi-screen"/><rect x="0" y="8" width="9" height="1" class="pi-dark"/></symbol>
+    </svg>
+
+    <!-- 1. INTERACTIVE WELCOME GATE (Theme Selector: Darkness vs Classic) -->
     <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
       <canvas class="gate-gl" id="gate-gl" aria-hidden="true"></canvas>
       <div class="gate-scanlines" aria-hidden="true"></div>
       <div class="gate-frame">
         <div class="gate-telemetry">
-          <span><i class="cv-dot" aria-hidden="true"></i>ECLIPSE // 01</span>
+          <span><i class="cv-dot" aria-hidden="true"></i>ECLIPSE // WELCOME</span>
           <span id="gate-coords">X:640 Y:360</span>
         </div>
         <h2 class="gate-title" id="gate-title">Alfan <em>Hanif</em></h2>
-        <p class="gate-sub">Personal Blog · GitHub Archive &amp; Applied AI</p>
+        <p class="gate-sub">Choose your visual theme · Darkness or Classic</p>
         <div class="gate-rail" aria-hidden="true"><div class="gate-fill" id="gate-fill"></div></div>
         <div class="gate-status">
           <span id="gate-step">INITIALIZING SHADER...</span>
           <span id="gate-pct">000%</span>
         </div>
-        <button class="gate-enter" id="gate-enter" type="button" disabled>LOADING...</button>
+        <div class="gate-actions">
+          <button class="gate-enter gate-enter-primary" id="gate-enter" type="button" disabled>LOADING...</button>
+          <a class="gate-enter gate-enter-classic" href="index.html">CLASSIC THEME ↗</a>
+        </div>
       </div>
     </div>
 
-    <!-- 2. COMPLETE MINIMALIST HAIRLINE HEADER -->
+    <!-- 2. COMPLETE STICKY HAIRLINE HEADER (Matches Classic Navigation + GitHub Archive) -->
     <header class="top-bar">
-      <nav class="nav-row shell" aria-label="Primary navigation">
-        <a class="brand-mark" href="#top">
+      <nav class="nav-row shell" aria-label="Main navigation">
+        <a class="brand-mark" href="#top" aria-label="Alfan Hanif Dwi Putra, back to top">
           <strong>Alfan Hanif</strong>
-          <span>CHRONICLE</span>
+          <span>DARKNESS</span>
         </a>
 
         <div class="nav-links" id="nav-links">
-          <a href="#journal">Journal</a>
-          <a href="#builds">Projects</a>
+          <a href="profile.html">Profile</a>
+          <a href="#work">Selected work</a>
           <a href="#github">GitHub</a>
           <a href="#videos">Videos</a>
           <a href="#internship">Internship</a>
-          <a href="#experience">Experience</a>
           <a href="#certificates">Certificates</a>
+          <a href="#experience">Experience</a>
+          <a href="#play">Play</a>
           <a href="#contact">Contact</a>
-          <a href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">CV ↓</a>
           <a class="nav-alt" href="index.html">Classic ↗</a>
+          <a href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" data-cv aria-haspopup="dialog">CV ↓</a>
         </div>
 
         <div class="nav-controls">
-          <button class="hud-btn" id="replay-gate" type="button" title="Replay Eclipse Gate">GATE</button>
+          <button class="hud-btn" id="replay-gate" type="button" title="Open Welcome Theme Chooser">GATE</button>
           <button class="hud-btn menu-btn" id="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">≡</button>
         </div>
       </nav>
@@ -68,19 +89,20 @@
         <div class="hero-fade" aria-hidden="true"></div>
 
         <div class="hero-top-meta shell">
-          <span><i class="cv-dot" aria-hidden="true"></i>ENTITY LOCKED · <b>TAP SKY TO PULSE</b></span>
+          <span><i class="cv-dot" aria-hidden="true"></i>DARKNESS EDITION · <b>TAP SKY TO PULSE</b></span>
           <span id="hero-coords">X: 000  Y: 000</span>
         </div>
 
         <div class="hero-bottom shell">
           <div class="hero-copy">
-            <p class="hero-kicker">VOL. 02 // YOGYAKARTA, INDONESIA · GITHUB: ALFANHANIF23115804</p>
+            <button class="welcome-back-btn" id="replay-gate-hero" type="button"><span aria-hidden="true">↺</span> Back to welcome · Switch Theme</button>
+            <p class="hero-kicker">INFORMATICS STUDENT · DESIGNER · BUILDER · YOGYAKARTA</p>
             <h1 id="hero-title">Making digital work<br />feel <em>inevitable.</em></h1>
-            <p class="hero-lede">Personal blog and complete GitHub archive of <strong>Alfan Hanif Dwi Putra</strong> — Informatics student at Universitas AMIKOM Yogyakarta building full-stack web systems, visual interfaces, and verified AI models.</p>
+            <p class="hero-lede">I’m Alfan — I blend interface design, visual identity, and AI experiments to turn rough ideas into clear, memorable experiences.</p>
             <div class="btn-row">
-              <a class="cta cta-solid" href="#journal">Read Field Notes <span>↓</span></a>
-              <a class="cta" href="#github">GitHub Archive <span>↓</span></a>
-              <a class="cta" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">Curriculum Vitae <span>↓</span></a>
+              <a class="cta cta-solid" href="#work">Explore selected work <span>↗</span></a>
+              <a class="cta" href="#play">Trade my work <span>↓</span></a>
+              <a class="cta" href="#contact">Start a conversation <span>→</span></a>
             </div>
           </div>
 
@@ -105,20 +127,20 @@
         </div>
       </div>
 
-      <!-- 4. BLOCK 01 — PERSONAL BLOG + INTERACTIVE 1-BIT / PHOSPHOR PORTRAIT -->
-      <section class="section shell" id="journal" aria-labelledby="journal-title">
+      <!-- 01 / ABOUT + INTERACTIVE 1-BIT / PHOSPHOR PORTRAIT + CLASSIC HIGHLIGHTS -->
+      <section class="section shell" id="about" aria-labelledby="about-title">
         <div class="sec-head">
           <div>
-            <p class="sec-label">01 // PERSONAL JOURNAL</p>
-            <h2 id="journal-title">Field notes &amp;<br /><em>observations.</em></h2>
+            <p class="sec-label">01 // THE PERSON BEHIND THE PIXELS</p>
+            <h2 id="about-title">Designing for<br /><em>people &amp; process.</em></h2>
           </div>
-          <p class="sec-desc">Focused writing on building practical software for small businesses, documenting public-sector innovation, and auditing ML datasets honestly. Move across the portrait to scan between 1-bit stipple and CRT phosphor.</p>
+          <p class="sec-desc">Same portfolio content and structure as Classic — reimagined inside the Darkness visual system. Move across the portrait to scan between 1-bit stipple and CRT phosphor.</p>
         </div>
 
-        <div class="journal-layout">
+        <div class="about-layout">
           <aside class="portrait-stage" aria-label="Interactive 1-bit stipple and CRT phosphor portrait">
             <div class="portrait-bar">
-              <span>PLATE 01 // ALFAN</span>
+              <span>PLATE 01 // ALFAN HANIF</span>
               <span id="portrait-coords">X:270 Y:302</span>
             </div>
             <div class="portrait-canvas-box">
@@ -134,137 +156,124 @@
             </div>
           </aside>
 
-          <div class="entry-list">
-            <article class="entry-item">
-              <div class="entry-meta"><b>NOTE 01 // ORIGIN</b><span>2021–2026 · 2 MIN READ</span></div>
-              <h3>From the Coffee Bar to the Code Editor</h3>
-              <p class="entry-excerpt">Two years behind the espresso bar at Garasi Kopi and Coffeeshop AADK taught me to design around speed, clarity, and daily business reality.</p>
-              <button class="entry-read" type="button" data-open-article="origin">Read Note →</button>
-            </article>
+          <div class="about-copy-col">
+            <p class="about-lead">I’m a web developer with a background in customer service, UI/UX design, and full-stack development.</p>
+            <p class="about-body">I design, build, and maintain integrated websites for SMEs and retail businesses — from responsive interfaces and inventory systems to cash-flow tracking and digital payment integrations.</p>
+            <blockquote class="about-quote"><span>↳</span> Technology should make the next step feel obvious.</blockquote>
 
-            <article class="entry-item">
-              <div class="entry-meta"><b>NOTE 02 // SHIPPING</b><span>2025–2026 · 3 MIN READ</span></div>
-              <h3>Why Owners Shouldn’t Enter Income by Hand</h3>
-              <p class="entry-excerpt">Lessons from shipping Bengkel Gamer, Getuk Gondok Hj. Sri Rahayu, and Risol Primadona — unifying stock, orders, and Excel recaps.</p>
-              <button class="entry-read" type="button" data-open-article="shipping">Read Note →</button>
-            </article>
+            <a class="profile-link-box" href="profile.html">
+              <img src="profile-photo-web.jpg" loading="lazy" alt="Alfan Hanif Dwi Putra" />
+              <div>
+                <strong>Read my full profile</strong>
+                <span>Story, journey, research and how I work</span>
+              </div>
+              <span class="profile-link-arrow" aria-hidden="true">→</span>
+            </a>
 
-            <article class="entry-item">
-              <div class="entry-meta"><b>NOTE 03 // PUBLIC SECTOR</b><span>AUG–SEP 2026 · 2 MIN READ</span></div>
-              <h3>60 Days Inside Regional Innovation at Bappeda Sleman</h3>
-              <p class="entry-excerpt">Producing 22+ innovation videos, 9 Kreanova Sembada banners, and 4 RKA-SKPD 2026 budget recaps inside Sleman’s planning agency.</p>
-              <button class="entry-read" type="button" data-open-article="bappeda">Read Note →</button>
-            </article>
-
-            <article class="entry-item">
-              <div class="entry-meta"><b>NOTE 04 // APPLIED AI</b><span>2025–2026 · 3 MIN READ</span></div>
-              <h3>Audit the Data Before Trusting 96.9% Accuracy</h3>
-              <p class="entry-excerpt">Why SHA-256 deduplication in my EdgeNeXt brain MRI thesis matters just as much as diagnosing overfitting in a 20-class Batik CNN.</p>
-              <button class="entry-read" type="button" data-open-article="ai">Read Note →</button>
-            </article>
+            <div class="numbers-grid" aria-label="Selected highlights">
+              <a class="num-card" href="#work" data-filter-link="web">
+                <span class="num-val">03</span>
+                <span class="num-lbl">web builds<br />for local businesses</span>
+                <span class="num-arr" aria-hidden="true">↗</span>
+              </a>
+              <a class="num-card num-card-accent" href="#experience">
+                <span class="num-val">06</span>
+                <span class="num-lbl">roles across tech,<br />public sector &amp; hospitality</span>
+                <span class="num-arr" aria-hidden="true">↗</span>
+              </a>
+              <a class="num-card" href="#skills">
+                <span class="num-val">11</span>
+                <span class="num-lbl">core skills<br />in the toolkit</span>
+                <span class="num-arr" aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 5. BLOCK 02 — SELECTED CLIENT BUILDS & DEPLOYED WEB APPS -->
-      <section class="section shell" id="builds" aria-labelledby="builds-title">
+      <!-- 02 / SELECTED WORK (EXACT CLASSIC LOGOS & 2-COLUMN LAYOUT — DARKNESS THEME) -->
+      <section class="section shell" id="work" aria-labelledby="work-title">
         <div class="sec-head">
           <div>
-            <p class="sec-label">02 // SELECTED PROJECTS</p>
-            <h2 id="builds-title">Web systems &amp;<br /><em>live applications.</em></h2>
+            <p class="sec-label">02 // SELECTED WORK</p>
+            <h2 id="work-title">Websites that make<br /><em>work flow better.</em></h2>
           </div>
-          <p class="sec-desc">End-to-end client websites for local businesses plus personal full-stack TypeScript web apps deployed live on Vercel &amp; GitHub Pages.</p>
+          <p class="sec-desc">From souvenir shops to gaming workshops, I build interfaces that make everyday operations clearer. Open any card to see the details.</p>
         </div>
 
-        <div class="editorial-grid">
-          <article class="work-card">
-            <div class="media-box" data-gal="bengkel" data-idx="0" role="button" tabindex="0" aria-label="Inspect Bengkel Gamer screenshots">
-              <img src="Gambar/Screenshot 2026-07-31 215621.png" loading="lazy" alt="Bengkel Gamer Dashboard" />
-              <span class="media-tag">FULL-STACK · 05 SCREENS</span>
+        <div class="tab-bar" role="tablist" aria-label="Filter projects">
+          <button class="pill is-active" type="button" data-filter="all" role="tab" aria-selected="true">All work <span>04</span></button>
+          <button class="pill" type="button" data-filter="web" role="tab" aria-selected="false">Web builds <span>03</span></button>
+          <button class="pill" type="button" data-filter="experience" role="tab" aria-selected="false">Experience <span>01</span></button>
+        </div>
+
+        <div class="project-grid" id="project-grid">
+          <article class="project-card" data-category="web" data-open-project="getuk" tabindex="0" role="button" aria-label="Open Getuk Gondok project">
+            <div class="project-art art-getuk">
+              <img class="getuk-photo" src="getuk-gondok.jpg" loading="lazy" alt="Getuk Gondok logo with colourful getuk" />
+              <span class="getuk-photo-chip">GETUK GONDOK / ORIGINAL MARK</span>
+              <span class="art-caption">FRONT-END / 2026</span>
+              <span class="art-count">8 screenshots</span>
             </div>
-            <div class="work-body">
-              <div class="work-meta"><span>01 / Client Build</span><span>Aug–Sep 2026</span></div>
-              <h3>Bengkel Gamer</h3>
-              <p>Workshop &amp; gear retail platform with live stock valuation, cash-flow ledger, staff payroll &amp; one-click Excel recaps.</p>
-              <div class="work-foot">
-                <button class="text-act" type="button" data-gal="bengkel">Inspect Screens ↗</button>
-              </div>
-            </div>
+            <div class="project-meta"><span>01 — Front-end developer</span><span>Jun–Jul 2026</span></div>
+            <h3>Getuk <em>Gondok</em></h3>
+            <p>Responsive souvenir e-commerce UI with catalog filters, a shopping cart, pickup location choice, and a direct order flow.</p>
+            <span class="card-action">View project &amp; screenshots <span>↗</span></span>
           </article>
 
-          <article class="work-card">
-            <div class="media-box" data-gal="getuk" data-idx="0" role="button" tabindex="0" aria-label="Inspect Getuk Gondok screenshots">
-              <img src="Gambar2/2026-05-20.png" loading="lazy" alt="Getuk Gondok Website" />
-              <span class="media-tag">E-COMMERCE · 04 SCREENS</span>
+          <article class="project-card" data-category="web" data-open-project="bengkel" tabindex="0" role="button" aria-label="Open Bengkel Gamer project">
+            <div class="project-art art-sentiment">
+              <img class="project-photo" src="WhatsApp Image 2026-11-13 at 04.18.16.jpeg" loading="lazy" alt="Bengkel Gamer dashboard" />
+              <div class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="art-chip">FULL STACK</div>
+              <div class="art-word">bengkel<br /><span>gamer.</span></div>
+              <span class="art-caption">SYSTEMS / 2026</span>
+              <span class="art-count">6 screenshots</span>
             </div>
-            <div class="work-body">
-              <div class="work-meta"><span>02 / Client Build</span><span>Jun–Jul 2026</span></div>
-              <h3>Getuk Gondok</h3>
-              <p>Responsive Magelang souvenir storefront with 8-category filtering, automated cart totals, pickup choice &amp; WhatsApp orders.</p>
-              <div class="work-foot">
-                <button class="text-act" type="button" data-gal="getuk">Inspect Screens ↗</button>
-              </div>
-            </div>
+            <div class="project-meta"><span>02 — Full-stack developer</span><span>Aug–Sep 2026</span></div>
+            <h3>Bengkel <em>Gamer</em></h3>
+            <p>Full-stack website and database architecture for workshop operations, gear sales, real-time stock, finances, and payroll.</p>
+            <span class="card-action">View project &amp; screenshots <span>↗</span></span>
           </article>
 
-          <article class="work-card">
-            <div class="media-box" data-mp4="assets/web-risol-primadona.mp4" data-poster="risol-primadona.jpeg" role="button" tabindex="0" aria-label="Play Risol Primadona demo video">
-              <img src="risol-primadona.jpeg" loading="lazy" alt="Risol Primadona Demo Video" />
-              <span class="media-tag">DEMO VIDEO · MP4</span>
-              <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
+          <article class="project-card" data-category="web" data-open-project="risol" tabindex="0" role="button" aria-label="Open Risol Primadona project">
+            <div class="project-art art-risol">
+              <img class="project-photo" src="risol-primadona.jpeg" loading="lazy" alt="Risol Primadona logo" />
+              <span class="project-photo-chip">RISOL PRIMADONA / DEMO VIDEO</span>
+              <span class="art-caption">FRONT-END / 2025</span>
+              <span class="art-count">2 screenshots</span>
             </div>
-            <div class="work-body">
-              <div class="work-meta"><span>03 / Client Build</span><span>May–Jun 2025</span></div>
-              <h3>Risol Primadona</h3>
-              <p>Culinary sales website featuring product inventory tracking, daily financial recaps &amp; streamlined ordering flow.</p>
-              <div class="work-foot">
-                <button class="text-act" type="button" data-gal="risol">Lightbox ↗</button>
-                <a class="text-act" href="https://github.com/ALFANHANIF23115804/Web-Risol-Primadona" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-              </div>
+            <div class="project-meta"><span>03 — Front-end developer</span><span>May–Jun 2025</span></div>
+            <h3>Risol <em>Primadona</em></h3>
+            <p>Sales website for a snack business with inventory tracking, daily financial recaps, and end-user payment flow.</p>
+            <span class="card-action">Watch demo video &amp; notes <span>▶</span></span>
+          </article>
+
+          <article class="project-card" data-category="experience" data-open-project="coffee" tabindex="0" role="button" aria-label="Open coffee shop experience notes">
+            <div class="project-art art-mausta">
+              <img class="project-photo" src="garasi-kopi.jpeg" loading="lazy" alt="Garasi Kopi logo" />
+              <span class="project-photo-chip">GARASI KOPI / ORIGINAL MARK</span>
+              <span class="art-caption">HOSPITALITY / 2021–22</span>
+              <span class="art-count">2 photos</span>
             </div>
+            <div class="project-meta"><span>04 — Barista</span><span>2021–22</span></div>
+            <h3>Garasi <em>Kopi</em></h3>
+            <p>Customer service, raw-material inventory, espresso calibration, cashier operations, and daily sales support.</p>
+            <span class="card-action">Open experience notes <span>↗</span></span>
           </article>
         </div>
 
-        <!-- Live Deployed Personal Apps from GitHub -->
-        <div class="sub-head" style="margin-top: 44px;">
-          <span>DEPLOYED PERSONAL APPS (VERCEL &amp; GITHUB PAGES)</span>
-          <a class="text-act" href="https://github.com/ALFANHANIF23115804?tab=repositories" target="_blank" rel="noopener noreferrer">All Repositories ↗</a>
-        </div>
-        <div class="rka-list">
-          <div class="rka-row">
-            <div><h4>To-Do Full-Stack App</h4><p>React 19, TypeScript, Supabase Auth &amp; PostgreSQL database with 3 priority levels, due dates, and date filtering.</p></div>
-            <div class="rka-val">TypeScript · Supabase · Vercel</div>
-            <div class="rka-links">
-              <a class="text-act" href="https://todo-silk-zeta-82.vercel.app" target="_blank" rel="noopener noreferrer">Live App ↗</a>
-              <a class="text-act" href="https://github.com/ALFANHANIF23115804/todo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            </div>
-          </div>
-          <div class="rka-row">
-            <div><h4>Vibe-Coding Platform</h4><p>Interactive TypeScript web application engineered and deployed live on Vercel.</p></div>
-            <div class="rka-val">TypeScript · Vercel</div>
-            <div class="rka-links">
-              <a class="text-act" href="https://vibe-coding-platform-kappa-tawny-38.vercel.app" target="_blank" rel="noopener noreferrer">Live App ↗</a>
-            </div>
-          </div>
-          <div class="rka-row">
-            <div><h4>My-portofolio (Dual-Edition Site)</h4><p>Classic interactive portfolio + this WebGL GLSL Dark Fantasy Pixelated Chronicle hosted on GitHub Pages.</p></div>
-            <div class="rka-val">HTML · CSS · JS · WebGL</div>
-            <div class="rka-links">
-              <a class="text-act" href="index.html">Classic UI ↗</a>
-              <a class="text-act" href="https://github.com/ALFANHANIF23115804/My-portofolio" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            </div>
-          </div>
-        </div>
+        <p class="work-footnote"><i aria-hidden="true"></i> <a href="profile.html#research">More code and research on my profile →</a></p>
       </section>
 
-      <!-- 6. BLOCK 03 — COMPLETE GITHUB REPOSITORY ARCHIVE -->
+      <!-- 02.2 / COMPLETE GITHUB REPOSITORY ARCHIVE & DEPLOYED APPS -->
       <section class="section shell" id="github" aria-labelledby="gh-title">
         <div class="sec-head">
           <div>
-            <p class="sec-label">03 // GITHUB REPOSITORY ARCHIVE</p>
+            <p class="sec-label">02.2 // GITHUB REPOSITORY ARCHIVE</p>
             <h2 id="gh-title">Open source,<br /><em>AI &amp; engineering.</em></h2>
           </div>
-          <p class="sec-desc">Synced directly with <a href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer" style="color:var(--ink);">github.com/ALFANHANIF23115804</a> — thesis models, multi-agentic AI, computer vision, big data scrapers, web builds, and PHP/SQL coursework.</p>
+          <p class="sec-desc">Synced directly with <a href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer" style="color:var(--ink);">github.com/ALFANHANIF23115804</a> — thesis models, multi-agentic AI, computer vision, big data scrapers, Vercel web apps, and PHP/SQL coursework.</p>
         </div>
 
         <div class="tab-bar" role="tablist" aria-label="Filter GitHub repositories">
@@ -282,84 +291,78 @@
             <p>EdgeNeXt on 6,000 BRISC2025 MRI images (4 classes, 1,000 test set), SHA-256 hash-audited against leakage.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/Final_skripsi" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="ai">
             <div><small>AI AGENTS · LANGGRAPH + CHROMADB</small><h3>Multi-Agentic Sales Model (Pempek)</h3></div>
             <div class="ledger-metric">5 AI Agents · 11 Tools · 25 RAG Docs</div>
             <p>Autonomous sales management chatbot for Pempek Banyuwangi with Gemini API, 18-product RAG &amp; Excel order export.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/IMPLEMENTASI-MULTI-AGENTIC-MODEL-PADA-MANAJEMEN-PENJUALAN-PEMPEK-BANYUWANGI" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="ai">
             <div><small>COMPUTER VISION · TENSORFLOW</small><h3>PlantVillage (MobileNetV2 + CBAM)</h3></div>
             <div class="ledger-metric">38 Classes · 80/20 · 224×224px</div>
             <p>Leaf disease classifier with MobileNetV2 (100 frozen layers), Channel &amp; Spatial Attention, research diagram &amp; auto-watering.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/PROJECT-UTS-DATA-MINING_PLANVILLAGE" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="ai">
             <div><small>BIG DATA MINING · JUPYTER</small><h3>Telco Customer Churn Prediction</h3></div>
             <div class="ledger-metric">78.61% Acc · Silhouette 0.45 · 0.78 F1</div>
             <p>Hybrid K-Means (3 clusters) + Random Forest (100 trees) trained on 7,032 customers (5,625 train / 1,407 test).</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/UAS-BigDataMining-Telco-Churn-Prediction_Alfan-Hanif-Dwi-Putra_23.11.5804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="ai">
             <div><small>NLP RESEARCH · PYTHON (PRIVATE)</small><h3>riset-emotion-prompt</h3></div>
             <div class="ledger-metric">Text &amp; Voice Sentiment Analysis</div>
             <p>Research studying how conversational AI detects human emotional states (upset/happy) from chat text and voice prompts.</p>
             <span class="text-act" style="color:var(--dim);cursor:default;">Private Research</span>
           </div>
-
           <div class="ledger-row" data-gh-cat="scraping">
             <div><small>DATA PIPELINE · API V3 + BS4</small><h3>BigData-Scraping-YouTube-YahooFinance</h3></div>
             <div class="ledger-metric">12,156 YT Comments · 7,250 Stock Rows</div>
             <p>YouTube Data API v3 paginated scraper &amp; Yahoo Finance OHLCV scraper across 29 US tech tickers (Apr 2024–Apr 2025) + 21-slide PDF.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/BigData-Scraping-YouTube-YahooFinance" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="scraping">
             <div><small>DATA PIPELINE · PRAW + PANDAS</small><h3>Scraping-Data-Reddit</h3></div>
             <div class="ledger-metric">Up to 5,000 r/indonesia Comments</div>
             <p>Automated Reddit hot-post comment scraper sorted by post title &amp; upvote score exported to UTF-8 CSV with env-var credentials.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/Scraping-Data-Reddit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="web">
             <div><small>CLIENT WEBSITE · JAVASCRIPT</small><h3>Web-Risol-Primadona</h3></div>
             <div class="ledger-metric">Inventory · Financial Recap · Demo MP4</div>
             <p>Front-end culinary sales website engineered for brand conversion, product inventory tracking &amp; streamlined ordering.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/Web-Risol-Primadona" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="web">
             <div><small>FULL-STACK · TYPESCRIPT + SUPABASE</small><h3>todo (Deployed on Vercel)</h3></div>
             <div class="ledger-metric">React 19 · PostgreSQL · Live App</div>
             <p>Task manager with Supabase sign-in, PostgreSQL storage, 3 priority levels, due dates, and date filters.</p>
-            <a class="text-act" href="https://github.com/ALFANHANIF23115804/todo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <div class="rka-links">
+              <a class="text-act" href="https://todo-silk-zeta-82.vercel.app" target="_blank" rel="noopener noreferrer">Live ↗</a>
+              <a class="text-act" href="https://github.com/ALFANHANIF23115804/todo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
           </div>
-
           <div class="ledger-row" data-gh-cat="web">
-            <div><small>GITHUB PROFILE · SVG + MARKDOWN</small><h3>ALFANHANIF23115804 (Profile README)</h3></div>
-            <div class="ledger-metric">Custom SVG Banner · $ pfetch Terminal</div>
-            <p>Custom GitHub profile showcase featuring a 3D isometric voxel SVG banner, terminal dashboard, and pinned stack.</p>
-            <a class="text-act" href="https://github.com/ALFANHANIF23115804/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <div><small>VERCEL &amp; GITHUB PROFILE</small><h3>Vibe-Coding Platform &amp; Profile README</h3></div>
+            <div class="ledger-metric">TypeScript Vercel · Custom SVG Banner</div>
+            <p>Interactive TypeScript platform deployed on Vercel alongside custom isometric voxel SVG GitHub profile showcase.</p>
+            <div class="rka-links">
+              <a class="text-act" href="https://vibe-coding-platform-kappa-tawny-38.vercel.app" target="_blank" rel="noopener noreferrer">Live ↗</a>
+              <a class="text-act" href="https://github.com/ALFANHANIF23115804/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
           </div>
-
           <div class="ledger-row" data-gh-cat="systems">
             <div><small>WEB BACKEND · PHP</small><h3>pemweb9</h3></div>
             <div class="ledger-metric">Server-Side PHP Coursework</div>
             <p>Dynamic server-side web programming implementation built with PHP and structured form/database workflows.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/pemweb9" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="systems">
             <div><small>DATABASE · PHP + SQL</small><h3>latihan-sql10</h3></div>
             <div class="ledger-metric">Relational SQL Queries &amp; CRUD</div>
             <p>Relational SQL database integration exercises connecting PHP backend logic to structured database tables.</p>
             <a class="text-act" href="https://github.com/ALFANHANIF23115804/latihan-sql10" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
-
           <div class="ledger-row" data-gh-cat="systems">
             <div><small>DESKTOP / C# · JUPYTER</small><h3>Calcualtor-App</h3></div>
             <div class="ledger-metric">C# Arithmetic Application</div>
@@ -369,367 +372,622 @@
         </div>
       </section>
 
-      <!-- 7. BLOCK 04 — YOUTUBE VIDEO PROJECTS -->
-      <section class="section shell" id="videos" aria-labelledby="vid-title">
+      <!-- 02.5 / VIDEO PROJECTS (Matches Classic) -->
+      <section class="section shell" id="videos" aria-labelledby="videos-title">
         <div class="sec-head">
           <div>
-            <p class="sec-label">04 // VIDEO PROJECTS</p>
-            <h2 id="vid-title">Technical talks &amp;<br /><em>walkthroughs.</em></h2>
+            <p class="sec-label">02.5 // VIDEO PROJECT</p>
+            <h2 id="videos-title">Explaining AI,<br /><em>data &amp; systems.</em></h2>
           </div>
-          <p class="sec-desc">YouTube presentations walking through CNN architectures, hybrid K-Means + Random Forest churn modeling, and Smart Office IoT sensor analytics.</p>
+          <p class="sec-desc">YouTube presentations where I walk through Convolutional Neural Networks (CNN), hybrid machine learning pipelines, and IoT data analysis.</p>
         </div>
 
         <div class="editorial-grid">
           <article class="work-card">
-            <div class="media-box" data-yt="ERaFpnF5Z5I" data-title="Telco Churn Hybrid K-Means + RF" role="button" tabindex="0">
-              <img src="https://i.ytimg.com/vi/ERaFpnF5Z5I/hqdefault.jpg" loading="lazy" alt="Telco Churn" />
-              <span class="media-tag">78.61% ACC · SILHOUETTE 0.45</span>
+            <div class="media-box" data-yt="gmwePbfmaU0" data-title="Klasifikasi Motif Batik Menggunakan CNN" role="button" tabindex="0">
+              <img src="https://i.ytimg.com/vi/gmwePbfmaU0/hqdefault.jpg" loading="lazy" alt="Thumbnail: Klasifikasi Motif Batik Menggunakan CNN" />
+              <span class="media-tag">DEEP LEARNING / CNN</span>
               <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
             </div>
             <div class="work-body">
-              <h3>Telco Churn (K-Means + RF)</h3>
-              <p>7,032 customers (5,625 train / 1,407 test), 0.78 weighted F1 &amp; 0.86 non-churn F1.</p>
+              <div class="work-meta"><span>01 — Computer Vision</span><span>CNN Architecture</span></div>
+              <h3>Klasifikasi Motif Batik <em>(CNN)</em></h3>
+              <p>Walkthrough of classifying Indonesian Batik motifs using Convolutional Neural Networks — architecture, feature extraction, and evaluation.</p>
               <div class="work-foot">
-                <a class="text-act" href="https://youtu.be/ERaFpnF5Z5I" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
-                <a class="text-act" href="https://github.com/ALFANHANIF23115804/UAS-BigDataMining-Telco-Churn-Prediction_Alfan-Hanif-Dwi-Putra_23.11.5804" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                <button class="text-act" type="button" data-yt-trigger>Play in page ▶</button>
+                <a class="text-act" href="https://youtu.be/gmwePbfmaU0" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
               </div>
             </div>
           </article>
 
           <article class="work-card">
-            <div class="media-box" data-yt="gmwePbfmaU0" data-title="Batik Motif CNN" role="button" tabindex="0">
-              <img src="https://i.ytimg.com/vi/gmwePbfmaU0/hqdefault.jpg" loading="lazy" alt="Batik CNN" />
-              <span class="media-tag">20 CLASSES · 50 EPOCHS</span>
+            <div class="media-box" data-yt="ERaFpnF5Z5I" data-title="Prediksi Churn Pelanggan Telco Hybrid K-Means dan Random Forest" role="button" tabindex="0">
+              <img src="https://i.ytimg.com/vi/ERaFpnF5Z5I/hqdefault.jpg" loading="lazy" alt="Thumbnail: Prediksi Churn Pelanggan Telco" />
+              <span class="media-tag">BIG DATA MINING / ML</span>
               <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
             </div>
             <div class="work-body">
-              <h3>Batik Motif CNN</h3>
-              <p>150×150px Sequential CNN (~83% train vs. 15.50% test; 33.33% 3-image demo) with confusion-matrix diagnosis.</p>
-              <div class="work-foot"><a class="text-act" href="https://youtu.be/gmwePbfmaU0" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>
+              <div class="work-meta"><span>02 — Machine Learning</span><span>K-Means + Random Forest</span></div>
+              <h3>Telco Churn <em>Prediction</em></h3>
+              <p>Explaining a hybrid K-Means Clustering and Random Forest pipeline for predicting telecom customer churn (78.61% acc, 7,032 customers).</p>
+              <div class="work-foot">
+                <button class="text-act" type="button" data-yt-trigger>Play in page ▶</button>
+                <a class="text-act" href="https://youtu.be/ERaFpnF5Z5I" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              </div>
             </div>
           </article>
 
           <article class="work-card">
-            <div class="media-box" data-yt="98flvIQzLcI" data-title="Smart Office IoT Analysis" role="button" tabindex="0">
-              <img src="https://i.ytimg.com/vi/98flvIQzLcI/hqdefault.jpg" loading="lazy" alt="Smart Office IoT" />
-              <span class="media-tag">PEARSON 0.604 · 30 SENSORS</span>
+            <div class="media-box" data-yt="98flvIQzLcI" data-title="Analisa Data Smart Office IoT Universitas Amikom Yogyakarta" role="button" tabindex="0">
+              <img src="https://i.ytimg.com/vi/98flvIQzLcI/hqdefault.jpg" loading="lazy" alt="Thumbnail: Analisa Data Smart Office IoT" />
+              <span class="media-tag">IOT / DATA ANALYTICS</span>
               <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
             </div>
             <div class="work-body">
-              <h3>Smart Office IoT Analysis</h3>
-              <p>Room-A sensor insights (mean 5.03 occupancy, 25.40°C, 530 lux), peak 10:00–11:00 &amp; static lighting energy findings.</p>
-              <div class="work-foot"><a class="text-act" href="https://youtu.be/98flvIQzLcI" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>
+              <div class="work-meta"><span>03 — Data Science</span><span>Smart Office IoT</span></div>
+              <h3>Smart Office IoT <em>Analysis</em></h3>
+              <p>Data analysis presentation examining Smart Office IoT sensor data (Pearson 0.604, 30 Room-A records) at Universitas Amikom Yogyakarta.</p>
+              <div class="work-foot">
+                <button class="text-act" type="button" data-yt-trigger>Play in page ▶</button>
+                <a class="text-act" href="https://youtu.be/98flvIQzLcI" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              </div>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- 8. BLOCK 05 — BAPPEDA SLEMAN INTERNSHIP ARCHIVE -->
-      <section class="section shell" id="internship" aria-labelledby="intern-title">
+      <!-- 02.8 / INTERNSHIP PROJECT (Matches Classic Bappeda Sleman Showcase) -->
+      <section class="section shell" id="internship" aria-labelledby="internship-title">
         <div class="sec-head">
           <div>
-            <p class="sec-label">05 // INTERNSHIP PROJECT · BAPPEDA KAB. SLEMAN</p>
-            <h2 id="intern-title">Public-sector<br /><em>deliverables.</em></h2>
+            <p class="sec-label">02.8 // INTERNSHIP PROJECT · BAPPEDA KAB. SLEMAN</p>
+            <h2 id="internship-title">Public-sector work at<br /><em>Bappeda Sleman.</em></h2>
           </div>
-          <p class="sec-desc">Aug–Sep 2026 internship outputs: 22+ regional innovation videos, 9 Kreanova Sembada visual banners, and 4 official RKA-SKPD 2026 budget recaps (Rp 81,03 jt).</p>
+          <p class="sec-desc">Real deliverables from my two-month internship (Aug–Sep 2026) at Badan Perencanaan Pembangunan Daerah Kabupaten Sleman — innovation videos, Kreanova Sembada banners, and Excel/RKA-SKPD budget recaps.</p>
         </div>
 
-        <div class="tab-bar" role="tablist" aria-label="Filter internship work">
-          <button class="pill is-active" type="button" data-tab="all">All (16)</button>
-          <button class="pill" type="button" data-tab="videos">Videos (03+)</button>
-          <button class="pill" type="button" data-tab="banners">Banners (09)</button>
-          <button class="pill" type="button" data-tab="rka">RKA Excel (04)</button>
+        <div class="intern-stats" aria-label="Bappeda Sleman internship summary">
+          <div class="intern-stat"><strong>22+</strong><span>Innovation videos produced</span></div>
+          <div class="intern-stat"><strong>09</strong><span>Kreanova &amp; announcement banners</span></div>
+          <div class="intern-stat"><strong>04</strong><span>RKA-SKPD Excel budget recaps</span></div>
+          <div class="intern-stat intern-stat-accent"><strong>Rp 81,03 jt</strong><span>2026 innovation program scope</span></div>
         </div>
 
-        <div class="intern-block" data-block="videos">
+        <div class="tab-bar" role="tablist" aria-label="Filter internship deliverables">
+          <button class="pill is-active" type="button" data-intern-filter="all" role="tab" aria-selected="true">All deliverables <span>16</span></button>
+          <button class="pill" type="button" data-intern-filter="video" role="tab" aria-selected="false">Innovation Videos <span>03+</span></button>
+          <button class="pill" type="button" data-intern-filter="banner" role="tab" aria-selected="false">Banner Design <span>09</span></button>
+          <button class="pill" type="button" data-intern-filter="excel" role="tab" aria-selected="false">Excel &amp; RKA Reports <span>04</span></button>
+        </div>
+
+        <!-- A. INNOVATION VIDEOS -->
+        <div class="intern-block" data-intern-group="video">
           <div class="sub-head">
-            <span>01 // INNOVATION VIDEOS (CLICK TO PLAY)</span>
-            <a class="text-act" href="https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2" target="_blank" rel="noopener noreferrer">Full 22+ Video Archive ↗</a>
+            <span>01 // INNOVATION DOCUMENTATION &amp; PROMOTIONAL VIDEOS</span>
+            <a class="text-act" href="https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2" target="_blank" rel="noopener noreferrer">All 22+ Videos on Drive ↗</a>
           </div>
           <div class="editorial-grid">
             <article class="work-card">
               <div class="media-box" data-mp4="internship/videos/smart-wheelchair.mp4" data-poster="internship/videos/smart-wheelchair-poster.webp" role="button" tabindex="0">
-                <img src="internship/videos/smart-wheelchair-poster.webp" loading="lazy" alt="Smart Wheelchair" />
-                <span class="media-tag">INOVASI #085</span>
+                <img src="internship/videos/smart-wheelchair-poster.webp" loading="lazy" alt="Smart Wheelchair — Bappeda Sleman" />
+                <span class="media-tag">INOVASI #085 · TAP TO PLAY</span>
                 <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
               </div>
-              <div class="work-body"><h3>Smart Wheelchair</h3><p>Assistive mobility innovation documentation produced for Sleman Regency.</p></div>
+              <div class="work-body">
+                <div class="work-meta"><span>Bappeda Sleman</span><span>Video Production</span></div>
+                <h3>Smart <em>Wheelchair</em></h3>
+                <p>Assistive mobility innovation showcase produced and edited for Sleman Regency's regional innovation documentation.</p>
+              </div>
             </article>
             <article class="work-card">
               <div class="media-box" data-mp4="internship/videos/sleman-sat-set.mp4" data-poster="internship/videos/sleman-sat-set-poster.webp" role="button" tabindex="0">
-                <img src="internship/videos/sleman-sat-set-poster.webp" loading="lazy" alt="Sleman Sat Set" />
-                <span class="media-tag">INOVASI #046</span>
+                <img src="internship/videos/sleman-sat-set-poster.webp" loading="lazy" alt="Sleman Sat Set — Bappeda Sleman" />
+                <span class="media-tag">INOVASI #046 · TAP TO PLAY</span>
                 <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
               </div>
-              <div class="work-body"><h3>Sleman Sat Set</h3><p>Promotional storytelling for responsive regional public-service innovation.</p></div>
+              <div class="work-body">
+                <div class="work-meta"><span>Bappeda Sleman</span><span>Public Service</span></div>
+                <h3>Sleman <em>Sat Set</em></h3>
+                <p>Promotional video highlighting fast, responsive regional public-service innovation initiatives in Sleman Regency.</p>
+              </div>
             </article>
             <article class="work-card">
               <div class="media-box" data-mp4="internship/videos/sleman-pintar.mp4" data-poster="internship/videos/sleman-pintar-poster.webp" role="button" tabindex="0">
-                <img src="internship/videos/sleman-pintar-poster.webp" loading="lazy" alt="Sleman Pintar" />
-                <span class="media-tag">INOVASI #114</span>
+                <img src="internship/videos/sleman-pintar-poster.webp" loading="lazy" alt="Sleman Pintar — Bappeda Sleman" />
+                <span class="media-tag">INOVASI #114 · TAP TO PLAY</span>
                 <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
               </div>
-              <div class="work-body"><h3>Sleman Pintar</h3><p>Motion-edited showcase presenting digital learning programs across Sleman.</p></div>
+              <div class="work-body">
+                <div class="work-meta"><span>Bappeda Sleman</span><span>Smart Education</span></div>
+                <h3>Sleman <em>Pintar</em></h3>
+                <p>Storytelling &amp; motion-edited video presenting digital learning and regional innovation programs across Sleman.</p>
+              </div>
             </article>
           </div>
+          <p class="intern-archive-note">Also produced: <em>Angkringan Non Subsidi, Pak Sangaji, Insektisida Alami, Klinik Numerasi, Si Penerang, Siwar Snebel, SPTL, Jarik Kawung, Alis Dawa (SMPN 1 Pakem), Peri Gigi Beraksi (Puskesmas Pakem), Retribusi Sampah Online, SIPtoMAS, Si Hilab, Bu Carik Pantau Merak Kritis, Si Apel Manis, Si Laku Catur, &amp; Sinergi</em> — <a href="https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2" target="_blank" rel="noopener noreferrer">Browse full Drive archive ↗</a></p>
         </div>
 
-        <div class="intern-block" data-block="banners">
+        <!-- B. ALL 09 BANNER DESIGNS -->
+        <div class="intern-block" data-intern-group="banner">
           <div class="sub-head">
-            <span>02 // ALL 09 KREANOVA SEMBADA &amp; OFFICIAL BANNERS (TAP TO ZOOM)</span>
-            <button class="text-act" type="button" data-gal="banners" data-idx="0">Open Lightbox (09) ↗</button>
+            <span>02 // KREANOVA SEMBADA &amp; OFFICIAL BANNER DESIGNS</span>
+            <span>TAP ANY BANNER TO INSPECT FULL-SIZE</span>
           </div>
           <div class="banner-grid">
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="0">
-              <img src="internship/banners/banner-kreanova-sembada.webp" loading="lazy" alt="Kreanova 2026 Futuristic" />
-              <span><strong>Kreanova Sembada 2026</strong>Futuristic Edition</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="1">
-              <img src="internship/banners/banner-kreanova-2026-natural.webp" loading="lazy" alt="Kreanova 2026 Natural" />
-              <span><strong>Kreanova Sembada 2026</strong>Natural Botanical</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="2">
-              <img src="internship/banners/banner-seleksi-2026-natural.webp" loading="lazy" alt="Seleksi Administrasi 2026" />
-              <span><strong>Seleksi Administrasi 2026</strong>Natural Header</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="3">
-              <img src="internship/banners/pengumuman-seleksi-1.webp" loading="lazy" alt="Seleksi Concept 1" />
-              <span><strong>Seleksi Administrasi</strong>Design Concept 01</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="4">
-              <img src="internship/banners/pengumuman-seleksi-2.webp" loading="lazy" alt="Seleksi Concept 2" />
-              <span><strong>Seleksi Administrasi</strong>Design Concept 02</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="5">
-              <img src="internship/banners/banner-kreanova-2025.webp" loading="lazy" alt="Kreanova 2025 Banner" />
-              <span><strong>Kreanova Sembada 2025</strong>Announcement Banner</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="6">
-              <img src="internship/banners/banner-seleksi-admin.webp" loading="lazy" alt="Seleksi Official Header" />
-              <span><strong>Seleksi Administrasi</strong>Official Header</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="7">
-              <img src="internship/banners/icon-seleksi-2026-natural.webp" loading="lazy" alt="Icon Seleksi 2026 Natural" />
-              <span><strong>Seleksi 2026 Icon</strong>Natural Square</span>
-            </button>
-            <button class="banner-tile" type="button" data-gal="banners" data-idx="8">
-              <img src="internship/banners/icon-seleksi-admin.webp" loading="lazy" alt="Icon Seleksi Admin" />
-              <span><strong>Seleksi Administrasi</strong>Square Icon</span>
-            </button>
+            <button class="banner-tile" type="button" data-open-intern-banner="0"><img src="internship/banners/banner-kreanova-sembada.webp" loading="lazy" alt="Kreanova 2026 Futuristic" /><span><strong>Kreanova Sembada 2026</strong>Futuristic Edition</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="1"><img src="internship/banners/banner-kreanova-2026-natural.webp" loading="lazy" alt="Kreanova 2026 Natural" /><span><strong>Kreanova Sembada 2026</strong>Natural Botanical Edition</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="2"><img src="internship/banners/banner-seleksi-2026-natural.webp" loading="lazy" alt="Seleksi Administrasi 2026" /><span><strong>Seleksi Administrasi 2026</strong>Natural Banner</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="3"><img src="internship/banners/pengumuman-seleksi-1.webp" loading="lazy" alt="Seleksi Concept 1" /><span><strong>Seleksi Administrasi</strong>Design Concept 01</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="4"><img src="internship/banners/pengumuman-seleksi-2.webp" loading="lazy" alt="Seleksi Concept 2" /><span><strong>Seleksi Administrasi</strong>Design Concept 02</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="5"><img src="internship/banners/banner-kreanova-2025.webp" loading="lazy" alt="Kreanova 2025 Banner" /><span><strong>Kreanova Sembada 2025</strong>Announcement Banner</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="6"><img src="internship/banners/banner-seleksi-admin.webp" loading="lazy" alt="Seleksi Official Header" /><span><strong>Seleksi Administrasi</strong>Official Header Banner</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="7"><img src="internship/banners/icon-seleksi-2026-natural.webp" loading="lazy" alt="Icon Seleksi 2026 Natural" /><span><strong>Seleksi Administrasi 2026</strong>Square Icon — Natural</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="8"><img src="internship/banners/icon-seleksi-admin.webp" loading="lazy" alt="Icon Seleksi Admin" /><span><strong>Seleksi Administrasi</strong>Square Announcement Icon</span></button>
           </div>
         </div>
 
-        <div class="intern-block" data-block="rka">
-          <div class="sub-head"><span>03 // EXCEL &amp; RKA-SKPD 2026 BUDGET RECAPS</span></div>
-          <div class="rka-list">
-            <div class="rka-row">
-              <div><h4>Fasilitasi Kekayaan Intelektual (KI)</h4><p>UMKM copyright certification (10 certificates), HKI socialization &amp; Bimtek.</p></div>
-              <div class="rka-val">Rp 1,94 jt → Rp 5,14 jt</div>
-              <div class="rka-links"><a class="text-act" href="internship/excel/KI.pdf" target="_blank" rel="noopener">PDF ↗</a><a class="text-act" href="internship/excel/KI.pdf" download>DL ↓</a></div>
-            </div>
-            <div class="rka-row">
-              <div><h4>Koordinasi Sistem IPTEK Daerah (RIPJ-PID)</h4><p>Regional science &amp; technology roadmap master document expenditure recap.</p></div>
-              <div class="rka-val">Rp 2,84 jt · 1 Master Doc</div>
-              <div class="rka-links"><a class="text-act" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" target="_blank" rel="noopener">PDF ↗</a><a class="text-act" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" download>DL ↓</a></div>
-            </div>
-            <div class="rka-row">
-              <div><h4>Praktik Baik &amp; Diseminasi Inovasi</h4><p>Regional Competitiveness Index (IDSD), Innovation Index (IID) &amp; dissemination.</p></div>
-              <div class="rka-val">Rp 43,73 jt → Rp 43,75 jt</div>
-              <div class="rka-links"><a class="text-act" href="internship/excel/Praktik-Baik.pdf" target="_blank" rel="noopener">PDF ↗</a><a class="text-act" href="internship/excel/Praktik-Baik.pdf" download>DL ↓</a></div>
-            </div>
-            <div class="rka-row">
-              <div><h4>Apresiasi Prestasi Inovasi &amp; Kreanova</h4><p>215 certificates, 50 booklets, trophies &amp; Rp 10,5 jt competition awards (72% coverage).</p></div>
-              <div class="rka-val">Rp 23,45 jt → Rp 29,30 jt</div>
-              <div class="rka-links"><a class="text-act" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" target="_blank" rel="noopener">PDF ↗</a><a class="text-act" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" download>DL ↓</a></div>
-            </div>
+        <!-- C. EXCEL & RKA-SKPD RECAPS -->
+        <div class="intern-block" data-intern-group="excel">
+          <div class="sub-head">
+            <span>03 // EXCEL &amp; RKA-SKPD 2026 BUDGET RECAPS (PROGRAM RISET &amp; INOVASI DAERAH)</span>
+            <span>STRUCTURED SIPD-RI &amp; EXCEL REPORTING</span>
+          </div>
+          <div class="excel-grid">
+            <article class="excel-card">
+              <div class="cert-top"><span class="cert-badge">RKA · HKI</span><span class="cert-year">TA 2026</span></div>
+              <h4>Fasilitasi Kekayaan <em>Intelektual (KI)</em></h4>
+              <p class="excel-metric">Rp 1,94 jt → <strong>Rp 5,14 jt</strong> <span>(+Rp 3,20 jt)</span></p>
+              <p>Budget recap &amp; revision covering UMKM copyright certification (10 certificates), HKI socialization, and technical guidance (Bimtek).</p>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/KI.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/KI.pdf" download>Download ↓</a>
+              </div>
+            </article>
+            <article class="excel-card">
+              <div class="cert-top"><span class="cert-badge">RKA · RIPJ-PID</span><span class="cert-year">TA 2026</span></div>
+              <h4>Koordinasi Sistem <em>IPTEK Daerah</em></h4>
+              <p class="excel-metric">Allocation: <strong>Rp 2,84 jt</strong> <span>(1 Master Doc)</span></p>
+              <p>Structured expenditure breakdown for Sleman's regional science &amp; technology roadmap document (RIPJ-PID), printing, and coordination meetings.</p>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" download>Download ↓</a>
+              </div>
+            </article>
+            <article class="excel-card">
+              <div class="cert-top"><span class="cert-badge">RKA · IID / IDSD</span><span class="cert-year">TA 2026</span></div>
+              <h4>Praktik Baik &amp; <em>Diseminasi Inovasi</em></h4>
+              <p class="excel-metric">Rp 43,73 jt → <strong>Rp 43,75 jt</strong> <span>(+Rp 25 rb)</span></p>
+              <p>Program recap for Regional Competitiveness Index (IDSD), Regional Innovation Index (IID), secretariat team, and innovation dissemination.</p>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/Praktik-Baik.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/Praktik-Baik.pdf" download>Download ↓</a>
+              </div>
+            </article>
+            <article class="excel-card">
+              <div class="cert-top"><span class="cert-badge">RKA · Kreanova</span><span class="cert-year">Sep 2026</span></div>
+              <h4>Apresiasi Prestasi <em>Inovasi</em></h4>
+              <p class="excel-metric">Rp 23,45 jt → <strong>Rp 29,30 jt</strong> <span>(+Rp 5,85 jt)</span></p>
+              <p>Budget &amp; award distribution recap for Kreanova Sembada: 215 certificates, 50 booklets, trophies, and Rp 10,5 jt competition prizes (72% coverage target).</p>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" download>Download ↓</a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- 9. BLOCK 06 — EXPERIENCE & EDUCATION TIMELINE -->
-      <section class="section shell" id="experience" aria-labelledby="exp-title">
+      <!-- 03 / CERTIFICATES (Matches Classic Grid & Filters) -->
+      <section class="section shell" id="certificates" aria-labelledby="certificates-title">
         <div class="sec-head">
           <div>
-            <p class="sec-label">06 // EXPERIENCE &amp; EDUCATION</p>
-            <h2 id="exp-title">Built between<br /><em>code &amp; care.</em></h2>
+            <p class="sec-label">03 // CREDENTIALS</p>
+            <h2 id="certificates-title">Licenses &amp;<br /><em>certificates.</em></h2>
+          </div>
+          <p class="sec-desc">A public-sector internship, training in web development, software engineering, and databases, plus workshops and competitions.</p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Filter certificates">
+          <button class="pill is-active" type="button" data-cert-filter="all" role="tab" aria-selected="true">All <span>09</span></button>
+          <button class="pill" type="button" data-cert-filter="intern" role="tab" aria-selected="false">Internship <span>01</span></button>
+          <button class="pill" type="button" data-cert-filter="dev" role="tab" aria-selected="false">Web &amp; Software <span>03</span></button>
+          <button class="pill" type="button" data-cert-filter="data" role="tab" aria-selected="false">Data &amp; Systems <span>01</span></button>
+          <button class="pill" type="button" data-cert-filter="event" role="tab" aria-selected="false">Events &amp; Workshops <span>04</span></button>
+        </div>
+
+        <div class="cert-grid">
+          <article class="cert-card cert-card-featured" data-cert-category="intern" data-open-cert="cert0" tabindex="0" role="button" aria-label="View Bappeda Sleman internship certificate">
+            <span class="cert-preview"><img src="sertifikat-magang-bappeda-sleman.jpg" loading="lazy" alt="Bappeda Sleman Internship Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Internship</span><span class="cert-year">Aug–Sep 2026</span></div>
+            <h3>Internship at <em>Bappeda Sleman</em></h3>
+            <p class="cert-issuer">Badan Perencanaan Pembangunan Daerah Kab. Sleman</p>
+            <p class="cert-desc">Internship from 1 August to 30 September 2026, confirmed by an electronically signed certificate (BSrE, BSSN) No. 400.14.5.4/029/2026.</p>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
+          </article>
+
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert4" tabindex="0" role="button" aria-label="View Hacktiv8 technical workshop certificate">
+            <span class="cert-preview"><img src="certificates/hacktiv8-technical-workshop-2025-thumb.webp" loading="lazy" alt="Hacktiv8 Technical Workshop Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Workshop</span><span class="cert-year">Sep 2025</span></div>
+            <h3>Technical <em>Workshop</em></h3>
+            <p class="cert-issuer">Hacktiv8</p>
+            <p class="cert-desc">Training in a Hacktiv8 technical workshop, plus a talkshow and workshop session on digital marketing. Issued 12 September 2025.</p>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
+          </article>
+
+          <article class="cert-card cert-card-featured" data-cert-category="dev" data-open-cert="cert5" tabindex="0" role="button" aria-label="View Dicoding DevCoach 197 Back-End Python certificate">
+            <span class="cert-preview"><img src="certificates/dicoding-devcoach-197-back-end-python-thumb.webp" loading="lazy" alt="Dicoding DevCoach 197 Back-End Python Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Back-End</span><span class="cert-year">Jun 2025</span></div>
+            <h3>DevCoach 197: <em>Back-End Python</em></h3>
+            <p class="cert-issuer">Dicoding Event · Dicoding Indonesia</p>
+            <p class="cert-desc">Training certificate for taking part in DevCoach 197: Back-End Python, held by Dicoding Event on 4 June 2025.</p>
+            <div class="cert-footer">
+              <span class="card-action">View certificate <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-python"/></svg></span>
+            </div>
+          </article>
+
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert6" tabindex="0" role="button" aria-label="View STEI ITB Humanizing AI certificate">
+            <span class="cert-preview"><img src="certificates/stei-itb-humanizing-ai-2025-thumb.webp" loading="lazy" alt="STEI ITB Humanizing Artificial Intelligence Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Competition</span><span class="cert-year">May 2025</span></div>
+            <h3>Humanizing <em>Artificial Intelligence</em></h3>
+            <p class="cert-issuer">STEI · Institut Teknologi Bandung</p>
+            <p class="cert-desc">Competition participant in “Humanizing Artificial Intelligence: Peta dan Masa Depan Ekosistem Kecerdasan Buatan Indonesia”, 31 May 2025.</p>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
+          </article>
+
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert7" tabindex="0" role="button" aria-label="View Kominfo Literasi Digital certificate">
+            <span class="cert-preview"><img src="certificates/kominfo-literasi-digital-2023-thumb.webp" loading="lazy" alt="Kominfo Literasi Digital Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Competition</span><span class="cert-year">Aug 2023</span></div>
+            <h3>Literasi Digital <em>Perguruan Tinggi</em></h3>
+            <p class="cert-issuer">Kominfo · Direktorat Pemberdayaan Informatika</p>
+            <p class="cert-desc">Competition participant at Literasi Digital Perguruan Tinggi with Amikom Yogyakarta, 28 August 2023.</p>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
+          </article>
+
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert8" tabindex="0" role="button" aria-label="View Amikom Show Your Creative Innovation certificate">
+            <span class="cert-preview"><img src="certificates/amikom-show-your-creative-innovation-thumb.webp" loading="lazy" alt="Amikom Creative Innovation Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Creative event</span><span class="cert-year">Participant</span></div>
+            <h3>Show Your <em>Creative Innovation</em></h3>
+            <p class="cert-issuer">Universitas Amikom Yogyakarta</p>
+            <p class="cert-desc">Participant in “Show Your Creative Innovation” at Universitas Amikom Yogyakarta, rated Sangat Baik (very good).</p>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
+          </article>
+
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert1" tabindex="0" role="button" aria-label="Front-End Web Development credential notes">
+            <div class="cert-top"><span class="cert-badge">Front-End</span><span class="cert-year">Oct 2025</span></div>
+            <h3>Front-End Web <em>Development</em></h3>
+            <p class="cert-issuer">Dicoding Indonesia · RevoU</p>
+            <p class="cert-desc">Responsive web interfaces, modern DOM manipulation, component architecture, and web accessibility.</p>
+            <div class="cert-footer">
+              <span class="card-action">View credential notes <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-html"/></svg><svg class="cert-lang" aria-hidden="true"><use href="#i-css"/></svg><svg class="cert-lang" aria-hidden="true"><use href="#i-js"/></svg></span>
+            </div>
+          </article>
+
+          <article class="cert-card" data-cert-category="data" data-open-cert="cert2" tabindex="0" role="button" aria-label="SQL and Relational Database Design credential notes">
+            <div class="cert-top"><span class="cert-badge">Database &amp; SQL</span><span class="cert-year">Sep 2025</span></div>
+            <h3>SQL &amp; Relational <em>Database Design</em></h3>
+            <p class="cert-issuer">Hacktiv8 Indonesia · Coursera</p>
+            <p class="cert-desc">Relational schema design, database normalization, real-time inventory query optimization, and data modeling.</p>
+            <div class="cert-footer">
+              <span class="card-action">View credential notes <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-sql"/></svg></span>
+            </div>
+          </article>
+
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert3" tabindex="0" role="button" aria-label="Full-Stack JavaScript and Web Systems credential notes">
+            <div class="cert-top"><span class="cert-badge">Software Engineering</span><span class="cert-year">Aug 2025</span></div>
+            <h3>Full-Stack JavaScript <em>&amp; Web Systems</em></h3>
+            <p class="cert-issuer">RevoU Masterclass</p>
+            <p class="cert-desc">End-to-end web system architecture, payment flow integration, state management, and deployment workflows.</p>
+            <div class="cert-footer">
+              <span class="card-action">View credential notes <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-js"/></svg></span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 04 / EXPERIENCE, LANGUAGES & SKILLS (Matches Classic Timeline & Logos) -->
+      <section class="section shell" id="experience" aria-labelledby="experience-title">
+        <div class="sec-head">
+          <div>
+            <p class="sec-label">04 // EXPERIENCE &amp; TRAINING</p>
+            <h2 id="experience-title">Built between<br /><em>code &amp; care.</em></h2>
           </div>
           <p class="sec-desc">Six roles across public sector, full-stack client builds, and hospitality — grounded by an Informatics degree at Universitas AMIKOM Yogyakarta.</p>
         </div>
 
-        <div class="rka-list">
-          <div class="rka-row">
-            <div><h4>Intern — Bappeda Kabupaten Sleman</h4><p>Produced 22+ regional innovation videos, designed 9 Kreanova Sembada banners, co-developed Kreanova school outreach &amp; compiled 4 RKA-SKPD 2026 recaps.</p></div>
-            <div class="rka-val">Aug 2026 – Sep 2026</div>
-            <div class="rka-links"><button class="text-act" type="button" data-gal="certs" data-idx="0">Cert ↗</button></div>
+        <div class="timeline">
+          <button class="timeline-item" type="button" data-open-cert="cert0"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BS</span><span><strong class="timeline-title">Bappeda Sleman</strong><span class="timeline-role">Intern · Regional Development Planning Agency</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="bengkel"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BG</span><span><strong class="timeline-title">Bengkel Gamer</strong><span class="timeline-role">Full-Stack Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="getuk"><span class="timeline-date">Jun–Jul 2026</span><span class="timeline-details"><img class="timeline-logo" src="getuk-gondok.jpg" loading="lazy" alt="" /><span><strong class="timeline-title">Getuk Gondok</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="risol"><span class="timeline-date">May–Jun 2025</span><span class="timeline-details"><img class="timeline-logo" src="risol-primadona.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Risol Primadona</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early–late 2022</span><span class="timeline-details"><img class="timeline-logo" src="aadk-logo.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Coffeeshop AADK</strong><span class="timeline-role">Barista · service, inventory, and cashier operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early 2021–early 2022</span><span class="timeline-details"><img class="timeline-logo" src="garasi-kopi.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Garasi Kopi</strong><span class="timeline-role">Barista · prep, calibration, service, and daily operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+        </div>
+
+        <aside class="training-card">
+          <p class="training-kicker">Education &amp; training</p>
+          <a class="training-item" href="https://github.com/ALFANHANIF23115804/Final_skripsi" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><strong>Universitas AMIKOM Yogyakarta</strong><span>S.Kom. Informatics · EdgeNeXt MRI Thesis · 2023–2026</span></a>
+          <button class="training-item" type="button" data-open-cert="cert1"><strong>Dicoding Indonesia</strong><span>Front-End Web Developer Training · Oct 2025</span></button>
+          <button class="training-item" type="button" data-open-cert="cert2"><strong>Hacktiv8 Indonesia</strong><span>Onsite Learning Session · Jakarta · Sep 2025</span></button>
+          <button class="training-item" type="button" data-open-cert="cert3"><strong>RevoU</strong><span>Software Engineering Masterclass · Aug 2025</span></button>
+        </aside>
+
+        <div class="tech-stack" aria-labelledby="tech-title">
+          <p class="tech-kicker" id="tech-title">Languages I work with <span>· tap one to see where I used it</span></p>
+          <div class="tech-row">
+            <button class="tech-tile" type="button" data-open-lang="html"><svg class="tech-logo" aria-hidden="true"><use href="#i-html"/></svg><span class="tech-name">HTML</span></button>
+            <button class="tech-tile" type="button" data-open-lang="css"><svg class="tech-logo" aria-hidden="true"><use href="#i-css"/></svg><span class="tech-name">CSS</span></button>
+            <button class="tech-tile" type="button" data-open-lang="js"><svg class="tech-logo" aria-hidden="true"><use href="#i-js"/></svg><span class="tech-name">JavaScript</span></button>
+            <button class="tech-tile" type="button" data-open-lang="ts"><svg class="tech-logo" aria-hidden="true"><use href="#i-ts"/></svg><span class="tech-name">TypeScript</span></button>
+            <button class="tech-tile" type="button" data-open-lang="php"><svg class="tech-logo" aria-hidden="true"><use href="#i-php"/></svg><span class="tech-name">PHP</span></button>
+            <button class="tech-tile" type="button" data-open-lang="sql"><svg class="tech-logo" aria-hidden="true"><use href="#i-sql"/></svg><span class="tech-name">SQL</span></button>
+            <button class="tech-tile" type="button" data-open-lang="python"><svg class="tech-logo" aria-hidden="true"><use href="#i-python"/></svg><span class="tech-name">Python</span></button>
           </div>
-          <div class="rka-row">
-            <div><h4>Full-Stack Developer — Bengkel Gamer</h4><p>Freelance · Built full-stack web app &amp; relational database covering repairs, gear sales, live stock valuation, cash flow, payroll &amp; Excel export.</p></div>
-            <div class="rka-val">Aug 2026 – Sep 2026</div>
-            <div class="rka-links"><button class="text-act" type="button" data-gal="bengkel">Screens ↗</button></div>
-          </div>
-          <div class="rka-row">
-            <div><h4>Front-End Developer — Getuk Gondok Hj. Sri Rahayu</h4><p>Freelance (Magelang) · Responsive souvenir e-commerce UI with search, 8-category filters, cart pricing, pickup choice &amp; WhatsApp ordering.</p></div>
-            <div class="rka-val">Jun 2026 – Jul 2026</div>
-            <div class="rka-links"><button class="text-act" type="button" data-gal="getuk">Screens ↗</button></div>
-          </div>
-          <div class="rka-row">
-            <div><h4>Front-End Developer — Risol Primadona</h4><p>Freelance · React/JS sales website with inventory tracking, daily financial recaps &amp; streamlined payment flow.</p></div>
-            <div class="rka-val">May 2025 – Jun 2025</div>
-            <div class="rka-links"><button class="text-act" type="button" data-gal="risol">Demo ↗</button></div>
-          </div>
-          <div class="rka-row">
-            <div><h4>Barista — Coffeeshop AADK &amp; Garasi Kopi</h4><p>Espresso calibration, specialty beverage preparation, high-volume customer service, raw-material stock &amp; cashier operations.</p></div>
-            <div class="rka-val">2021 – 2022</div>
-            <div class="rka-links"><span class="text-act" style="color:var(--dim);cursor:default;">Hospitality</span></div>
-          </div>
-          <div class="rka-row">
-            <div><h4>Universitas AMIKOM Yogyakarta — S.Kom. Informatics</h4><p>Thesis: EdgeNeXt brain-tumour MRI classification (96.9% acc, 97.1% macro F1, 0.998 ROC-AUC, SHA-256 leak-free audit).</p></div>
-            <div class="rka-val">2023 – 2026</div>
-            <div class="rka-links"><a class="text-act" href="https://github.com/ALFANHANIF23115804/Final_skripsi" target="_blank" rel="noopener noreferrer">Thesis ↗</a></div>
-          </div>
+        </div>
+
+        <div class="skill-cloud" id="skills" aria-label="Skills, each opens related work">
+          <button type="button" data-filter-link="web">Front-end development</button>
+          <button type="button" data-open-project="bengkel">Full-stack development</button>
+          <button type="button" data-filter-link="web">UI/UX design</button>
+          <button type="button" data-open-project="getuk">Payment gateway</button>
+          <button type="button" data-open-cert="cert2">Database management</button>
+          <button type="button" data-open-project="bengkel">Inventory &amp; POS</button>
+          <button type="button" data-open-project="risol">Financial recap</button>
+          <button type="button" data-open-project="coffee">Coffee calibration</button>
+          <button type="button" data-open-project="bengkel">Problem solving</button>
+          <button type="button" data-open-cert="cert2">Analytical thinking</button>
+          <button type="button" data-open-project="coffee">Customer service</button>
         </div>
       </section>
 
-      <!-- 10. BLOCK 07 — ALL 09 LICENSES & CERTIFICATES -->
-      <section class="section shell" id="certificates" aria-labelledby="cert-title">
+      <!-- 05 / PLAY — STIPPLED DARKNESS AWX TRADING TERMINAL (Matches Uploaded Reference Design!) -->
+      <section class="section shell" id="play" aria-labelledby="play-title">
         <div class="sec-head">
           <div>
-            <p class="sec-label">07 // LICENSES &amp; CERTIFICATES</p>
-            <h2 id="cert-title">Verified<br /><em>credentials.</em></h2>
+            <p class="sec-label">05 // PLAY · STIPPLED MARKET TERMINAL</p>
+            <h2 id="play-title">Trade my<br /><em>work.</em></h2>
           </div>
-          <p class="sec-desc">Nine credentials across public-sector internship, front-end/full-stack training, SQL databases, technical workshops, and national competitions.</p>
+          <p class="sec-desc">A live trading terminal where every symbol is one of my works — rendered in 1-bit cosmic stipple candlesticks, liquidity structure zones, and ember swing markers. Go long or short with play money and open any work behind the ticker.</p>
         </div>
 
-        <div class="banner-grid" style="margin-bottom: 32px;">
-          <button class="banner-tile" type="button" data-gal="certs" data-idx="0">
-            <img src="sertifikat-magang-bappeda-sleman.jpg" loading="lazy" alt="Bappeda Sleman Certificate" />
-            <span><strong>Internship — Bappeda Kab. Sleman</strong>BSrE BSSN · Aug–Sep 2026</span>
-          </button>
-          <button class="banner-tile" type="button" data-gal="certs" data-idx="1">
-            <img src="certificates/hacktiv8-technical-workshop-2025-thumb.webp" loading="lazy" alt="Hacktiv8 Certificate" />
-            <span><strong>Technical Workshop &amp; Digital Marketing</strong>Hacktiv8 · Sep 2025</span>
-          </button>
-          <button class="banner-tile" type="button" data-gal="certs" data-idx="2">
-            <img src="certificates/dicoding-devcoach-197-back-end-python-thumb.webp" loading="lazy" alt="Dicoding Python Certificate" />
-            <span><strong>DevCoach 197: Back-End Python</strong>Dicoding Indonesia · Jun 2025</span>
-          </button>
-          <button class="banner-tile" type="button" data-gal="certs" data-idx="3">
-            <img src="certificates/stei-itb-humanizing-ai-2025-thumb.webp" loading="lazy" alt="STEI ITB AI Certificate" />
-            <span><strong>Humanizing Artificial Intelligence</strong>STEI ITB · May 2025</span>
-          </button>
-          <button class="banner-tile" type="button" data-gal="certs" data-idx="4">
-            <img src="certificates/kominfo-literasi-digital-2023-thumb.webp" loading="lazy" alt="Kominfo Certificate" />
-            <span><strong>Literasi Digital Perguruan Tinggi</strong>Kominfo · Aug 2023</span>
-          </button>
-          <button class="banner-tile" type="button" data-gal="certs" data-idx="5">
-            <img src="certificates/amikom-show-your-creative-innovation-thumb.webp" loading="lazy" alt="AMIKOM Certificate" />
-            <span><strong>Show Your Creative Innovation</strong>AMIKOM · Rated Sangat Baik</span>
-          </button>
-        </div>
-
-        <div class="rka-list">
-          <div class="rka-row">
-            <div><h4>Front-End Web Development</h4><p>Dicoding Indonesia · RevoU — Responsive interfaces, modern DOM architecture &amp; web accessibility.</p></div>
-            <div class="rka-val">Oct 2025</div>
-            <div class="rka-links"><span class="text-act" style="color:var(--dim);cursor:default;">HTML · CSS · JS</span></div>
-          </div>
-          <div class="rka-row">
-            <div><h4>SQL &amp; Relational Database Design</h4><p>Hacktiv8 Indonesia · Coursera — Schema normalization, inventory query optimization &amp; data modeling.</p></div>
-            <div class="rka-val">Sep 2025</div>
-            <div class="rka-links"><span class="text-act" style="color:var(--dim);cursor:default;">SQL · RDBMS</span></div>
-          </div>
-          <div class="rka-row">
-            <div><h4>Full-Stack JavaScript &amp; Web Systems</h4><p>RevoU Masterclass — End-to-end web system architecture, payment integration &amp; deployment workflows.</p></div>
-            <div class="rka-val">Aug 2025</div>
-            <div class="rka-links"><span class="text-act" style="color:var(--dim);cursor:default;">Full-Stack JS</span></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 11. BLOCK 08 — TOOLKIT & CONTACT -->
-      <section class="section shell" id="contact" aria-labelledby="contact-title">
-        <div class="colophon-grid">
-          <div>
-            <p class="sec-label">08 // CORE TOOLKIT</p>
-            <div class="stack-line">
-              <span>JavaScript</span><span>TypeScript</span><span>React 19</span><span>Vite</span>
-              <span>HTML5 / CSS3</span><span>Tailwind CSS</span><span>PHP</span><span>SQL / PostgreSQL</span>
-              <span>Supabase</span><span>Python</span><span>PyTorch</span><span>TensorFlow</span>
-              <span>scikit-learn</span><span>LangGraph / RAG</span><span>ChromaDB</span><span>Streamlit</span>
-              <span>PRAW / BS4</span><span>Git &amp; GitHub</span><span>Vercel</span><span>UI/UX Design</span>
+        <div class="term term-stipple" id="game" data-state="idle" data-chart-style="stipple">
+          <div class="term-top" role="toolbar" aria-label="Chart controls">
+            <span class="term-brand" aria-hidden="true"><b>AWX</b><i>Alfan Works Exchange</i></span>
+            <button class="term-symbol" type="button" id="term-symbol-btn" aria-label="Current symbol, go to the watchlist"><svg class="term-symbol-icon" id="term-symbol-icon" aria-hidden="true"><use href="#i-js"></use></svg><b id="term-symbol">JS</b><span id="term-symbol-name">JavaScript feature</span></button>
+            <div class="term-group" role="group" aria-label="Timeframe">
+              <button class="term-btn" type="button" data-tf="1" aria-pressed="false">1m</button>
+              <button class="term-btn" type="button" data-tf="5" aria-pressed="true">5m</button>
+              <button class="term-btn" type="button" data-tf="15" aria-pressed="false">15m</button>
+              <button class="term-btn" type="button" data-tf="60" aria-pressed="false">1h</button>
+              <button class="term-btn" type="button" data-tf="240" aria-pressed="false">4h</button>
+            </div>
+            <div class="term-group" role="group" aria-label="Indicators">
+              <button class="term-btn" type="button" id="term-ma" aria-pressed="true">MA 20</button>
+              <button class="term-btn" type="button" id="term-vol" aria-pressed="true">Volume</button>
+            </div>
+            <div class="term-group term-sim" role="group" aria-label="Market speed">
+              <button class="term-btn term-play" type="button" id="term-pause" aria-pressed="false" disabled>❚❚ Pause</button>
+              <button class="term-btn" type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button class="term-btn" type="button" data-speed="2" aria-pressed="false">2×</button>
+              <button class="term-btn" type="button" data-speed="4" aria-pressed="false">4×</button>
             </div>
           </div>
 
-          <div>
-            <p class="sec-label">DOCUMENTS &amp; PROFILES</p>
-            <div class="cred-row"><strong>Curriculum Vitae (2-Page PDF)</strong><span><a class="text-act" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">Open PDF ↗</a></span></div>
-            <div class="cred-row"><strong>Curriculum Vitae (Word .docx)</strong><span><a class="text-act" href="cv/CV-Alfan-Hanif-Dwi-Putra.docx?v=10" download>Download ↓</a></span></div>
-            <div class="cred-row"><strong>GitHub Profile (ALFANHANIF23115804)</strong><span><a class="text-act" href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">Open ↗</a></span></div>
-            <div class="cred-row"><strong>LinkedIn Profile</strong><span><a class="text-act" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">Open ↗</a></span></div>
-            <div class="cred-row"><strong>Instagram (@svndarux)</strong><span><a class="text-act" href="https://instagram.com/svndarux" target="_blank" rel="noopener noreferrer">Open ↗</a></span></div>
+          <div class="term-body">
+            <div class="term-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical">
+              <button class="term-tool" type="button" data-tool="cursor" aria-pressed="true" title="Cursor: drag to scroll, tap a drawing to select it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14"/></svg><span class="sr-only">Cursor and select</span></button>
+              <button class="term-tool" type="button" data-tool="trend" aria-pressed="false" title="Trend line: drag on the chart"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5L13.5 3.5"/><circle cx="2.5" cy="12.5" r="1.6"/><circle cx="13.5" cy="3.5" r="1.6"/></svg><span class="sr-only">Trend line</span></button>
+              <button class="term-tool" type="button" data-tool="ray" aria-pressed="false" title="Ray: drag a line that runs on to the right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5L15 2.5"/><circle cx="2.5" cy="12.5" r="1.6"/><circle cx="8" cy="8.1" r="1.6"/></svg><span class="sr-only">Ray</span></button>
+              <button class="term-tool" type="button" data-tool="arrow" aria-pressed="false" title="Arrow: drag to point at a move"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5L13 3M13 3H7.5M13 3v5.5"/></svg><span class="sr-only">Arrow</span></button>
+              <button class="term-tool" type="button" data-tool="hline" aria-pressed="false" title="Price line: tap a price"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h14"/><circle cx="8" cy="8" r="1.6"/></svg><span class="sr-only">Price line</span></button>
+              <button class="term-tool" type="button" data-tool="vline" aria-pressed="false" title="Time line: tap a moment"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14"/><circle cx="8" cy="8" r="1.6"/></svg><span class="sr-only">Time line</span></button>
+              <button class="term-tool" type="button" data-tool="fib" aria-pressed="false" title="Fibonacci retracement"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13M1.5 6h13M1.5 9.5h13M1.5 13.5h13"/></svg><span class="sr-only">Fibonacci retracement</span></button>
+              <button class="term-tool" type="button" data-tool="zone" aria-pressed="false" title="Stippled Liquidity Zone: drag a box on the chart"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8"/></svg><span class="sr-only">Zone</span></button>
+              <button class="term-tool" type="button" data-tool="measure" aria-pressed="false" title="Measure: drag to see price and time change"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3"/></svg><span class="sr-only">Measure</span></button>
+              <span class="term-tools-sep" aria-hidden="true"></span>
+              <button class="term-tool term-tool-undo" type="button" id="term-undo" title="Undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3L2 6l3 3"/><path d="M2.5 6H10a4 4 0 010 8H6"/></svg><span class="sr-only">Undo</span></button>
+              <button class="term-tool term-tool-delete" type="button" id="term-delete" title="Delete selected drawing"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2M5 4l1 10h4l1-10M7 7v4M9 7v4"/></svg><span class="sr-only">Delete</span></button>
+              <button class="term-tool term-tool-clear" type="button" id="term-clear" title="Clear all drawings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 7h7M2 10.5h5"/><path d="M10 9.5l4 4M14 9.5l-4 4"/></svg><span class="sr-only">Clear all</span></button>
+            </div>
+
+            <div class="term-chart" id="term-chart-wrap">
+              <div class="term-legend">
+                <strong id="term-legend-name">JS · 5m · AWX</strong>
+                <span id="term-ohlc"></span>
+              </div>
+              <div class="term-order" role="group" aria-label="Place an order">
+                <button class="order-side order-sell" type="button" id="term-sell" disabled><span>Sell</span><b id="term-bid">-</b></button>
+                <label class="order-qty"><span>Qty</span><input type="number" id="term-qty" min="1" max="999" step="1" value="5" inputmode="numeric" /></label>
+                <button class="order-side order-buy" type="button" id="term-buy" disabled><span>Buy</span><b id="term-ask">-</b></button>
+              </div>
+              <canvas class="term-canvas" id="term-canvas" role="img" aria-label="Stippled darkness candlestick chart of the selected work"></canvas>
+              <div class="term-chart-foot">
+                <div class="term-group" role="group" aria-label="Candles on screen">
+                  <button class="term-range" type="button" data-range="40" aria-pressed="false">40</button>
+                  <button class="term-range" type="button" data-range="80" aria-pressed="true">80</button>
+                  <button class="term-range" type="button" data-range="140" aria-pressed="false">140</button>
+                  <button class="term-range" type="button" data-range="0" aria-pressed="false">All</button>
+                  <button class="term-range" type="button" id="term-live" title="Jump back to the latest candle">Live ⇥</button>
+                </div>
+                <span class="term-clock" id="term-clock">Market closed</span>
+              </div>
+            </div>
+
+            <aside class="term-side" aria-label="Watchlist and symbol details">
+              <section class="term-card term-watch" aria-labelledby="term-watch-title">
+                <h3 id="term-watch-title">Watchlist</h3>
+                <div class="watch-head" aria-hidden="true"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>
+                <div class="watch-list" id="term-watch" aria-label="Works to trade"></div>
+              </section>
+              <section class="term-card term-info" aria-labelledby="term-info-sym">
+                <div class="info-top">
+                  <svg class="info-icon" id="term-info-icon" aria-hidden="true"><use href="#i-js"></use></svg>
+                  <div class="info-name"><h3 id="term-info-sym">JS</h3><p id="term-info-name">JavaScript feature</p></div>
+                  <button class="info-open" type="button" id="term-open">Open the work ↗</button>
+                </div>
+                <p class="info-price"><strong id="term-price">-</strong><span id="term-change">-</span></p>
+                <p class="info-status" id="term-status" data-open="false"><i aria-hidden="true"></i><span>Market closed</span></p>
+                <div class="info-range">
+                  <div class="range-row"><span class="range-label">Session range</span><span class="range-bar"><i id="term-day-dot"></i></span><span class="range-ends"><b id="term-day-lo">-</b><b id="term-day-hi">-</b></span></div>
+                  <div class="range-row"><span class="range-label">History range</span><span class="range-bar"><i id="term-all-dot"></i></span><span class="range-ends"><b id="term-all-lo">-</b><b id="term-all-hi">-</b></span></div>
+                </div>
+                <h4 class="info-sub">Performance</h4>
+                <div class="info-perf" id="term-perf"></div>
+              </section>
+              <section class="term-card term-news" aria-labelledby="term-news-title">
+                <h3 id="term-news-title">News</h3>
+                <ul class="news-list" id="term-news"><li class="news-empty">Open the market to see headlines.</li></ul>
+              </section>
+            </aside>
+          </div>
+
+          <!-- Editorial Stipple Footer Plate (Inspired by Uploaded Chart Reference) -->
+          <div class="term-manifesto">
+            <div class="term-manifesto-left">
+              <strong>A W X</strong>
+              <i aria-hidden="true"></i>
+              <span>TRADING &amp; CRAFT</span>
+            </div>
+            <p class="term-manifesto-quote">“DISCIPLINE · PATIENCE · PRECISION” — ALFAN WORKS EXCHANGE</p>
+          </div>
+
+          <div class="term-account" aria-label="Your account">
+            <div class="acct-stats">
+              <div><span>Balance</span><strong id="term-cash">Rp 1.000.000</strong></div>
+              <div><span>Equity</span><strong id="term-equity">Rp 1.000.000</strong></div>
+              <div><span>Open P/L</span><strong id="term-upl">Rp 0</strong></div>
+              <div><span>Buying power</span><strong id="term-power">Rp 1.000.000</strong></div>
+              <div class="acct-goal"><span>Session goal <b id="term-goal">+5%</b></span><span class="goal-bar" aria-hidden="true"><i id="term-goal-bar"></i></span></div>
+            </div>
+            <div class="acct-tabs" role="tablist" aria-label="Orders">
+              <button class="acct-tab" type="button" role="tab" id="tab-pos" aria-selected="true" aria-controls="term-positions">Positions <b id="term-pos-count">0</b></button>
+              <button class="acct-tab" type="button" role="tab" id="tab-hist" aria-selected="false" aria-controls="term-history" tabindex="-1">History <b id="term-hist-count">0</b></button>
+              <button class="acct-tab" type="button" role="tab" id="tab-works" aria-selected="false" aria-controls="term-works" tabindex="-1">Works traded <b id="term-works-count">0</b></button>
+            </div>
+            <div class="acct-panel" id="term-positions" role="tabpanel" aria-labelledby="tab-pos"></div>
+            <div class="acct-panel" id="term-history" role="tabpanel" aria-labelledby="tab-hist" hidden></div>
+            <div class="acct-panel" id="term-works" role="tabpanel" aria-labelledby="tab-works" hidden></div>
+          </div>
+
+          <p class="term-toast" id="term-toast" role="status" aria-live="polite"></p>
+
+          <div class="term-overlay" id="term-overlay">
+            <div class="overlay-box">
+              <p class="overlay-kicker" id="term-overlay-kicker">Session 1 · 09:00 to 16:00</p>
+              <h3 id="term-overlay-title">Trade the works of Alfan.</h3>
+              <p id="term-overlay-text">You start with Rp 1.000.000 of play money. Every symbol is a real project or skill from this portfolio. Buy when you think a work will rise, sell when you think it will fall, and close before the bell. Reach +5% to beat the session.</p>
+              <div class="overlay-results" id="term-results" hidden></div>
+              <button class="term-start" type="button" id="term-start">Open the market <span aria-hidden="true">→</span></button>
+            </div>
           </div>
         </div>
+      </section>
 
+      <!-- 06 / SAY HELLO (Matches Classic Contact) -->
+      <section class="section shell" id="contact" aria-labelledby="contact-title">
         <div class="contact-band">
           <div>
-            <h3 id="contact-title">Have a project in <em>mind?</em></h3>
-            <p>Open to software engineering internships, freelance web systems, UI/UX design, and applied AI collaborations.</p>
+            <p class="sec-label">06 // SAY HELLO</p>
+            <h3 id="contact-title">Have a good <em>question?</em></h3>
+            <p>For a project, a collaboration, or a conversation about the space between design and technology — I’d love to hear from you.</p>
           </div>
-          <div class="btn-row">
-            <a class="cta cta-solid" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com ↗</a>
-            <button class="cta" id="copy-email" type="button">Copy Email</button>
-            <a class="cta" href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            <a class="cta" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <div class="contact-right">
+            <a class="cta cta-solid" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com <span>↗</span></a>
+            <div class="btn-row">
+              <a class="cta" href="https://instagram.com/svndarux" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+              <a class="cta" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+              <a class="cta" href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <button class="cta" type="button" id="copy-email" data-email="alfanhanifff@gmail.com">Copy email</button>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="foot">
-      <div class="foot-row shell">
-        <span>© 2026 ALFAN HANIF DWI PUTRA · DARK FANTASY EDITION</span>
-        <span>
-          <a href="index.html">Classic Portfolio ↗</a> ·
-          <a href="profile.html">Profile Page</a> ·
-          <a href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">CV PDF</a> ·
+      <div class="shell foot-row">
+        <span>© <span id="year">2026</span> Alfan Hanif Dwi Putra — Darkness Theme</span>
+        <span>Made with curiosity, not templates.</span>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <a href="profile.html">Profile</a>
+          <a href="index.html">Classic Theme ↗</a>
+          <a href="#work">Work</a>
+          <a href="#github">GitHub</a>
+          <a href="#internship">Internship</a>
+          <a href="#play">Play</a>
           <a href="#top">Top ↑</a>
-        </span>
+        </div>
       </div>
     </footer>
 
-    <!-- EDITORIAL BLOG READING DRAWER -->
-    <div class="overlay" id="reader-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reader-title">
-      <article class="reader-card">
-        <div class="reader-top">
-          <span id="reader-meta">FIELD NOTE</span>
-          <button class="hud-btn" id="reader-close" type="button">ESC ×</button>
+    <!-- DETAIL MODAL WITH GALLERY / VIDEO (Matches Classic Modal System!) -->
+    <div class="project-modal" id="project-modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" type="button" aria-label="Close details" data-close-modal>×</button>
+        <p class="sec-label" id="modal-kicker">Project notes</p>
+        <h2 id="modal-title">Project title</h2>
+        <p class="modal-desc" id="modal-description"></p>
+
+        <div class="modal-gallery" id="modal-gallery" hidden>
+          <div class="modal-gallery-main">
+            <img id="modal-active-img" src="" alt="Project screenshot" />
+            <video id="modal-active-video" controls playsinline preload="metadata" hidden></video>
+            <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot" data-gallery-step="-1">←</button>
+            <button class="gallery-nav gallery-next" type="button" aria-label="Next screenshot" data-gallery-step="1">→</button>
+            <span class="modal-img-caption" id="modal-img-caption"></span>
+          </div>
+          <div class="modal-gallery-thumbs" id="modal-gallery-thumbs" aria-label="Choose a screenshot"></div>
         </div>
-        <h3 id="reader-title"></h3>
-        <div class="reader-body" id="reader-body"></div>
-      </article>
+
+        <div class="modal-details">
+          <div><span id="modal-role-label">Role / Issuer</span><strong id="modal-role"></strong></div>
+          <div><span id="modal-focus-label">Focus</span><strong id="modal-focus"></strong></div>
+          <div><span id="modal-year-label">Year</span><strong id="modal-year"></strong></div>
+        </div>
+        <div class="modal-quote" id="modal-quote"></div>
+        <div class="modal-links" id="modal-links" hidden>
+          <p class="modal-links-title">On GitHub</p>
+          <ul id="modal-links-list"></ul>
+        </div>
+        <div class="modal-pager">
+          <button class="modal-step" type="button" data-modal-step="-1"><span aria-hidden="true">←</span> <em id="modal-prev-label">Previous</em></button>
+          <span class="modal-position" id="modal-position"></span>
+          <button class="modal-step" type="button" data-modal-step="1"><em id="modal-next-label">Next</em> <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
     </div>
 
-    <!-- LIGHTBOX MODAL -->
-    <div class="overlay" id="lightbox-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-      <div class="lightbox-card">
-        <div class="reader-top">
-          <span id="lb-title">INSPECT</span>
-          <button class="hud-btn" id="lb-close" type="button">ESC ×</button>
+    <!-- CV VIEWER MODAL -->
+    <div class="cv-modal" id="cv-modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-cv></div>
+      <div class="cv-card" role="dialog" aria-modal="true" aria-labelledby="cv-title">
+        <header class="cv-head">
+          <div>
+            <p class="sec-label" style="margin-bottom:6px;">CURRICULUM VITAE</p>
+            <h2 id="cv-title">Alfan Hanif Dwi Putra</h2>
+            <p class="cv-sub">Front-End / Full-Stack Web Developer · 2 pages</p>
+          </div>
+          <button class="modal-close" type="button" aria-label="Close CV" data-close-cv>×</button>
+        </header>
+        <div class="cv-frame">
+          <iframe id="cv-frame" title="CV of Alfan Hanif Dwi Putra (PDF)" loading="lazy"></iframe>
         </div>
-        <div class="lightbox-media">
-          <img id="lb-img" src="" alt="" />
-          <video id="lb-vid" controls playsinline preload="metadata" hidden></video>
-          <div class="lightbox-cap" id="lb-cap"></div>
-        </div>
-        <div class="lightbox-bar">
-          <button class="pill" id="lb-prev" type="button">← Prev</button>
-          <span id="lb-pos">01 / 01</span>
-          <button class="pill" id="lb-next" type="button">Next →</button>
+        <p class="cv-phone-note">Open the PDF to read the full CV on your phone, or download it.</p>
+        <div class="cv-actions">
+          <a class="cta cta-solid" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">Open PDF ↗</a>
+          <a class="cta" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" download>Download PDF ↓</a>
+          <a class="cta" href="cv/CV-Alfan-Hanif-Dwi-Putra.docx?v=10" download>Word (.docx) ↓</a>
+          <a class="cta" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         </div>
       </div>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="realm.js?v=4" defer></script>
+    <script src="realm.js?v=5" defer></script>
+    <script src="game.js?v=9" defer></script>
   </body>
 </html>

@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="style.css?v=45" />
+    <link rel="stylesheet" href="style.css?v=46" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -24,12 +24,13 @@
       <div class="intro-inner">
         <p class="intro-kicker"><span class="brand-mark">AH</span> Alfan Hanif Dwi Putra · Portfolio</p>
         <h2 class="welcome-title" id="intro-title" aria-label="Welcome"><span class="intro-word" aria-hidden="true"><span class="wave-letter" style="--i:0">W</span><span class="wave-letter" style="--i:1">e</span><span class="wave-letter" style="--i:2">l</span><span class="wave-letter" style="--i:3">c</span><span class="wave-letter" style="--i:4">o</span><span class="wave-letter" style="--i:5">m</span><span class="wave-letter" style="--i:6">e</span><em class="wave-letter" style="--i:7">.</em></span></h2>
-        <p class="intro-text">Thanks for stopping by. Turn your sound on, take your time, and have a look around.</p>
-        <ul class="intro-chips" aria-label="Inside this portfolio"><li style="--i:0">Projects</li><li style="--i:1">Certificates</li><li style="--i:2">Experience</li><li style="--i:3">A pixel mini game</li></ul>
+        <p class="intro-text">Thanks for stopping by. Choose your preferred visual experience — Classic or Darkness — and explore my work.</p>
+        <ul class="intro-chips" aria-label="Inside this portfolio"><li style="--i:0">Projects</li><li style="--i:1">Certificates</li><li style="--i:2">Experience</li><li style="--i:3">Trading Terminal</li></ul>
         <div class="intro-actions">
-          <button class="button button-primary intro-enter" type="button" data-intro="enter">Enter <span aria-hidden="true">♪</span></button>
+          <button class="button button-primary intro-enter" type="button" data-intro="enter">Classic Theme <span aria-hidden="true">♪</span></button>
+          <a class="button button-darkness" href="realm.html?enter=1">Darkness Theme <span aria-hidden="true">✦</span></a>
         </div>
-        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music starts when you enter. <span class="intro-key" aria-hidden="true">or press <kbd>Enter</kbd></span></p>
+        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Classic starts music automatically · Darkness opens the WebGL Eclipse edition. <span class="intro-key" aria-hidden="true">or press <kbd>Enter</kbd></span></p>
       </div>
     </div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -66,7 +67,7 @@
           <a href="#experience">Experience</a>
           <a href="#play">Play</a>
           <a href="#contact">Contact</a>
-          <a class="nav-cv" href="realm.html" title="Open Dark Fantasy Pixelated Personal Blog">Dark Fantasy ✦</a>
+          <a class="nav-cv" href="realm.html?enter=1" title="Switch to Darkness Theme">Darkness ✦</a>
           <a class="nav-cv" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" data-cv aria-haspopup="dialog">CV <span aria-hidden="true">↓</span></a>
         </div>
 
@@ -867,7 +868,7 @@
       <a href="#top">© <span id="year">2026</span> Alfan Hanif Dwi Putra</a>
       <span class="footer-note">Made with curiosity, not templates.</span>
       <a class="footer-credit" href="https://pixabay.com/music/beats-no-copyright-music-211881/" target="_blank" rel="noopener">Music by Loksii from Pixabay</a>
-      <nav class="footer-links" aria-label="Footer"><a href="profile.html">Profile</a><a href="realm.html">Dark Fantasy ✦</a><a href="#work">Work</a><a href="#videos">Video Project</a><a href="#internship">Internship Project</a><a href="#play">Play</a></nav>
+      <nav class="footer-links" aria-label="Footer"><a href="profile.html">Profile</a><a href="realm.html?enter=1">Darkness ✦</a><a href="#work">Work</a><a href="#videos">Video Project</a><a href="#internship">Internship Project</a><a href="#play">Play</a></nav>
       <a href="#top">Back to top ↑</a>
     </footer>
 
@@ -957,6 +958,6 @@
     <script src="script.js?v=29" defer></script>
     <script src="intro.js?v=3" defer></script>
     <script src="music.js?v=9" defer></script>
-    <script src="game.js?v=8" defer></script>
+    <script src="game.js?v=9" defer></script>
   </body>
 </html>
