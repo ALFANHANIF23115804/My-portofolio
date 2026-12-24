@@ -198,6 +198,7 @@
       const verb = side === 'buy' ? 'Bought' : 'Sold';
       const extra = closing ? ` Closed ${closing} for ${signed(realized)}.` : '';
       toast(`${verb} ${qty} ${g.sym} at ${fmt(price)}.${extra}`, closing ? dirOf(realized) : (side === 'buy' ? 'up' : 'down'));
+      if (isStipple && window.darkSFX?.trade) window.darkSFX.trade(side);
     }
     renderAccount();
     renderWatch();

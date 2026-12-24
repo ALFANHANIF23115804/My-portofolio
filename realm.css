@@ -9,14 +9,15 @@
    ================================================================== */
 :root {
   --void: #000000;
-  --surface: #070609;
-  --surface-2: #0d0b10;
+  --surface: rgba(8, 8, 12, 0.78);
+  --surface-2: rgba(15, 14, 22, 0.86);
   --ink: #f2f2f2;
   --muted: #9e9aa6;
   --dim: #5d5966;
-  --hairline: rgba(242, 242, 242, 0.13);
+  --hairline: rgba(242, 242, 242, 0.14);
   --hairline-strong: rgba(242, 242, 242, 0.28);
   --crimson: #b8221a;
+  --cobalt: #2563eb;
   --cv-red: #e11d48;
   --cv-green: #22c55e;
   --starlight: #c8d8ff;
@@ -71,31 +72,62 @@ img, video, canvas { max-width: 100%; }
 .pi-paper { fill: #f2f2f2; }
 .pi-ink { fill: #000000; }
 
+/* Fixed Atmospheric Webpunk Live Background (Pin 2: 581457001935053002) */
+.webpunk-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+main, .foot { position: relative; z-index: 2; }
+
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
-.section { padding: 104px 0; position: relative; border-top: 1px solid var(--hairline); scroll-margin-top: 64px; }
+.section { padding: 104px 0; position: relative; border-top: 1px solid var(--hairline); scroll-margin-top: 64px; background: transparent; }
 #work, #github, #videos, #internship, #certificates, #experience, #play, #contact {
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
 }
 
 /* ==================================================================
-   1. WELCOME / LOADING GATE (Darkness vs Classic Chooser)
+   1. WELCOME / LOADING GATE (Pin 1: Creation of Adam Pixel Mosaic)
    ================================================================== */
 .gate {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: grid;
-  place-items: center;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: end;
   min-height: 100dvh;
+  padding: 20px 16px clamp(24px, 6vh, 58px);
   background: #000000;
   overflow: hidden;
-  transition: opacity .6s cubic-bezier(.16, 1, .3, 1), visibility .6s ease;
+  transition: opacity .65s cubic-bezier(.16, 1, .3, 1), visibility .65s ease;
 }
 html[data-skip-gate="1"] .gate,
 .gate.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
-.gate-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gate-mosaic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+.gate-top-bar {
+  position: relative;
+  z-index: 2;
+  grid-row: 1;
+  width: min(1160px, calc(100% - 16px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(210, 222, 245, 0.62);
+}
 .gate-scanlines {
   position: absolute;
   inset: 0;
@@ -111,13 +143,14 @@ html[data-skip-gate="1"] .gate,
 .gate-frame {
   position: relative;
   z-index: 2;
+  grid-row: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(500px, calc(100% - 32px));
-  padding: 36px 28px;
+  width: min(500px, calc(100% - 16px));
+  padding: 24px 26px;
   border: 1px solid var(--hairline-strong);
-  background: rgba(0, 0, 0, 0.66);
+  background: rgba(2, 3, 6, 0.78);
   text-align: center;
 }
 .gate-frame::before, .gate-frame::after {
@@ -219,7 +252,7 @@ html[data-skip-gate="1"] .gate,
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(0, 0, 0, 0.94);
+  background: rgba(2, 3, 6, 0.86);
   border-bottom: 1px solid var(--hairline);
 }
 .nav-row {
@@ -300,8 +333,8 @@ html[data-skip-gate="1"] .gate,
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 38%, transparent 25%, rgba(0,0,0,.62) 85%),
-    linear-gradient(180deg, rgba(0,0,0,.35) 0%, transparent 24%, transparent 56%, #000000 98%);
+    radial-gradient(ellipse at 50% 38%, transparent 25%, rgba(0,0,0,.58) 85%),
+    linear-gradient(180deg, rgba(0,0,0,.32) 0%, transparent 24%, transparent 60%, rgba(0,0,0,.85) 98%);
 }
 .hero-top-meta {
   position: relative;
@@ -1198,6 +1231,100 @@ html[data-skip-gate="1"] .gate,
   transition: opacity .2s ease, transform .2s ease;
 }
 .toast.is-visible { opacity: 1; transform: none; }
+
+/* ==================================================================
+   DARKNESS AUDIO DOCK & MINIMIZED PILL (Eclipse Nocturne + SFX)
+   ================================================================== */
+.dark-audio-dock {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 46;
+  width: 228px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(4, 4, 8, 0.92);
+  color: var(--ink);
+  font-family: var(--mono);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.dark-audio-dock[hidden] { display: none; }
+.dark-audio-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.dark-audio-status { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.dark-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.dark-eq i { width: 2.5px; height: 32%; background: var(--accent); transition: height .2s ease; }
+.dark-audio-dock.is-playing .dark-eq i,
+.dark-audio-pill.is-playing .dark-eq i { animation: dark-eq-bar .95s ease-in-out infinite; }
+.dark-eq i:nth-child(2) { animation-delay: -.28s; }
+.dark-eq i:nth-child(3) { animation-delay: -.56s; }
+.dark-eq i:nth-child(4) { animation-delay: -.14s; }
+@keyframes dark-eq-bar { 0%, 100% { height: 24%; } 50% { height: 100%; } }
+.dark-audio-track { display: grid; gap: 2px; margin-bottom: 10px; }
+.dark-audio-track strong { font-family: var(--serif); font-size: 20px; font-weight: 400; line-height: 1.05; color: var(--ink); }
+.dark-audio-track span { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.dark-audio-progress { position: relative; height: 2px; background: var(--hairline); margin-bottom: 10px; overflow: hidden; }
+.dark-audio-progress i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--cobalt), var(--accent), #fff); transition: width .25s linear; }
+.dark-audio-controls { display: grid; grid-template-columns: 1fr 1fr 1.2fr .8fr; gap: 6px; }
+.dark-audio-controls button {
+  height: 30px;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, color .2s ease;
+}
+.dark-audio-controls button:hover { border-color: var(--ink); background: var(--ink); color: #000; }
+.dark-audio-controls #dark-play { border-color: var(--ink); background: var(--ink); color: #000; font-weight: 700; }
+.dark-audio-controls #dark-play:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+.dark-audio-controls #dark-sfx[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+.dark-audio-controls #dark-sfx[aria-pressed="false"] { opacity: .45; }
+
+.dark-audio-pill {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(4, 4, 8, 0.92);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.dark-audio-pill:hover { border-color: var(--accent); }
+.dark-audio-pill[hidden] { display: none; }
+
+@media (max-width: 680px) {
+  .dark-audio-dock {
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .dark-audio-head { margin: 0; }
+  .dark-audio-status, .dark-audio-track span, .dark-audio-progress { display: none; }
+  .dark-audio-track { margin: 0; }
+  .dark-audio-track strong { font-size: 16px; white-space: nowrap; }
+  .dark-audio-controls { display: flex; gap: 5px; }
+  .dark-audio-controls button { width: 32px; height: 32px; padding: 0; }
+  .dark-audio-controls #dark-sfx { width: 38px; font-size: 9px; }
+  .dark-audio-pill { left: 12px; bottom: 12px; }
+  .gate-top-bar { font-size: 8.5px; }
+  .gate-frame { padding: 18px 16px; }
+}
 
 /* ==================================================================
    12. MOBILE & TABLET RESPONSIVENESS (0px HORIZONTAL OVERFLOW)

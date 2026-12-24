@@ -280,10 +280,189 @@
   }
 
   /* ==================================================================
-     2. WELCOME / LOADING GATE (Auto-skip when arriving via ?enter=1)
+     1B. DARKNESS AUDIO ENGINE: "ECLIPSE NOCTURNE" OST + WEB AUDIO SFX
+     ================================================================== */
+  const AUDIO_KEYS = { muted: 'alfan-dark-muted', sfx: 'alfan-dark-sfx' };
+  const storeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const storeSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
+
+  let sfxEnabled = storeGet(AUDIO_KEYS.sfx) !== '0';
+  let audioCtx = null;
+  function getCtx() {
+    if (!sfxEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  const darkSFX = {
+    click() {
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1080, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.032);
+      gain.gain.setValueAtTime(0.055, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.038);
+    },
+    spark() {
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      [587.33, 880, 1174.66].forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = i === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.025);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.45);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.025);
+        gain.gain.linearRampToValueAtTime(0.045 / (i + 1), now + i * 0.025 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(now + i * 0.025);
+        osc.stop(now + 0.55);
+      });
+    },
+    enter() {
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      // Deep gothic sub swell + D-minor crystalline chord bloom
+      const sub = ac.createOscillator();
+      const subGain = ac.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(110, now);
+      sub.frequency.exponentialRampToValueAtTime(36.71, now + 0.95);
+      subGain.gain.setValueAtTime(0.001, now);
+      subGain.gain.linearRampToValueAtTime(0.16, now + 0.08);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+      sub.connect(subGain).connect(ac.destination);
+      sub.start(now); sub.stop(now + 1.15);
+
+      [293.66, 440.0, 523.25, 659.25].forEach((freq, idx) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+        g.gain.setValueAtTime(0.0001, now + idx * 0.05);
+        g.gain.linearRampToValueAtTime(0.042, now + idx * 0.05 + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+        osc.connect(g).connect(ac.destination);
+        osc.start(now + idx * 0.05);
+        osc.stop(now + 1.4);
+      });
+    },
+    trade(side) {
+      const ac = getCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const notes = side === 'buy' ? [440, 587.33, 880] : [440, 349.23, 293.66];
+      notes.forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.045);
+        g.gain.setValueAtTime(0.05, now + i * 0.045);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.28);
+        osc.connect(g).connect(ac.destination);
+        osc.start(now + i * 0.045);
+        osc.stop(now + i * 0.045 + 0.3);
+      });
+    },
+  };
+  window.darkSFX = darkSFX;
+
+  // Ambient Looping Darkness Backsound ("Eclipse Nocturne")
+  const darkDock = $('#dark-audio-dock');
+  const darkPill = $('#dark-audio-pill');
+  const darkPlayBtn = $('#dark-play');
+  const darkMuteBtn = $('#dark-mute');
+  const darkSfxBtn = $('#dark-sfx');
+  const darkCloseBtn = $('#dark-close');
+  const darkStatusEl = $('#dark-audio-status');
+  const darkBarEl = $('#dark-audio-bar');
+
+  const bgAudio = new Audio('assets/music/darkness-ambient.mp3');
+  bgAudio.loop = true;
+  bgAudio.preload = 'none';
+  bgAudio.volume = 0.48;
+  let audioMuted = storeGet(AUDIO_KEYS.muted) === '1';
+  let audioStopped = false;
+  bgAudio.muted = audioMuted;
+
+  function renderAudioUI() {
+    const playing = !bgAudio.paused;
+    darkDock?.classList.toggle('is-playing', playing && !audioMuted);
+    darkPill?.classList.toggle('is-playing', playing && !audioMuted);
+    if (darkPlayBtn) darkPlayBtn.textContent = playing ? '❚❚' : '▶';
+    if (darkMuteBtn) {
+      darkMuteBtn.textContent = audioMuted ? '🔇' : '🔊';
+      darkMuteBtn.setAttribute('aria-pressed', String(audioMuted));
+    }
+    if (darkSfxBtn) darkSfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
+    if (darkStatusEl) darkStatusEl.textContent = playing ? (audioMuted ? 'MUTED' : 'NOW PLAYING') : 'PAUSED';
+  }
+  function startDarkMusic() {
+    if (audioStopped) return;
+    const p = bgAudio.play();
+    if (p && p.catch) p.catch(() => renderAudioUI());
+  }
+  bgAudio.addEventListener('play', renderAudioUI);
+  bgAudio.addEventListener('pause', renderAudioUI);
+  bgAudio.addEventListener('timeupdate', () => {
+    if (darkBarEl && bgAudio.duration) darkBarEl.style.width = `${Math.min(100, (bgAudio.currentTime / bgAudio.duration) * 100)}%`;
+  });
+  darkPlayBtn?.addEventListener('click', () => {
+    darkSFX.click();
+    if (bgAudio.paused) { audioStopped = false; startDarkMusic(); } else bgAudio.pause();
+  });
+  darkMuteBtn?.addEventListener('click', () => {
+    audioMuted = !audioMuted;
+    bgAudio.muted = audioMuted;
+    storeSet(AUDIO_KEYS.muted, audioMuted ? '1' : '0');
+    darkSFX.click();
+    renderAudioUI();
+  });
+  darkSfxBtn?.addEventListener('click', () => {
+    sfxEnabled = !sfxEnabled;
+    storeSet(AUDIO_KEYS.sfx, sfxEnabled ? '1' : '0');
+    if (sfxEnabled) darkSFX.click();
+    renderAudioUI();
+  });
+  darkCloseBtn?.addEventListener('click', () => {
+    darkSFX.click();
+    if (darkDock) darkDock.hidden = true;
+    if (darkPill) darkPill.hidden = false;
+  });
+  darkPill?.addEventListener('click', () => {
+    darkSFX.click();
+    if (darkDock) darkDock.hidden = false;
+    if (darkPill) darkPill.hidden = true;
+    if (bgAudio.paused && !audioStopped) startDarkMusic();
+  });
+  renderAudioUI();
+
+  // Tactile click SFX on Darkness UI buttons & links
+  document.addEventListener('click', (e) => {
+    const el = e.target instanceof Element && e.target.closest('button, .project-card, .cert-card, .timeline-item, .tech-tile, .banner-tile');
+    if (!el || el.id === 'gate-enter' || el.id === 'term-buy' || el.id === 'term-sell' || el.closest('#dark-audio-dock')) return;
+    darkSFX.click();
+  });
+
+  /* ==================================================================
+     2. WELCOME GATE: CREATION OF ADAM CRT PIXEL/ASCII MOSAIC (Pin 1!)
      ================================================================== */
   const gate = $('#gate');
-  const gateGL = mountEclipseGL($('#gate-gl'), true);
+  const gateCanvas = $('#gate-mosaic');
   const gateFill = $('#gate-fill');
   const gatePct = $('#gate-pct');
   const gateStep = $('#gate-step');
@@ -291,21 +470,196 @@
   const gateEnter = $('#gate-enter');
   const skippedGate = document.documentElement.dataset.skipGate === '1';
   let gateOpen = !!gate && !skippedGate;
+  let gateProgress = skippedGate ? 1 : 0;
 
   if (skippedGate && gate) {
     gate.classList.add('is-gone');
-    if (gateGL) gateGL.state.active = false;
     try { history.replaceState(null, '', location.pathname + location.hash); } catch { /* ignore */ }
+  }
+
+  // Load sculpted 3D SDF hands plates into lightweight pixel buffers
+  const handBuf = { left: null, right: null, ready: 0 };
+  function loadHandPlate(key, src) {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(im, 0, 0);
+      handBuf[key] = { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+      handBuf.ready += 1;
+    };
+    im.src = src;
+  }
+  loadHandPlate('left', 'assets/hand-left.webp');
+  loadHandPlate('right', 'assets/hand-right.webp');
+
+  const gPointer = { x: 0.5, y: 0.36, active: false };
+  const gRipples = [];
+  let gW = 0, gH = 0;
+  const gctx = gateCanvas ? gateCanvas.getContext('2d') : null;
+  function resizeGateCanvas() {
+    if (!gateCanvas || !gctx) return;
+    const r = gateCanvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    gW = Math.round(r.width); gH = Math.round(r.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, smallScreen ? 1 : 1.5);
+    gateCanvas.width = Math.round(gW * dpr);
+    gateCanvas.height = Math.round(gH * dpr);
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeGateCanvas();
+  window.addEventListener('resize', resizeGateCanvas, { passive: true });
+
+  const ASCII_GLYPHS = ['.', ':', '+', '#', '/'];
+  function drawGateMosaic(now) {
+    if (!gateOpen) return;
+    requestAnimationFrame(drawGateMosaic);
+    if (!gctx || !gW || !gH) return;
+    const t = now * 0.001;
+
+    gctx.fillStyle = '#000000';
+    gctx.fillRect(0, 0, gW, gH);
+
+    const cell = gW < 620 ? 7 : 9;
+    const cols = Math.ceil(gW / cell);
+    const rows = Math.ceil(gH / cell);
+
+    // Subtle dark CRT dot-matrix grid across whole sky
+    gctx.fillStyle = 'rgba(46, 52, 72, 0.34)';
+    for (let r = 0; r < rows; r++) {
+      const cy = r * cell + (cell >> 1);
+      for (let c = 0; c < cols; c++) {
+        gctx.fillRect(c * cell + (cell >> 1), cy, 1.5, 1.5);
+      }
+    }
+
+    // Hands approach each other smoothly as progress -> 100%, plus subtle breathing & cursor proximity!
+    const handsY = gH * (gW < 620 ? 0.34 : 0.37);
+    const handW = Math.min(gW * 0.48, gH * 0.72);
+    const handH = handW * (220 / 340);
+    const approach = 1.0 - Math.pow(1.0 - gateProgress, 2.2);
+    const proxPull = gPointer.active ? Math.max(0, 1.0 - Math.hypot(gPointer.x - 0.5, gPointer.y - 0.37) * 2.4) * 16 : 0;
+    const breathe = Math.sin(t * 1.35) * 4.5;
+    const gap = Math.max(8, (1.0 - approach) * Math.min(110, gW * 0.14) + 22 - proxPull + breathe);
+    const leftX0 = gW * 0.5 - gap * 0.5 - handW;
+    const rightX0 = gW * 0.5 + gap * 0.5;
+    const y0 = handsY - handH * 0.5;
+
+    // Update ripples
+    for (let i = gRipples.length - 1; i >= 0; i--) {
+      gRipples[i].r += 8.5;
+      gRipples[i].a *= 0.945;
+      if (gRipples[i].a < 0.02) gRipples.splice(i, 1);
+    }
+
+    // Render sculpted 3D SDF hands sampled onto crisp CRT pixel + ASCII mosaic!
+    if (handBuf.ready >= 2) {
+      gctx.font = `${cell - 1}px "JetBrains Mono", monospace`;
+      gctx.textAlign = 'center';
+      gctx.textBaseline = 'middle';
+
+      const drawHandMosaic = (buf, ox, side) => {
+        const cStart = Math.max(0, Math.floor(ox / cell));
+        const cEnd = Math.min(cols - 1, Math.ceil((ox + handW) / cell));
+        const rStart = Math.max(0, Math.floor(y0 / cell));
+        const rEnd = Math.min(rows - 1, Math.ceil((y0 + handH) / cell));
+        for (let r = rStart; r <= rEnd; r++) {
+          const py = r * cell + cell * 0.5;
+          const sy = Math.floor(((py - y0) / handH) * buf.h);
+          if (sy < 0 || sy >= buf.h) continue;
+          for (let c = cStart; c <= cEnd; c++) {
+            const px = c * cell + cell * 0.5;
+            const sx = Math.floor(((px - ox) / handW) * buf.w);
+            if (sx < 0 || sx >= buf.w) continue;
+            const idx = (sy * buf.w + sx) * 4;
+            const mask = buf.data[idx + 2] / 255;
+            if (mask < 0.15) continue;
+            let lum = buf.data[idx] / 255;
+            const edge = buf.data[idx + 1] / 255;
+
+            // Interactive ripple energy boost
+            let wave = 0;
+            for (const rp of gRipples) {
+              const dist = Math.abs(Math.hypot(px - rp.x, py - rp.y) - rp.r);
+              if (dist < 28) wave += (1 - dist / 28) * rp.a;
+            }
+            // Fingertip proximity glow
+            const tipDist = Math.hypot(px - gW * 0.5, py - handsY);
+            const tipGlow = Math.exp(-tipDist / Math.max(40, gW * 0.08)) * (0.45 + 0.35 * Math.sin(t * 4.2));
+            lum = Math.min(1.0, lum + wave * 0.55 + tipGlow * 0.35);
+
+            const hash = ((c * 73856093) ^ (r * 19349663)) & 255;
+            const flicker = 0.92 + 0.08 * Math.sin(t * 5.0 + hash);
+
+            // Pin 1 RGB chromatic edge fringing (cobalt blue / warm amber / silver-white)
+            let fill;
+            if (edge > 0.32 || wave > 0.18) {
+              fill = (hash % 3 === 0)
+                ? `rgba(245, 158, 11, ${(0.55 + lum * 0.45).toFixed(2)})`
+                : `rgba(68, 138, 255, ${(0.55 + lum * 0.45).toFixed(2)})`;
+            } else if (tipGlow > 0.22) {
+              fill = `rgba(255, 232, 224, ${(0.65 + lum * 0.35).toFixed(2)})`;
+            } else {
+              const v = Math.round(185 + lum * 70);
+              fill = `rgba(${v}, ${Math.min(255, v + 4)}, ${Math.min(255, v + 14)}, ${(lum * flicker).toFixed(2)})`;
+            }
+
+            gctx.fillStyle = fill;
+            if (lum < 0.42 && (hash & 3) === 0) {
+              // Crisp ASCII dot-matrix micro-glyph on mid-low contours (Pin 1 signature!)
+              const gi = Math.floor(lum * ASCII_GLYPHS.length);
+              gctx.fillText(ASCII_GLYPHS[Math.min(ASCII_GLYPHS.length - 1, gi)], px, py);
+            } else {
+              const sz = Math.max(1.5, Math.round(lum * (cell - 1.4)));
+              gctx.fillRect(Math.round(px - sz * 0.5), Math.round(py - sz * 0.5), sz, sz);
+            }
+          }
+        }
+      };
+
+      drawHandMosaic(handBuf.left, leftX0, -1);
+      drawHandMosaic(handBuf.right, rightX0, 1);
+
+      // Luminous Creation Spark Arc pulsing right between the two fingertips!
+      const sx = gW * 0.5;
+      const sy = handsY + handH * 0.03;
+      const sparkStr = 0.45 + 0.55 * approach;
+      const rad = gctx.createRadialGradient(sx, sy, 1, sx, sy, 34 + Math.sin(t * 5) * 6);
+      rad.addColorStop(0, `rgba(255, 255, 255, ${(0.85 * sparkStr).toFixed(2)})`);
+      rad.addColorStop(0.28, `rgba(96, 165, 250, ${(0.45 * sparkStr).toFixed(2)})`);
+      rad.addColorStop(0.62, `rgba(225, 29, 72, ${(0.22 * sparkStr).toFixed(2)})`);
+      rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      gctx.fillStyle = rad;
+      gctx.beginPath(); gctx.arc(sx, sy, 40, 0, Math.PI * 2); gctx.fill();
+
+      // Tiny pixel spark particles dancing in the fingertip gap
+      for (let i = 0; i < 6; i++) {
+        const ang = t * (2.2 + i * 0.4) + i * 1.1;
+        const dr = 4 + ((t * 14 + i * 7) % 18);
+        gctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(96,165,250,0.85)';
+        gctx.fillRect(Math.round(sx + Math.cos(ang) * dr), Math.round(sy + Math.sin(ang) * dr * 0.7), 2, 2);
+      }
+    }
+
+    // Draw expanding click wave rings on CRT grid
+    for (const rp of gRipples) {
+      gctx.strokeStyle = `rgba(96, 165, 250, ${(rp.a * 0.45).toFixed(2)})`;
+      gctx.lineWidth = 1;
+      gctx.beginPath(); gctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); gctx.stroke();
+    }
   }
 
   function enterSite() {
     if (!gate || gate.classList.contains('is-gone')) return;
+    darkSFX.enter();
+    startDarkMusic();
     gate.classList.add('is-gone');
     document.documentElement.removeAttribute('data-skip-gate');
     document.documentElement.classList.remove('is-locked');
     gateOpen = false;
-    if (gateGL) gateGL.state.active = false;
     heroGL?.resize();
+    startWebpunkBG();
   }
 
   function openGate() {
@@ -314,67 +668,200 @@
     gate.classList.remove('is-gone');
     document.documentElement.classList.add('is-locked');
     gateOpen = true;
+    gateProgress = 1;
     if (gateFill) gateFill.style.width = '100%';
     if (gatePct) gatePct.textContent = '100%';
-    if (gateStep) gateStep.textContent = 'SIGNAL LOCKED';
-    if (gateEnter) { gateEnter.disabled = false; gateEnter.textContent = 'DARKNESS THEME →'; }
-    if (gateGL) {
-      gateGL.state.active = true;
-      gateGL.resize();
-      const t0 = performance.now();
-      (function loop(now) {
-        if (!gateOpen) return;
-        requestAnimationFrame(loop);
-        gateGL.render((now - t0) * 0.001);
-      })(t0);
-    }
+    if (gateStep) gateStep.textContent = 'CREATION SIGNAL LOCKED';
+    resizeGateCanvas();
+    requestAnimationFrame(drawGateMosaic);
   }
 
   if (gate && gateOpen) {
     let pct = 0;
     const steps = [
-      [0, 'CALIBRATING ECLIPSE SHADER'],
-      [35, 'COMPILING 1-BIT STIPPLE MATRIX'],
-      [70, 'LOCKING TELEMETRY VECTORS'],
-      [100, 'SIGNAL LOCKED'],
+      [0, 'CALIBRATING CRT DOT-MATRIX'],
+      [35, 'RENDERING CREATION SILHOUETTE'],
+      [70, 'TUNING ECLIPSE NOCTURNE OST'],
+      [100, 'CREATION SIGNAL LOCKED'],
     ];
     const iv = setInterval(() => {
-      pct = Math.min(100, pct + (reduceMotion ? 50 : 14));
+      pct = Math.min(100, pct + (reduceMotion ? 50 : 10));
+      gateProgress = pct / 100;
       if (gateFill) gateFill.style.width = `${pct}%`;
       if (gatePct) gatePct.textContent = `${String(pct).padStart(3, '0')}%`;
       const s = [...steps].reverse().find(([at]) => pct >= at);
       if (gateStep && s) gateStep.textContent = s[1];
-      if (pct >= 100) {
-        clearInterval(iv);
-        if (gateEnter) {
-          gateEnter.disabled = false;
-          gateEnter.textContent = 'DARKNESS THEME →';
-        }
-      }
-    }, 75);
+      if (pct >= 100) clearInterval(iv);
+    }, 70);
 
     gate.addEventListener('pointermove', (e) => {
-      if (!gateGL) return;
-      gateGL.state.tmx = e.clientX / window.innerWidth;
-      gateGL.state.tmy = e.clientY / window.innerHeight;
+      gPointer.x = e.clientX / Math.max(1, window.innerWidth);
+      gPointer.y = e.clientY / Math.max(1, window.innerHeight);
+      gPointer.active = true;
       if (gateCoords) gateCoords.textContent = `X:${Math.round(e.clientX)} Y:${Math.round(e.clientY)}`;
     }, { passive: true });
     gate.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, a')) return;
-      gateGL?.triggerPulse(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
+      gRipples.push({ x: e.clientX, y: e.clientY, r: 8, a: 0.95 });
+      darkSFX.spark();
     });
-
-    const t0 = performance.now();
-    (function gateLoop(now) {
-      if (!gateOpen) return;
-      requestAnimationFrame(gateLoop);
-      gateGL?.render((now - t0) * 0.001);
-    })(t0);
+    requestAnimationFrame(drawGateMosaic);
   }
   gateEnter?.addEventListener('click', enterSite);
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && gateOpen) enterSite(); });
   $('#replay-gate')?.addEventListener('click', openGate);
   $('#replay-gate-hero')?.addEventListener('click', openGate);
+
+  /* ==================================================================
+     2B. ATMOSPHERIC WEBPUNK LIVE PAGE BACKGROUND (Pin 2: 581457001935053002)
+     Faint architectural square grid, breathing centered dithered matrix,
+     bold slanted ASCII # / clusters, glitched memory-dump telemetry &
+     subtle cobalt-blue / crimson webpunk streaks behind all sections!
+     ================================================================== */
+  const wpCanvas = $('#webpunk-bg');
+  const wpCtx = wpCanvas ? wpCanvas.getContext('2d') : null;
+  let wpW = 0, wpH = 0, wpRunning = false, wpLast = 0;
+
+  function resizeWebpunk() {
+    if (!wpCanvas || !wpCtx) return;
+    wpW = window.innerWidth;
+    wpH = window.innerHeight;
+    const dpr = smallScreen ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+    wpCanvas.width = Math.round(wpW * dpr);
+    wpCanvas.height = Math.round(wpH * dpr);
+    wpCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawWebpunkFrame(performance.now(), true);
+  }
+
+  const ASCII_ROWS = [
+    '#####   /   ##   ###',
+    '######  /   #####  ##',
+    '/#  /   /   #####  ###',
+    '////   ####  /  ##  ///',
+  ];
+  const CRASH_LINES = [
+    '*** STOP: 0x000000E1 // DARKNESS_KERNEL',
+    'WEBPUNK // REALITY_SUBSYSTEM_MOUNTED',
+    'BEGINNING DUMP OF PHYSICAL MEMORY...',
+    '0x00007F0A  SIGNAL_LOCK  [OK]',
+    'SYSTEM_GRID :: 44PX_ORTHO_LATTICE',
+  ];
+
+  function drawWebpunkFrame(now, force) {
+    if (!wpCtx || !wpW || !wpH) return;
+    if (!force) {
+      if (gateOpen || document.hidden || isScrolling) return;
+      if (now - wpLast < (smallScreen ? 110 : 62)) return;
+    }
+    wpLast = now;
+    const t = now * 0.001;
+
+    // Deep obsidian void with faint cobalt-indigo top-right & crimson lower-left glow
+    wpCtx.fillStyle = '#010103';
+    wpCtx.fillRect(0, 0, wpW, wpH);
+
+    const g1 = wpCtx.createRadialGradient(wpW * 0.5, wpH * 0.46, 20, wpW * 0.5, wpH * 0.46, Math.max(wpW, wpH) * 0.58);
+    g1.addColorStop(0, activeRealm === 'mono' ? 'rgba(255,255,255,0.035)' : 'rgba(37, 99, 235, 0.075)');
+    g1.addColorStop(0.55, activeRealm === 'mono' ? 'rgba(255,255,255,0.01)' : 'rgba(184, 34, 26, 0.03)');
+    g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    wpCtx.fillStyle = g1;
+    wpCtx.fillRect(0, 0, wpW, wpH);
+
+    // 1. Crisp Faint Square Architectural Grid (Pin 2 signature!)
+    const step = smallScreen ? 38 : 44;
+    wpCtx.strokeStyle = 'rgba(176, 198, 235, 0.065)';
+    wpCtx.lineWidth = 1;
+    wpCtx.beginPath();
+    for (let x = 0.5; x < wpW; x += step) { wpCtx.moveTo(x, 0); wpCtx.lineTo(x, wpH); }
+    for (let y = 0.5; y < wpH; y += step) { wpCtx.moveTo(0, y); wpCtx.lineTo(wpW, y); }
+    wpCtx.stroke();
+
+    // Subtle crosshair ticks at every 3rd grid intersection
+    wpCtx.fillStyle = 'rgba(200, 218, 255, 0.14)';
+    for (let y = step * 2; y < wpH; y += step * 3) {
+      for (let x = step * 2; x < wpW; x += step * 3) {
+        wpCtx.fillRect(x - 3, y, 7, 1);
+        wpCtx.fillRect(x, y - 3, 1, 7);
+      }
+    }
+
+    // 2. Centered Breathing Dithered Halftone Matrix Block (exact Pin 2 center motif!)
+    const cx = Math.floor(wpW * 0.5);
+    const cy = Math.floor(wpH * 0.52);
+    const boxR = smallScreen ? 86 : 124;
+    const dStep = 7;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 0.85);
+    wpCtx.fillStyle = activeRealm === 'mono'
+      ? `rgba(240, 240, 245, ${(0.07 + pulse * 0.04).toFixed(3)})`
+      : `rgba(147, 197, 253, ${(0.075 + pulse * 0.045).toFixed(3)})`;
+    for (let dy = -boxR; dy <= boxR; dy += dStep) {
+      for (let dx = -boxR; dx <= boxR; dx += dStep) {
+        // Stepped cross / geometric silhouette like final_step_22.png!
+        const inCore = Math.abs(dx) < boxR * 0.42 || Math.abs(dy) < boxR * 0.42;
+        if (!inCore) continue;
+        const h = ((dx * 19 + dy * 37) ^ 91) & 15;
+        if (h < 9) wpCtx.fillRect(cx + dx, cy + dy, 2, 2);
+      }
+    }
+
+    // 3. Bold Drifting Slanted ASCII `#` & `/` Clusters (exact top of Pin 2!)
+    wpCtx.save();
+    wpCtx.font = '700 13px "JetBrains Mono", monospace';
+    wpCtx.textBaseline = 'top';
+    const glitchBurst = Math.sin(t * 2.3) > 0.92;
+    const jx = glitchBurst ? Math.round(Math.sin(t * 47) * 8) : 0;
+    const drift = (t * 8) % (wpW + 320);
+
+    // Upper-left & lower-right floating ASCII clusters
+    ASCII_ROWS.forEach((line, idx) => {
+      const lx = 26 + ((idx * 17) % 42) + (idx === 1 ? jx : 0);
+      const ly = 96 + idx * 20;
+      wpCtx.fillStyle = idx === 1 && glitchBurst ? 'rgba(59, 130, 246, 0.28)' : 'rgba(220, 228, 245, 0.11)';
+      wpCtx.fillText(line, lx, ly);
+
+      if (!smallScreen) {
+        const rx = wpW - 260 - ((idx * 19) % 36) - (idx === 2 ? jx : 0);
+        const ry = wpH - 190 + idx * 20;
+        wpCtx.fillStyle = idx === 2 && glitchBurst ? 'rgba(225, 29, 72, 0.26)' : 'rgba(220, 228, 245, 0.095)';
+        wpCtx.fillText(line, rx, ry);
+      }
+    });
+
+    // 4. Whisper-Faint Glitched Webpunk System Telemetry (outer margins only)
+    if (!smallScreen) {
+      wpCtx.font = '10px "JetBrains Mono", monospace';
+      CRASH_LINES.forEach((txt, i) => {
+        const gx = i === 2 && glitchBurst ? jx * 1.4 : 0;
+        wpCtx.fillStyle = i === 0 ? 'rgba(59, 130, 246, 0.20)' : 'rgba(185, 198, 222, 0.09)';
+        wpCtx.fillText(txt, 24 + gx, wpH - 132 + i * 16);
+      });
+    }
+
+    // 5. Delicate Horizontal Scan-Tear Accent Line
+    const scanY = Math.round(((t * 36) % wpH));
+    wpCtx.fillStyle = activeRealm === 'mono' ? 'rgba(255,255,255,0.06)' : 'rgba(59, 130, 246, 0.10)';
+    wpCtx.fillRect(0, scanY, wpW, 1);
+    if (glitchBurst) {
+      wpCtx.fillStyle = 'rgba(225, 29, 72, 0.16)';
+      wpCtx.fillRect(Math.round(drift - 160), Math.round(wpH * 0.34), 140, 2);
+      wpCtx.fillStyle = 'rgba(59, 130, 246, 0.18)';
+      wpCtx.fillRect(Math.round(wpW - drift), Math.round(wpH * 0.68), 110, 1);
+    }
+    wpCtx.restore();
+  }
+
+  function startWebpunkBG() {
+    if (wpRunning || !wpCanvas) return;
+    wpRunning = true;
+    resizeWebpunk();
+    if (reduceMotion) return;
+    (function wpLoop(now) {
+      requestAnimationFrame(wpLoop);
+      drawWebpunkFrame(now, false);
+    })(performance.now());
+  }
+  window.addEventListener('resize', resizeWebpunk, { passive: true });
+  if (!gateOpen) startWebpunkBG();
 
   /* ==================================================================
      3. HERO GLSL ECLIPSE + PARAMETRIC HOLOGRAPHIC BUTTERFLY & CV HUD
@@ -422,6 +909,7 @@
       const r = hudCanvas.getBoundingClientRect();
       const px = e.clientX - r.left; const py = e.clientY - r.top;
       heroGL?.triggerPulse(px / Math.max(1, r.width), py / Math.max(1, r.height));
+      darkSFX.spark();
       bfly.tx = px; bfly.ty = py;
       for (let i = 0; i < 24; i++) {
         const a = (i / 24) * Math.PI * 2 + Math.random() * 0.4;
