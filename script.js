@@ -66,6 +66,29 @@ const projectDetails = {
       { src: 'garasi-kopi.jpeg', caption: '01 / Garasi Kopi — barista & daily operations' },
       { src: 'aadk-logo.jpeg', caption: '02 / Coffeeshop AADK — service, inventory & cashier operations' }
     ]
+  },
+  bappedaBanners: {
+    kicker: 'Internship Project / Bappeda Sleman',
+    title: 'Kreanova & Official Banners',
+    description: 'Visual announcement banners and square social icons designed during my internship at Bappeda Kabupaten Sleman for Lomba Kreanova Sembada and administrative selection announcements.',
+    role: 'Intern · Visual & Media Design',
+    focus: 'Banner Design / Public Sector',
+    year: 'Aug–Sep 2026',
+    quote: 'Clear public-sector communication begins with visual clarity.',
+    links: [
+      { label: 'Full Internship Drive Archive', href: 'https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2' }
+    ],
+    images: [
+      { src: 'internship/banners/banner-kreanova-sembada.webp', caption: '01 / Banner Lomba Kreanova Sembada 2026 — Futuristic Edition' },
+      { src: 'internship/banners/banner-kreanova-2026-natural.webp', caption: '02 / Banner Lomba Kreanova Sembada 2026 — Natural Botanical Edition' },
+      { src: 'internship/banners/banner-seleksi-2026-natural.webp', caption: '03 / Banner Pengumuman Seleksi Administrasi 2026 — Natural Edition' },
+      { src: 'internship/banners/pengumuman-seleksi-1.webp', caption: '04 / Pengumuman Seleksi Administrasi — Concept 01' },
+      { src: 'internship/banners/pengumuman-seleksi-2.webp', caption: '05 / Pengumuman Seleksi Administrasi — Concept 02' },
+      { src: 'internship/banners/banner-kreanova-2025.webp', caption: '06 / Banner Pengumuman Lomba Kreanova Sembada 2025' },
+      { src: 'internship/banners/banner-seleksi-admin.webp', caption: '07 / Banner Pengumuman Seleksi Administrasi — Header' },
+      { src: 'internship/banners/icon-seleksi-2026-natural.webp', caption: '08 / Icon Pengumuman Seleksi Administrasi 2026 — Natural' },
+      { src: 'internship/banners/icon-seleksi-admin.webp', caption: '09 / Icon Pengumuman Seleksi Administrasi — Square' }
+    ]
   }
 };
 
@@ -1351,6 +1374,38 @@ if ('IntersectionObserver' in window) {
     btn.addEventListener('click', () => {
       const stage = btn.closest('.video-card')?.querySelector('.video-stage[data-yt-id]');
       activate(stage);
+    });
+  });
+})();
+
+
+/* ------------------------------------------------------------------
+   Internship Project filter tabs + banner lightbox opener
+   ------------------------------------------------------------------ */
+(() => {
+  const btns = $$('[data-intern-filter]');
+  const groups = $$('[data-intern-group]');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.internFilter;
+      btns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      groups.forEach((g) => {
+        g.hidden = target !== 'all' && g.dataset.internGroup !== target;
+      });
+    });
+  });
+
+  $$('[data-open-intern-banner]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.openInternBanner) || 0;
+      if (typeof window.openModal === 'function') {
+        window.openModal('project', 'bappedaBanners');
+        showImage(idx);
+      }
     });
   });
 })();
