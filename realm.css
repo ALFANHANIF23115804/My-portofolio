@@ -47,7 +47,7 @@ html { scroll-behavior: smooth; overflow-x: clip; background: var(--void); }
 body {
   margin: 0;
   min-width: 320px;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--void);
   color: var(--ink);
   font-family: var(--body);
@@ -62,8 +62,8 @@ button { font: inherit; color: inherit; }
 img, video, canvas { max-width: 100%; }
 
 .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
-.section { padding: 110px 0; position: relative; border-top: 1px solid var(--hairline); }
-#builds, #internship, #research, #contact {
+.section { padding: 110px 0; position: relative; border-top: 1px solid var(--hairline); scroll-margin-top: 64px; }
+#builds, #github, #videos, #internship, #experience, #certificates, #contact {
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
 }
@@ -253,13 +253,13 @@ img, video, canvas { max-width: 100%; }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   margin-left: auto;
 }
 .nav-links a {
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: .11em;
+  font-size: 10px;
+  letter-spacing: .09em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--muted);
@@ -268,7 +268,8 @@ img, video, canvas { max-width: 100%; }
   border-bottom: 1px solid transparent;
   transition: color .2s ease, border-color .2s ease;
 }
-.nav-links a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+.nav-links a:hover,
+.nav-links a.is-current { color: var(--ink); border-bottom-color: var(--accent); }
 .nav-links a.nav-alt { color: var(--starlight); }
 
 .nav-controls {
@@ -993,7 +994,9 @@ img, video, canvas { max-width: 100%; }
   .editorial-grid, .banner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ledger-row, .rka-row { grid-template-columns: 1fr; gap: 8px; }
 }
-@media (max-width: 820px) {
+.ledger-row[hidden] { display: none; }
+
+@media (max-width: 1040px) {
   .menu-btn { display: inline-flex; }
   .nav-links {
     position: absolute;

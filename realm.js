@@ -796,6 +796,31 @@
   menuBtn?.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
   $$('a', navLinks).forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
+  // GitHub Archive Filter Tabs
+  const ghBtns = $$('[data-gh-filter]');
+  const ghRows = $$('[data-gh-cat]');
+  ghBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.ghFilter;
+      ghBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      ghRows.forEach((row) => { row.hidden = cat !== 'all' && row.dataset.ghCat !== cat; });
+    });
+  });
+
+  // Active Navbar Section Spy
+  const navSectionLinks = $$('#nav-links a[href^="#"]');
+  if ('IntersectionObserver' in window && navSectionLinks.length) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const href = `#${entry.target.id}`;
+          navSectionLinks.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === href));
+        }
+      });
+    }, { rootMargin: '-32% 0px -58% 0px' });
+    $$('main section[id]').forEach((sec) => spy.observe(sec));
+  }
+
   // Internship Filter Tabs
   const tabBtns = $$('[data-tab]');
   const tabBlocks = $$('[data-block]');
