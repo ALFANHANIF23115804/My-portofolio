@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="style.css?v=39" />
+    <link rel="stylesheet" href="style.css?v=40" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -61,6 +61,7 @@
           <a href="profile.html">Profile</a>
           <a href="#voxel-lab">3D Lab</a>
           <a href="#work">Selected work</a>
+          <a href="#videos">Video Project</a>
           <a href="#certificates">Certificates</a>
           <a href="#experience">Experience</a>
           <a href="#play">Play</a>
@@ -358,6 +359,73 @@
           </article>
         </div>
         <p class="work-footnote reveal" data-anim="up"><span></span> <a href="profile.html#research">More code and research on my profile →</a></p>
+      </section>
+
+      <!-- 02.5 / VIDEO PROJECTS -->
+      <section class="videos shell section-pad" id="videos" aria-labelledby="videos-title">
+        <div class="section-heading reveal" data-anim="up">
+          <div>
+            <p class="section-number">02.5 / Video Project</p>
+            <h2 id="videos-title" class="reveal-title">Explaining AI,<br /><span>data &amp; systems.</span></h2>
+          </div>
+          <p class="section-aside">YouTube presentations where I walk through Convolutional Neural Networks (CNN), hybrid machine learning pipelines, and IoT data analysis.</p>
+        </div>
+
+        <div class="video-grid reveal stagger" data-anim="up">
+          <article class="video-card">
+            <div class="video-stage" data-yt-id="gmwePbfmaU0" data-yt-title="Klasifikasi Motif Batik Menggunakan Arsitektur Neural Network Konvolusional (CNN)">
+              <img class="video-thumb" src="https://i.ytimg.com/vi/gmwePbfmaU0/hqdefault.jpg" loading="lazy" alt="Thumbnail: Klasifikasi Motif Batik Menggunakan CNN" />
+              <span class="video-badge">DEEP LEARNING / CNN</span>
+              <button class="video-play" type="button" aria-label="Play video: Klasifikasi Motif Batik Menggunakan CNN">
+                <span class="video-play-icon" aria-hidden="true">▶</span>
+              </button>
+              <span class="video-tag">YOUTUBE · WATCH HERE</span>
+            </div>
+            <div class="video-meta"><span>01 — Computer Vision</span><span>CNN Architecture</span></div>
+            <h3>Klasifikasi Motif Batik <em>(CNN)</em></h3>
+            <p>Walkthrough of classifying Indonesian Batik motifs using Convolutional Neural Networks — covering architecture, feature extraction, and evaluation.</p>
+            <div class="video-footer">
+              <button class="text-link video-watch-btn" type="button" data-yt-trigger>Play in page <span>▶</span></button>
+              <a class="video-ext" href="https://youtu.be/gmwePbfmaU0" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="video-stage" data-yt-id="ERaFpnF5Z5I" data-yt-title="Prediksi Churn Pelanggan Telekomunikasi Hybrid K-Means Clustering dan Random Forest">
+              <img class="video-thumb" src="https://i.ytimg.com/vi/ERaFpnF5Z5I/hqdefault.jpg" loading="lazy" alt="Thumbnail: Prediksi Churn Pelanggan Telco Hybrid K-Means dan Random Forest" />
+              <span class="video-badge">BIG DATA MINING / ML</span>
+              <button class="video-play" type="button" aria-label="Play video: Prediksi Churn Pelanggan Telco">
+                <span class="video-play-icon" aria-hidden="true">▶</span>
+              </button>
+              <span class="video-tag">YOUTUBE · WATCH HERE</span>
+            </div>
+            <div class="video-meta"><span>02 — Machine Learning</span><span>K-Means + Random Forest</span></div>
+            <h3>Telco Churn <em>Prediction</em></h3>
+            <p>Explaining a hybrid K-Means Clustering and Random Forest pipeline for predicting telecom customer churn in Big Data &amp; Data Mining.</p>
+            <div class="video-footer">
+              <button class="text-link video-watch-btn" type="button" data-yt-trigger>Play in page <span>▶</span></button>
+              <a class="video-ext" href="https://youtu.be/ERaFpnF5Z5I" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            </div>
+          </article>
+
+          <article class="video-card">
+            <div class="video-stage" data-yt-id="98flvIQzLcI" data-yt-title="Analisa Data Smart Office IoT Universitas Amikom Yogyakarta">
+              <img class="video-thumb" src="https://i.ytimg.com/vi/98flvIQzLcI/hqdefault.jpg" loading="lazy" alt="Thumbnail: Analisa Data Smart Office IoT" />
+              <span class="video-badge">IOT / DATA ANALYTICS</span>
+              <button class="video-play" type="button" aria-label="Play video: Analisa Data Smart Office IoT">
+                <span class="video-play-icon" aria-hidden="true">▶</span>
+              </button>
+              <span class="video-tag">YOUTUBE · WATCH HERE</span>
+            </div>
+            <div class="video-meta"><span>03 — Data Science</span><span>Smart Office IoT</span></div>
+            <h3>Smart Office IoT <em>Analysis</em></h3>
+            <p>Data analysis presentation examining Smart Office IoT sensor data, operational patterns, and insights at Universitas Amikom Yogyakarta.</p>
+            <div class="video-footer">
+              <button class="text-link video-watch-btn" type="button" data-yt-trigger>Play in page <span>▶</span></button>
+              <a class="video-ext" href="https://youtu.be/98flvIQzLcI" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            </div>
+          </article>
+        </div>
       </section>
 
       <!-- 03 / CERTIFICATES -->
@@ -734,7 +802,7 @@
       <a href="#top">© <span id="year">2026</span> Alfan Hanif Dwi Putra</a>
       <span class="footer-note">Made with curiosity, not templates.</span>
       <a class="footer-credit" href="https://pixabay.com/music/beats-no-copyright-music-211881/" target="_blank" rel="noopener">Music by Loksii from Pixabay</a>
-      <nav class="footer-links" aria-label="Footer"><a href="profile.html">Profile</a><a href="#work">Work</a><a href="#play">Play</a></nav>
+      <nav class="footer-links" aria-label="Footer"><a href="profile.html">Profile</a><a href="#work">Work</a><a href="#videos">Video Project</a><a href="#play">Play</a></nav>
       <a href="#top">Back to top ↑</a>
     </footer>
 
@@ -822,7 +890,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
     <script src="voxel3d.js?v=1" defer></script>
     <script src="nav.js?v=1" defer></script>
-    <script src="script.js?v=25" defer></script>
+    <script src="script.js?v=26" defer></script>
     <script src="intro.js?v=3" defer></script>
     <script src="music.js?v=9" defer></script>
     <script src="game.js?v=8" defer></script>

@@ -1296,3 +1296,34 @@ if ('IntersectionObserver' in window) {
   const stage = $('.hero-stage');
   if (stage) follow(stage, 6, (on) => stage.classList.toggle('is-turning', on));
 })();
+
+
+/* ------------------------------------------------------------------
+   Video Project click-to-play YouTube embeds (lazy-loaded on demand)
+   ------------------------------------------------------------------ */
+(() => {
+  const activate = (stage) => {
+    if (!stage || stage.classList.contains('is-playing')) return;
+    const id = stage.dataset.ytId;
+    if (!id) return;
+    const title = stage.dataset.ytTitle || 'YouTube video';
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+    iframe.title = title;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    stage.classList.add('is-playing');
+    stage.innerHTML = '';
+    stage.appendChild(iframe);
+  };
+
+  $$('.video-stage[data-yt-id]').forEach((stage) => {
+    stage.addEventListener('click', () => activate(stage));
+  });
+  $$('[data-yt-trigger]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const stage = btn.closest('.video-card')?.querySelector('.video-stage[data-yt-id]');
+      activate(stage);
+    });
+  });
+})();
