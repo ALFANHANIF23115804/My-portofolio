@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="style.css?v=41" />
+    <link rel="stylesheet" href="style.css?v=42" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -65,7 +65,7 @@
           <a href="#experience">Experience</a>
           <a href="#play">Play</a>
           <a href="#contact">Contact</a>
-          <a class="nav-cv" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=9" data-cv aria-haspopup="dialog">CV <span aria-hidden="true">↓</span></a>
+          <a class="nav-cv" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" data-cv aria-haspopup="dialog">CV <span aria-hidden="true">↓</span></a>
         </div>
 
         <div class="nav-actions">
@@ -223,13 +223,14 @@
           <article class="project-card tilt" data-category="web" data-open-project="risol" tabindex="0" role="button" aria-label="Open Risol Primadona project">
             <div class="project-art art-risol">
               <img class="project-photo" src="risol-primadona.jpeg" loading="lazy" alt="Risol Primadona logo" />
-              <span class="project-photo-chip">RISOL PRIMADONA / ORIGINAL MARK</span>
+              <span class="project-photo-chip">RISOL PRIMADONA / DEMO VIDEO</span>
               <span class="art-caption">FRONT-END / 2025</span>
+              <span class="art-count" data-shot-count="risol"></span>
             </div>
             <div class="project-meta"><span>03 — Front-end developer</span><span>May–Jun 2025</span></div>
             <h3>Risol <em>Primadona</em></h3>
             <p>Sales website for a snack business with inventory tracking, daily financial recaps, and end-user payment flow.</p>
-            <span class="text-link">Open project notes <span>↗</span></span>
+            <span class="text-link">Watch demo video &amp; notes <span>▶</span></span>
           </article>
 
           <article class="project-card tilt" data-category="experience" data-open-project="coffee" tabindex="0" role="button" aria-label="Open coffee shop experience notes">
@@ -706,6 +707,7 @@
         <div class="modal-gallery" id="modal-gallery" hidden>
           <div class="modal-gallery-main">
             <img id="modal-active-img" src="" alt="Project screenshot" />
+            <video id="modal-active-video" controls playsinline preload="metadata" hidden></video>
             <button class="gallery-nav gallery-prev" type="button" aria-label="Previous screenshot" data-gallery-step="-1">←</button>
             <button class="gallery-nav gallery-next" type="button" aria-label="Next screenshot" data-gallery-step="1">→</button>
             <span class="modal-img-caption" id="modal-img-caption"></span>
@@ -748,9 +750,9 @@
         </div>
         <p class="cv-phone-note">Open the PDF to read the full CV on your phone, or download it.</p>
         <div class="cv-actions">
-          <a class="button button-primary" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=9" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
-          <a class="button button-quiet" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=9" download>Download PDF <span aria-hidden="true">↓</span></a>
-          <a class="button button-quiet" href="cv/CV-Alfan-Hanif-Dwi-Putra.docx?v=9" download>Word (.docx) <span aria-hidden="true">↓</span></a>
+          <a class="button button-primary" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" download>Download PDF <span aria-hidden="true">↓</span></a>
+          <a class="button button-quiet" href="cv/CV-Alfan-Hanif-Dwi-Putra.docx?v=10" download>Word (.docx) <span aria-hidden="true">↓</span></a>
           <a class="button button-quiet" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -774,7 +776,7 @@
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
     <script src="nav.js?v=1" defer></script>
-    <script src="script.js?v=26" defer></script>
+    <script src="script.js?v=27" defer></script>
     <script src="intro.js?v=3" defer></script>
     <script src="music.js?v=9" defer></script>
     <script src="game.js?v=8" defer></script>

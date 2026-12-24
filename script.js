@@ -46,8 +46,12 @@ const projectDetails = {
     focus: 'Sales / payment flow',
     year: 'May–Jun 2025',
     quote: 'Good product thinking starts where a customer question meets an operational reality.',
+    links: [
+      { label: 'Web-Risol-Primadona (GitHub)', href: 'https://github.com/ALFANHANIF23115804/Web-Risol-Primadona' }
+    ],
     images: [
-      { src: 'risol-primadona.jpeg', caption: '01 / Risol Primadona — brand identity & culinary sales website' }
+      { type: 'video', src: 'assets/web-risol-primadona.mp4', poster: 'risol-primadona.jpeg', caption: '01 / Live demo video — Risol Primadona website walkthrough & ordering flow' },
+      { src: 'risol-primadona.jpeg', caption: '02 / Risol Primadona — brand identity & culinary sales website' }
     ]
   },
   coffee: {
@@ -428,7 +432,9 @@ const languageDetails = {
       repo('IMPLEMENTASI-MULTI-AGENTIC-MODEL-PADA-MANAJEMEN-PENJUALAN-PEMPEK-BANYUWANGI', 'Multi-agentic model for Pempek sales'),
       repo('PROJECT-UTS-DATA-MINING_PLANVILLAGE', 'PlantVillage leaf disease classification'),
       repo('riset-emotion-prompt', 'riset-emotion-prompt'),
-      repo('UAS-BigDataMining-Telco-Churn-Prediction_Alfan-Hanif-Dwi-Putra_23.11.5804', 'Telco churn prediction (Jupyter)')
+      repo('UAS-BigDataMining-Telco-Churn-Prediction_Alfan-Hanif-Dwi-Putra_23.11.5804', 'Telco churn prediction (Jupyter)'),
+      repo('BigData-Scraping-YouTube-YahooFinance', 'Big Data scraping: YouTube & Yahoo Finance'),
+      repo('Scraping-Data-Reddit', 'Reddit data scraper (PRAW)')
     ]
   }
 };
@@ -452,12 +458,30 @@ function showImage(index) {
   if (!images.length) return;
   state.imageIndex = (index + images.length) % images.length;
   const data = images[state.imageIndex];
-  modalActiveImg.alt = data.caption;
+  const modalActiveVideo = $('#modal-active-video');
   modalImgCaption.textContent = data.caption;
-  modalActiveImg.classList.remove('is-swapping');
-  void modalActiveImg.offsetWidth;
-  modalActiveImg.classList.add('is-swapping');
-  loadImage(modalActiveImg, data);
+
+  if (data.type === 'video' && modalActiveVideo) {
+    modalActiveImg.hidden = true;
+    modalActiveVideo.hidden = false;
+    if (modalActiveVideo.dataset.src !== data.src) {
+      modalActiveVideo.dataset.src = data.src;
+      modalActiveVideo.src = encodeURI(data.src);
+      if (data.poster) modalActiveVideo.poster = encodeURI(data.poster);
+    }
+  } else {
+    if (modalActiveVideo) {
+      modalActiveVideo.pause();
+      modalActiveVideo.hidden = true;
+    }
+    modalActiveImg.hidden = false;
+    modalActiveImg.alt = data.caption;
+    modalActiveImg.classList.remove('is-swapping');
+    void modalActiveImg.offsetWidth;
+    modalActiveImg.classList.add('is-swapping');
+    loadImage(modalActiveImg, data);
+  }
+
   $$('.modal-thumb-btn', modalGalleryThumbs).forEach((btn, i) => {
     const on = i === state.imageIndex;
     btn.classList.toggle('is-active', on);
@@ -487,7 +511,8 @@ function renderGallery(images) {
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
-    loadImage(img, data, () => { thumb.style.display = 'none'; });
+    loadImage(img, data.type === 'video' ? { src: data.poster || 'risol-primadona.jpeg' } : data, () => { thumb.style.display = 'none'; });
+    if (data.type === 'video') thumb.classList.add('is-video-thumb');
     thumb.appendChild(img);
     thumb.addEventListener('click', () => showImage(index));
     modalGalleryThumbs.appendChild(thumb);
@@ -571,6 +596,8 @@ function stepModal(direction) {
 
 function closeModal() {
   if (!modal.classList.contains('is-open')) return;
+  const modalActiveVideo = $('#modal-active-video');
+  if (modalActiveVideo) modalActiveVideo.pause();
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
   body.style.overflow = '';
