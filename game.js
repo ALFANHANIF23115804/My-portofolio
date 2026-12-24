@@ -232,6 +232,13 @@
   let frame = 0;
   let newsCountdown = 18;
   let toastTimer = 0;
+  let isPageScrolling = false;
+  let pageScrollTimer = 0;
+  window.addEventListener('scroll', () => {
+    isPageScrolling = true;
+    clearTimeout(pageScrollTimer);
+    pageScrollTimer = setTimeout(() => { isPageScrolling = false; }, 140);
+  }, { passive: true });
 
   /* ---------- watchlist ---------- */
   function buildWatch() {
@@ -264,7 +271,7 @@
       const pos = acct.positions[g.id];
       dot.hidden = !pos;
       if (pos) dot.dataset.side = pos.qty > 0 ? 'long' : 'short';
-      if (flash && !lite && !reduceMotion && before && Math.round(g.price) !== before) {
+      if (flash && !reduceMotion && before && Math.round(g.price) !== before) {
         last.classList.remove('tick-up', 'tick-down');
         void last.offsetWidth;
         last.classList.add(g.price > before ? 'tick-up' : 'tick-down');
@@ -476,7 +483,7 @@
 
   /* ---------- clock ---------- */
   function tick() {
-    if (state !== 'running' || !inView || document.hidden) return;
+    if (state !== 'running' || !inView || document.hidden || isPageScrolling) return;
     let minuteClosed = false;
     for (let s = 0; s < speed; s++) {
       GOODS.forEach((g) => move(g));
@@ -528,7 +535,7 @@
   function resize() {
     if (!cv) return;
     const rect = cv.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
+    dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.2 : 1.5);
     W = Math.max(1, Math.round(rect.width));
     H = Math.max(1, Math.round(rect.height));
     cv.width = Math.round(W * dpr);
@@ -729,9 +736,9 @@
     if (w < 2 || h < 2) return;
     const rx = Math.round(x); const ry = Math.round(y0);
     const rw = Math.round(w); const rh = Math.round(h);
-    const step = lite ? 4 : 3;
+    const step = (lite || W < 540) ? 5 : 3;
     ctx.save();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = C.up || '#ffffff';
     for (let py = ry + 1; py < ry + rh - 1; py += step) {
       for (let px = rx + 1; px < rx + rw - 1; px += step) {
         const edgeDist = Math.min(px - rx, rx + rw - px, py - ry, ry + rh - py);
@@ -757,23 +764,29 @@
     const { g, all, vis, plotL, plotR, plotT, plotB, priceB, volH, stepX, firstKey, lo, hi, vmax, y, pOf, xKey, xT } = L;
     const drawings = acct.drawings[selected] || [];
     const symSeed = selected.split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 17);
+    const realmMode = root.dataset.realm || 'crimson';
+    const upCol = C.up || '#ffffff';
+    const downCol = C.down || '#e11d48';
+    const pulsePhase = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = C.bg || '#000000';
     ctx.fillRect(0, 0, W, H);
     ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 1;
 
-    // 1. Subtle cosmic stardust background (stationary, zero flicker)
-    const starCount = lite ? 90 : 190;
+    // 1. Subtle cosmic stardust background (stationary, synced to active Darkness spectrum)
+    const starCount = (lite || W < 540) ? 54 : 150;
     for (let i = 0; i < starCount; i++) {
       const sx = Math.floor(hash32(i, 1, symSeed) * (plotR - 4)) + 2;
       const sy = Math.floor(hash32(i, 2, symSeed) * (plotB - 8)) + 4;
-      const isEmber = i % 19 === 0;
-      ctx.fillStyle = isEmber ? 'rgba(255, 108, 56, 0.62)' : `rgba(255, 255, 255, ${(0.12 + hash32(i, 3, symSeed) * 0.3).toFixed(2)})`;
-      ctx.fillRect(sx, sy, isEmber && i % 38 === 0 ? 2 : 1, isEmber && i % 38 === 0 ? 2 : 1);
+      const isAccent = i % 17 === 0;
+      ctx.globalAlpha = isAccent ? 0.62 : (0.12 + hash32(i, 3, symSeed) * 0.28);
+      ctx.fillStyle = isAccent ? downCol : upCol;
+      ctx.fillRect(sx, sy, isAccent && i % 34 === 0 ? 2 : 1, isAccent && i % 34 === 0 ? 2 : 1);
     }
+    ctx.globalAlpha = 1;
 
     // 2. Crisp right price axis & bottom time axis hairlines + tick marks (exact reference look)
     const ps = niceStep(hi - lo, Math.max(4, Math.round((priceB - plotT) / 48)));
@@ -902,12 +915,12 @@
 
       // Soft stippled atmospheric dust halo around candle
       const spread = Math.min(7, Math.max(2, Math.round(stepX * 0.55)));
-      const haloDots = lite ? 6 : 14;
-      ctx.fillStyle = '#ffffff';
+      const haloDots = (lite || W < 540) ? 4 : 10;
+      ctx.fillStyle = upCol;
       for (let d = 0; d < haloDots; d++) {
         const hx = xx + Math.round((hash32(c.k, d, 5) - 0.5) * 2 * (bw * 0.7 + spread));
         const hy = yH + Math.round(hash32(c.k, d, 9) * Math.max(4, yL - yH));
-        ctx.globalAlpha = 0.14 + hash32(c.k, d, 11) * 0.32;
+        ctx.globalAlpha = 0.12 + hash32(c.k, d, 11) * 0.28;
         ctx.fillRect(hx, hy, 1, 1);
       }
 
@@ -916,7 +929,7 @@
         const r = hash32(c.k, wy, 19);
         if (r < 0.84) {
           ctx.globalAlpha = 0.55 + r * 0.45;
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = upCol;
           ctx.fillRect(xx, wy, 1, 1);
           if (r > 0.66) ctx.fillRect(xx + (r > 0.75 ? 1 : -1), wy, 1, 1);
         }
@@ -924,9 +937,8 @@
 
       // Body
       if (isUp) {
-        // Luminous high-density white stippled candle body
         ctx.globalAlpha = 0.92;
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = upCol;
         ctx.fillRect(leftX, topY, 1, bh);
         ctx.fillRect(leftX + bw - 1, topY, 1, bh);
         ctx.fillRect(leftX, topY, bw, 1);
@@ -942,25 +954,23 @@
           }
         }
       } else {
-        // Dark obsidian interior with crisp stippled white contour + subtle ember rim
         ctx.globalAlpha = 0.92;
         ctx.fillStyle = '#040406';
         ctx.fillRect(leftX, topY, bw, bh);
-        // Dotted perimeter
         for (let py = topY; py < topY + bh; py++) {
           const rL = hash32(c.k, py, 37);
           if (rL < 0.82) {
-            ctx.fillStyle = rL < 0.14 ? '#ff5a36' : '#e8e8f0';
-            ctx.globalAlpha = 0.75;
+            ctx.fillStyle = rL < 0.28 ? downCol : upCol;
+            ctx.globalAlpha = 0.78;
             ctx.fillRect(leftX, py, 1, 1);
             ctx.fillRect(leftX + bw - 1, py, 1, 1);
           }
         }
-        ctx.fillStyle = '#e8e8f0';
-        ctx.globalAlpha = 0.78;
+        ctx.fillStyle = downCol;
+        ctx.globalAlpha = 0.82;
         ctx.fillRect(leftX, topY, bw, 1);
         ctx.fillRect(leftX, topY + bh - 1, bw, 1);
-        // Sparse inner grain
+        ctx.fillStyle = upCol;
         for (let py = topY + 1; py < topY + bh - 1; py += 2) {
           for (let px = leftX + 1; px < leftX + bw - 1; px += 2) {
             if (hash32(c.k * 17 + px, py, 43) < 0.28) {
@@ -1014,21 +1024,32 @@
       topPeaks.forEach((pk) => {
         const px = Math.round(xKey(pk.k));
         const py = Math.max(plotT + 12, Math.round(y(pk.h)) - 11);
-        // Tiny dotted stem
+        const orbRad = 10 + pulsePhase * 4;
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 110, 56, 0.55)';
+        ctx.strokeStyle = downCol;
+        ctx.globalAlpha = 0.55;
         ctx.setLineDash([1, 2]);
         ctx.beginPath(); ctx.moveTo(px + 0.5, py + 4); ctx.lineTo(px + 0.5, Math.round(y(pk.h)) - 1); ctx.stroke();
         ctx.restore();
-        // Radial ember halo
-        const grd = ctx.createRadialGradient(px, py, 0.5, px, py, 12);
-        grd.addColorStop(0, 'rgba(255, 240, 224, 1)');
-        grd.addColorStop(0.24, 'rgba(255, 106, 52, 0.92)');
-        grd.addColorStop(0.55, 'rgba(225, 29, 72, 0.34)');
-        grd.addColorStop(1, 'rgba(225, 29, 72, 0)');
+        const grd = ctx.createRadialGradient(px, py, 0.5, px, py, orbRad);
+        if (realmMode === 'mono') {
+          grd.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          grd.addColorStop(0.32, 'rgba(240, 240, 245, 0.72)');
+          grd.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        } else if (realmMode === 'phosphor') {
+          grd.addColorStop(0, 'rgba(255, 240, 255, 1)');
+          grd.addColorStop(0.28, 'rgba(255, 60, 172, 0.9)');
+          grd.addColorStop(0.62, 'rgba(0, 240, 255, 0.35)');
+          grd.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        } else {
+          grd.addColorStop(0, 'rgba(255, 240, 224, 1)');
+          grd.addColorStop(0.26, 'rgba(225, 29, 72, 0.94)');
+          grd.addColorStop(0.58, 'rgba(255, 90, 54, 0.36)');
+          grd.addColorStop(1, 'rgba(225, 29, 72, 0)');
+        }
         ctx.fillStyle = grd;
-        ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff0e2';
+        ctx.beginPath(); ctx.arc(px, py, orbRad, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
       });
     }
@@ -1105,6 +1126,18 @@
     if (last && offset < 1) {
       hline(g.price, 'rgba(255,255,255,0.45)', [2, 3], '');
       boxedTag(g.price, true);
+      // Live pulsing beacon on the active candle close!
+      const lx = Math.round(xKey(last.k));
+      const ly = Math.round(y(g.price));
+      if (lx > plotL && lx < plotR && ly > plotT && ly < priceB) {
+        ctx.save();
+        ctx.strokeStyle = last.c >= last.o ? upCol : downCol;
+        ctx.globalAlpha = 0.25 + pulsePhase * 0.55;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4 + pulsePhase * 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // Crosshair

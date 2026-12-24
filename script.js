@@ -880,16 +880,23 @@ if ('IntersectionObserver' in window) {
     }
   }
 
-  // Plankton light: a few soft dots rising slowly behind the page.
-  // Off with reduced motion and on low-power devices.
-  if (reduceMotion || document.documentElement.classList.contains('low-power')) return;
+  // Plankton light: soft dots rising slowly behind the page.
+  // Completely disabled on mobile/touch/low-power devices and paused during scroll for zero lag.
+  const smallScreen = window.matchMedia('(max-width: 860px), (pointer: coarse)');
+  if (reduceMotion || document.documentElement.classList.contains('low-power') || document.documentElement.classList.contains('lite') || smallScreen.matches) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'plankton';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(canvas, document.body.firstChild);
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) { canvas.remove(); return; }
-  const smallScreen = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+  let planktonScrolling = false;
+  let planktonScrollTimer = 0;
+  window.addEventListener('scroll', () => {
+    planktonScrolling = true;
+    clearTimeout(planktonScrollTimer);
+    planktonScrollTimer = setTimeout(() => { planktonScrolling = false; last = performance.now(); }, 150);
+  }, { passive: true });
 
   let width = 0;
   let height = 0;
@@ -949,7 +956,8 @@ if ('IntersectionObserver' in window) {
   }
   function draw(now) {
     frame = window.requestAnimationFrame(draw);
-    const gap = smallScreen.matches ? 33 : 16;
+    if (planktonScrolling) return;
+    const gap = 28;
     if (now - last < gap) return;
     const dt = Math.min((now - last) / 1000, .05);
     last = now;
@@ -1184,16 +1192,15 @@ if ('IntersectionObserver' in window) {
     }
   }
 
-  // Falling snow: small pixel flakes drifting down in front of the page.
-  // It never covers anything that can be clicked and turns off with reduced motion.
-  if (reduceMotion) return;
+  // Falling snow: disabled on mobile/touch/low-power so JS never burns mobile CPU!
+  const smallScreen = window.matchMedia('(max-width: 860px), (pointer: coarse)');
+  if (reduceMotion || lowPower || document.documentElement.classList.contains('lite') || smallScreen.matches) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'snowfall';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) { canvas.remove(); return; }
-  const smallScreen = window.matchMedia('(max-width: 760px), (pointer: coarse)');
   let width = 0;
   let height = 0;
   let flakes = [];

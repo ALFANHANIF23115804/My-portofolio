@@ -48,6 +48,7 @@
     uniform vec2 u_pulsePos;
     uniform float u_mode;
     uniform float u_gate;
+    uniform float u_lite;
 
     float hash(vec2 p) {
       p = fract(p * vec2(123.34, 456.21));
@@ -71,6 +72,7 @@
       float amp = 0.52;
       mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
       for (int i = 0; i < 5; i++) {
+        if (u_lite > 0.5 && i >= 3) break;
         v += amp * noise(p);
         p = rot * p * 2.04;
         amp *= 0.5;
@@ -244,12 +246,14 @@
     const uPulsePos = gl.getUniformLocation(prog, 'u_pulsePos');
     const uMode = gl.getUniformLocation(prog, 'u_mode');
     const uGate = gl.getUniformLocation(prog, 'u_gate');
+    const uLite = gl.getUniformLocation(prog, 'u_lite');
+    const isLite = smallScreen || document.documentElement.classList.contains('lite');
 
     const state = { mx: 0.5, my: 0.5, tmx: 0.5, tmy: 0.5, pulse: 0, px: 0.5, py: 0.5, active: true };
     function resize() {
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, smallScreen ? 1 : 1.35);
+      const dpr = isLite ? 0.72 : Math.min(window.devicePixelRatio || 1, 1.15);
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -273,6 +277,7 @@
         gl.uniform2f(uPulsePos, state.px, state.py);
         gl.uniform1f(uMode, REALM_ID[activeRealm] || 0);
         gl.uniform1f(uGate, isGate ? 1.0 : 0.0);
+        gl.uniform1f(uLite, isLite ? 1.0 : 0.0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       },
       triggerPulse(nx, ny) { state.pulse = 1.0; state.px = nx; state.py = 1.0 - ny; },
@@ -405,7 +410,7 @@
     darkPill?.classList.toggle('is-playing', playing && !audioMuted);
     if (darkPlayBtn) darkPlayBtn.textContent = playing ? '❚❚' : '▶';
     if (darkMuteBtn) {
-      darkMuteBtn.textContent = audioMuted ? '🔇' : '🔊';
+      darkMuteBtn.textContent = audioMuted ? 'OFF' : 'VOL';
       darkMuteBtn.setAttribute('aria-pressed', String(audioMuted));
     }
     if (darkSfxBtn) darkSfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
@@ -496,17 +501,29 @@
 
   const gPointer = { x: 0.5, y: 0.36, active: false };
   const gRipples = [];
-  let gW = 0, gH = 0;
+  let gW = 0, gH = 0, gLast = 0;
+  let gDotBg = null;
   const gctx = gateCanvas ? gateCanvas.getContext('2d') : null;
   function resizeGateCanvas() {
     if (!gateCanvas || !gctx) return;
     const r = gateCanvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
     gW = Math.round(r.width); gH = Math.round(r.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, smallScreen ? 1 : 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, smallScreen ? 1 : 1.25);
     gateCanvas.width = Math.round(gW * dpr);
     gateCanvas.height = Math.round(gH * dpr);
     gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Pre-render static CRT dot-matrix grid ONCE on resize (zero per-frame dot loops!)
+    const cell = gW < 620 ? 9 : 9;
+    gDotBg = document.createElement('canvas');
+    gDotBg.width = gW; gDotBg.height = gH;
+    const dg = gDotBg.getContext('2d');
+    dg.fillStyle = '#000000';
+    dg.fillRect(0, 0, gW, gH);
+    dg.fillStyle = 'rgba(46, 52, 72, 0.34)';
+    for (let y = cell >> 1; y < gH; y += cell) {
+      for (let x = cell >> 1; x < gW; x += cell) dg.fillRect(x, y, 1.5, 1.5);
+    }
   }
   resizeGateCanvas();
   window.addEventListener('resize', resizeGateCanvas, { passive: true });
@@ -515,24 +532,17 @@
   function drawGateMosaic(now) {
     if (!gateOpen) return;
     requestAnimationFrame(drawGateMosaic);
-    if (!gctx || !gW || !gH) return;
+    if (!gctx || !gW || !gH || document.hidden) return;
+    if (now - gLast < (smallScreen ? 55 : 34)) return;
+    gLast = now;
     const t = now * 0.001;
 
-    gctx.fillStyle = '#000000';
-    gctx.fillRect(0, 0, gW, gH);
+    if (gDotBg) gctx.drawImage(gDotBg, 0, 0, gW, gH);
+    else { gctx.fillStyle = '#000000'; gctx.fillRect(0, 0, gW, gH); }
 
-    const cell = gW < 620 ? 7 : 9;
+    const cell = gW < 620 ? 9 : 9;
     const cols = Math.ceil(gW / cell);
     const rows = Math.ceil(gH / cell);
-
-    // Subtle dark CRT dot-matrix grid across whole sky
-    gctx.fillStyle = 'rgba(46, 52, 72, 0.34)';
-    for (let r = 0; r < rows; r++) {
-      const cy = r * cell + (cell >> 1);
-      for (let c = 0; c < cols; c++) {
-        gctx.fillRect(c * cell + (cell >> 1), cy, 1.5, 1.5);
-      }
-    }
 
     // Hands approach each other smoothly as progress -> 100%, plus subtle breathing & cursor proximity!
     const handsY = gH * (gW < 620 ? 0.34 : 0.37);
@@ -713,25 +723,13 @@
   $('#replay-gate-hero')?.addEventListener('click', openGate);
 
   /* ==================================================================
-     2B. ATMOSPHERIC WEBPUNK LIVE PAGE BACKGROUND (Pin 2: 581457001935053002)
-     Faint architectural square grid, breathing centered dithered matrix,
-     bold slanted ASCII # / clusters, glitched memory-dump telemetry &
-     subtle cobalt-blue / crimson webpunk streaks behind all sections!
+     2B. ATMOSPHERIC WEBPUNK LIVE PAGE BACKGROUND (Zero-Lag Offscreen Cache!)
+     Static grid + crosshairs + center halftone pre-rendered ONCE on resize/theme.
+     Mobile renders statically once (0% scroll CPU); desktop adds subtle 8fps scanline.
      ================================================================== */
   const wpCanvas = $('#webpunk-bg');
   const wpCtx = wpCanvas ? wpCanvas.getContext('2d') : null;
-  let wpW = 0, wpH = 0, wpRunning = false, wpLast = 0;
-
-  function resizeWebpunk() {
-    if (!wpCanvas || !wpCtx) return;
-    wpW = window.innerWidth;
-    wpH = window.innerHeight;
-    const dpr = smallScreen ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
-    wpCanvas.width = Math.round(wpW * dpr);
-    wpCanvas.height = Math.round(wpH * dpr);
-    wpCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawWebpunkFrame(performance.now(), true);
-  }
+  let wpW = 0, wpH = 0, wpRunning = false, wpLast = 0, wpStatic = null;
 
   const ASCII_ROWS = [
     '#####   /   ##   ###',
@@ -747,114 +745,103 @@
     'SYSTEM_GRID :: 44PX_ORTHO_LATTICE',
   ];
 
+  function buildWebpunkStatic() {
+    if (!wpW || !wpH) return;
+    wpStatic = document.createElement('canvas');
+    wpStatic.width = wpW; wpStatic.height = wpH;
+    const c = wpStatic.getContext('2d');
+    c.fillStyle = '#010103';
+    c.fillRect(0, 0, wpW, wpH);
+
+    const g1 = c.createRadialGradient(wpW * 0.5, wpH * 0.46, 20, wpW * 0.5, wpH * 0.46, Math.max(wpW, wpH) * 0.58);
+    g1.addColorStop(0, activeRealm === 'mono' ? 'rgba(255,255,255,0.035)' : (activeRealm === 'phosphor' ? 'rgba(0, 240, 255, 0.06)' : 'rgba(37, 99, 235, 0.07)'));
+    g1.addColorStop(0.55, activeRealm === 'mono' ? 'rgba(255,255,255,0.01)' : 'rgba(184, 34, 26, 0.03)');
+    g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = g1;
+    c.fillRect(0, 0, wpW, wpH);
+
+    const step = smallScreen ? 38 : 44;
+    c.strokeStyle = 'rgba(176, 198, 235, 0.06)';
+    c.lineWidth = 1;
+    c.beginPath();
+    for (let x = 0.5; x < wpW; x += step) { c.moveTo(x, 0); c.lineTo(x, wpH); }
+    for (let y = 0.5; y < wpH; y += step) { c.moveTo(0, y); c.lineTo(wpW, y); }
+    c.stroke();
+
+    c.fillStyle = 'rgba(200, 218, 255, 0.13)';
+    for (let y = step * 2; y < wpH; y += step * 3) {
+      for (let x = step * 2; x < wpW; x += step * 3) {
+        c.fillRect(x - 3, y, 7, 1);
+        c.fillRect(x, y - 3, 1, 7);
+      }
+    }
+
+    const cx = Math.floor(wpW * 0.5);
+    const cy = Math.floor(wpH * 0.52);
+    const boxR = smallScreen ? 76 : 116;
+    const dStep = 8;
+    c.fillStyle = activeRealm === 'mono' ? 'rgba(240, 240, 245, 0.08)' : (activeRealm === 'phosphor' ? 'rgba(0, 240, 255, 0.09)' : 'rgba(147, 197, 253, 0.085)');
+    for (let dy = -boxR; dy <= boxR; dy += dStep) {
+      for (let dx = -boxR; dx <= boxR; dx += dStep) {
+        if (Math.abs(dx) >= boxR * 0.42 && Math.abs(dy) >= boxR * 0.42) continue;
+        if ((((dx * 19 + dy * 37) ^ 91) & 15) < 9) c.fillRect(cx + dx, cy + dy, 2, 2);
+      }
+    }
+
+    c.font = '700 13px "JetBrains Mono", monospace';
+    c.textBaseline = 'top';
+    ASCII_ROWS.forEach((line, idx) => {
+      c.fillStyle = 'rgba(220, 228, 245, 0.10)';
+      c.fillText(line, 26 + ((idx * 17) % 42), 96 + idx * 20);
+      if (!smallScreen) c.fillText(line, wpW - 260 - ((idx * 19) % 36), wpH - 190 + idx * 20);
+    });
+    if (!smallScreen) {
+      c.font = '10px "JetBrains Mono", monospace';
+      CRASH_LINES.forEach((txt, i) => {
+        c.fillStyle = i === 0 ? 'rgba(59, 130, 246, 0.20)' : 'rgba(185, 198, 222, 0.085)';
+        c.fillText(txt, 24, wpH - 132 + i * 16);
+      });
+    }
+  }
+
+  function resizeWebpunk() {
+    if (!wpCanvas || !wpCtx) return;
+    wpW = window.innerWidth;
+    wpH = window.innerHeight;
+    wpCanvas.width = wpW;
+    wpCanvas.height = wpH;
+    buildWebpunkStatic();
+    drawWebpunkFrame(performance.now(), true);
+  }
+
   function drawWebpunkFrame(now, force) {
-    if (!wpCtx || !wpW || !wpH) return;
+    if (!wpCtx || !wpW || !wpH || !wpStatic) return;
     if (!force) {
-      if (gateOpen || document.hidden || isScrolling) return;
-      if (now - wpLast < (smallScreen ? 110 : 62)) return;
+      if (gateOpen || document.hidden || isScrolling || smallScreen) return;
+      if (now - wpLast < 120) return;
     }
     wpLast = now;
     const t = now * 0.001;
+    wpCtx.drawImage(wpStatic, 0, 0);
+    if (smallScreen || reduceMotion) return;
 
-    // Deep obsidian void with faint cobalt-indigo top-right & crimson lower-left glow
-    wpCtx.fillStyle = '#010103';
-    wpCtx.fillRect(0, 0, wpW, wpH);
-
-    const g1 = wpCtx.createRadialGradient(wpW * 0.5, wpH * 0.46, 20, wpW * 0.5, wpH * 0.46, Math.max(wpW, wpH) * 0.58);
-    g1.addColorStop(0, activeRealm === 'mono' ? 'rgba(255,255,255,0.035)' : 'rgba(37, 99, 235, 0.075)');
-    g1.addColorStop(0.55, activeRealm === 'mono' ? 'rgba(255,255,255,0.01)' : 'rgba(184, 34, 26, 0.03)');
-    g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    wpCtx.fillStyle = g1;
-    wpCtx.fillRect(0, 0, wpW, wpH);
-
-    // 1. Crisp Faint Square Architectural Grid (Pin 2 signature!)
-    const step = smallScreen ? 38 : 44;
-    wpCtx.strokeStyle = 'rgba(176, 198, 235, 0.065)';
-    wpCtx.lineWidth = 1;
-    wpCtx.beginPath();
-    for (let x = 0.5; x < wpW; x += step) { wpCtx.moveTo(x, 0); wpCtx.lineTo(x, wpH); }
-    for (let y = 0.5; y < wpH; y += step) { wpCtx.moveTo(0, y); wpCtx.lineTo(wpW, y); }
-    wpCtx.stroke();
-
-    // Subtle crosshair ticks at every 3rd grid intersection
-    wpCtx.fillStyle = 'rgba(200, 218, 255, 0.14)';
-    for (let y = step * 2; y < wpH; y += step * 3) {
-      for (let x = step * 2; x < wpW; x += step * 3) {
-        wpCtx.fillRect(x - 3, y, 7, 1);
-        wpCtx.fillRect(x, y - 3, 1, 7);
-      }
-    }
-
-    // 2. Centered Breathing Dithered Halftone Matrix Block (exact Pin 2 center motif!)
-    const cx = Math.floor(wpW * 0.5);
-    const cy = Math.floor(wpH * 0.52);
-    const boxR = smallScreen ? 86 : 124;
-    const dStep = 7;
-    const pulse = 0.5 + 0.5 * Math.sin(t * 0.85);
-    wpCtx.fillStyle = activeRealm === 'mono'
-      ? `rgba(240, 240, 245, ${(0.07 + pulse * 0.04).toFixed(3)})`
-      : `rgba(147, 197, 253, ${(0.075 + pulse * 0.045).toFixed(3)})`;
-    for (let dy = -boxR; dy <= boxR; dy += dStep) {
-      for (let dx = -boxR; dx <= boxR; dx += dStep) {
-        // Stepped cross / geometric silhouette like final_step_22.png!
-        const inCore = Math.abs(dx) < boxR * 0.42 || Math.abs(dy) < boxR * 0.42;
-        if (!inCore) continue;
-        const h = ((dx * 19 + dy * 37) ^ 91) & 15;
-        if (h < 9) wpCtx.fillRect(cx + dx, cy + dy, 2, 2);
-      }
-    }
-
-    // 3. Bold Drifting Slanted ASCII `#` & `/` Clusters (exact top of Pin 2!)
-    wpCtx.save();
-    wpCtx.font = '700 13px "JetBrains Mono", monospace';
-    wpCtx.textBaseline = 'top';
-    const glitchBurst = Math.sin(t * 2.3) > 0.92;
-    const jx = glitchBurst ? Math.round(Math.sin(t * 47) * 8) : 0;
-    const drift = (t * 8) % (wpW + 320);
-
-    // Upper-left & lower-right floating ASCII clusters
-    ASCII_ROWS.forEach((line, idx) => {
-      const lx = 26 + ((idx * 17) % 42) + (idx === 1 ? jx : 0);
-      const ly = 96 + idx * 20;
-      wpCtx.fillStyle = idx === 1 && glitchBurst ? 'rgba(59, 130, 246, 0.28)' : 'rgba(220, 228, 245, 0.11)';
-      wpCtx.fillText(line, lx, ly);
-
-      if (!smallScreen) {
-        const rx = wpW - 260 - ((idx * 19) % 36) - (idx === 2 ? jx : 0);
-        const ry = wpH - 190 + idx * 20;
-        wpCtx.fillStyle = idx === 2 && glitchBurst ? 'rgba(225, 29, 72, 0.26)' : 'rgba(220, 228, 245, 0.095)';
-        wpCtx.fillText(line, rx, ry);
-      }
-    });
-
-    // 4. Whisper-Faint Glitched Webpunk System Telemetry (outer margins only)
-    if (!smallScreen) {
-      wpCtx.font = '10px "JetBrains Mono", monospace';
-      CRASH_LINES.forEach((txt, i) => {
-        const gx = i === 2 && glitchBurst ? jx * 1.4 : 0;
-        wpCtx.fillStyle = i === 0 ? 'rgba(59, 130, 246, 0.20)' : 'rgba(185, 198, 222, 0.09)';
-        wpCtx.fillText(txt, 24 + gx, wpH - 132 + i * 16);
-      });
-    }
-
-    // 5. Delicate Horizontal Scan-Tear Accent Line
-    const scanY = Math.round(((t * 36) % wpH));
-    wpCtx.fillStyle = activeRealm === 'mono' ? 'rgba(255,255,255,0.06)' : 'rgba(59, 130, 246, 0.10)';
+    const scanY = Math.round((t * 36) % wpH);
+    wpCtx.fillStyle = activeRealm === 'mono' ? 'rgba(255,255,255,0.06)' : (activeRealm === 'phosphor' ? 'rgba(0,240,255,0.11)' : 'rgba(225, 29, 72, 0.10)');
     wpCtx.fillRect(0, scanY, wpW, 1);
-    if (glitchBurst) {
+    if (Math.sin(t * 2.3) > 0.93) {
+      const drift = (t * 8) % (wpW + 320);
       wpCtx.fillStyle = 'rgba(225, 29, 72, 0.16)';
       wpCtx.fillRect(Math.round(drift - 160), Math.round(wpH * 0.34), 140, 2);
-      wpCtx.fillStyle = 'rgba(59, 130, 246, 0.18)';
+      wpCtx.fillStyle = 'rgba(59, 130, 246, 0.16)';
       wpCtx.fillRect(Math.round(wpW - drift), Math.round(wpH * 0.68), 110, 1);
     }
-    wpCtx.restore();
   }
 
   function startWebpunkBG() {
     if (wpRunning || !wpCanvas) return;
     wpRunning = true;
     resizeWebpunk();
-    if (reduceMotion) return;
+    if (reduceMotion || smallScreen) return;
     (function wpLoop(now) {
       requestAnimationFrame(wpLoop);
       drawWebpunkFrame(now, false);
@@ -928,7 +915,7 @@
     function drawHeroFrame(now) {
       requestAnimationFrame(drawHeroFrame);
       if (!heroInView || document.hidden || isScrolling || gateOpen) return;
-      if (now - lastDraw < (smallScreen ? 36 : 22)) return;
+      if (now - lastDraw < (smallScreen ? 46 : 24)) return;
       lastDraw = now;
       const t = (now - startT) * 0.001;
 
@@ -1042,9 +1029,10 @@
     img1Bit.onload = onImgLoad; imgPhos.onload = onImgLoad;
     img1Bit.src = 'assets/alfan-1bit.webp'; imgPhos.src = 'assets/alfan-phosphor.webp';
 
-    let pMode = 'scan', px = PW * 0.5, py = PH * 0.42, pHover = false, pInView = false;
+    let pMode = 'scan', px = PW * 0.5, py = PH * 0.42, pHover = false, pInView = false, pStaticDone = false;
     pModeBtns.forEach((b) => b.addEventListener('click', () => {
       pMode = b.dataset.pMode;
+      pStaticDone = false;
       pModeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     }));
     pCanvas.addEventListener('pointermove', (e) => {
@@ -1058,6 +1046,7 @@
     pCanvas.addEventListener('click', () => {
       const order = ['scan', 'phosphor', '1bit'];
       pMode = order[(order.indexOf(pMode) + 1) % order.length];
+      pStaticDone = false;
       pModeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pMode === pMode)));
     });
     if ('IntersectionObserver' in window) {
@@ -1067,11 +1056,12 @@
     let pt = 0, pLast = 0;
     function drawPortrait(now) {
       requestAnimationFrame(drawPortrait);
-      if (loaded < 2 || (!pInView && now > 0) || document.hidden || isScrolling || now - pLast < 48) return;
+      if (loaded < 2 || (!pInView && now > 0) || document.hidden || isScrolling || now - pLast < (smallScreen ? 72 : 52)) return;
+      if (pMode === '1bit' && pStaticDone) return;
       pLast = now;
       pt += reduceMotion ? 0 : 0.06;
       pctx.clearRect(0, 0, PW, PH);
-      if (pMode === '1bit') { pctx.drawImage(img1Bit, 0, 0, PW, PH); return; }
+      if (pMode === '1bit') { pctx.drawImage(img1Bit, 0, 0, PW, PH); pStaticDone = true; return; }
       if (pMode === 'phosphor') {
         pctx.drawImage(imgPhos, 0, 0, PW, PH);
         const sy = Math.floor((pt * 110) % PH);
@@ -1325,6 +1315,15 @@
 
   $$('[data-close-modal]').forEach((el) => el.addEventListener('click', closeModal));
   $$('[data-gallery-step]').forEach((b) => b.addEventListener('click', () => showImage(mState.imageIndex + Number(b.dataset.galleryStep))));
+  modalActiveImg?.addEventListener('click', () => { if (mState.images.length > 1) showImage(mState.imageIndex + 1); });
+  let touchStartX = null;
+  modalActiveImg?.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  modalActiveImg?.addEventListener('touchend', (e) => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40 && mState.images.length > 1) showImage(mState.imageIndex + (dx < 0 ? 1 : -1));
+    touchStartX = null;
+  });
   $$('[data-modal-step]').forEach((b) => b.addEventListener('click', () => {
     const keys = Object.keys(groups[mState.group] || {});
     if (!keys.length) return;
@@ -1385,13 +1384,16 @@
   });
 
   /* ==================================================================
-     6. SPECTRUM, FILTERS, VIDEOS, MOBILE MENU & SCROLL-SPY
+     6. SPECTRUM, FILTERS, VIDEOS, MOBILE MENU, REVEALS & SCROLL-SPY
      ================================================================== */
   $$('[data-set-realm]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeRealm = btn.dataset.setRealm;
       document.documentElement.dataset.realm = activeRealm;
       $$('[data-set-realm]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      buildWebpunkStatic();
+      drawWebpunkFrame(performance.now(), true);
+      document.dispatchEvent(new CustomEvent('themechange', { detail: { realm: activeRealm } }));
     });
   });
 
@@ -1404,6 +1406,31 @@
   }
   menuBtn?.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
   $$('a', navLinks).forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', (e) => {
+    if (navLinks?.classList.contains('is-open') && !e.target.closest('.top-bar')) setMenu(false);
+  });
+
+  // Smooth fade/pop filter transition (Ported from Classic)
+  function runFilter(cards, matches) {
+    const leaving = cards.filter((c) => !c.classList.contains('is-hidden') && !matches(c));
+    leaving.forEach((c) => c.classList.add('is-fading'));
+    setTimeout(() => {
+      let shown = 0;
+      cards.forEach((c) => {
+        const show = matches(c);
+        const wasHidden = c.classList.contains('is-hidden');
+        c.classList.remove('is-fading');
+        c.classList.toggle('is-hidden', !show);
+        if (show && (wasHidden || leaving.length)) {
+          c.style.setProperty('--i', shown);
+          c.classList.remove('is-popping');
+          void c.offsetWidth;
+          c.classList.add('is-popping');
+        }
+        if (show) shown += 1;
+      });
+    }, leaving.length && !reduceMotion ? 170 : 0);
+  }
 
   // Selected Work Filter
   const workBtns = $$('[data-filter]');
@@ -1414,7 +1441,7 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', String(on));
     });
-    workCards.forEach((c) => c.classList.toggle('is-hidden', cat !== 'all' && c.dataset.category !== cat));
+    runFilter(workCards, (c) => cat === 'all' || c.dataset.category === cat);
   }
   workBtns.forEach((b) => b.addEventListener('click', () => setProjectFilter(b.dataset.filter)));
   $$('[data-filter-link]').forEach((el) => el.addEventListener('click', (e) => {
@@ -1447,8 +1474,84 @@
   certBtns.forEach((btn) => btn.addEventListener('click', () => {
     const k = btn.dataset.certFilter;
     certBtns.forEach((b) => { const on = b === btn; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
-    certCards.forEach((c) => c.classList.toggle('is-hidden', k !== 'all' && c.dataset.certCategory !== k));
+    runFilter(certCards, (c) => k === 'all' || c.dataset.certCategory === k);
   }));
+  $$('.project-card, .cert-card').forEach((c) => c.addEventListener('animationend', () => c.classList.remove('is-popping')));
+
+  // Scroll Progress Bar + Floating Back-to-Top (Ported from Classic)
+  const progressBar = $('#progress');
+  const toTopBtn = $('#to-top');
+  let pScrollQ = false;
+  let scrollMax = -1;
+  window.addEventListener('resize', () => { scrollMax = -1; }, { passive: true });
+  function updateScrollHUD() {
+    if (scrollMax < 0) scrollMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (progressBar) progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / scrollMax))})`;
+    toTopBtn?.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.75);
+    pScrollQ = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (pScrollQ) return;
+    pScrollQ = true;
+    requestAnimationFrame(updateScrollHUD);
+  }, { passive: true });
+  updateScrollHUD();
+
+  // GPU Scroll Reveal + Stagger + Count-Up Numbers (Ported from Classic)
+  $$('.stagger').forEach((grp) => [...grp.children].forEach((ch, idx) => ch.style.setProperty('--i', idx)));
+  function countUp(el) {
+    const target = Number(el.dataset.countTarget);
+    if (!target || reduceMotion) return;
+    const t0 = performance.now();
+    const stepCount = (now) => {
+      const p = Math.min(1, (now - t0) / 900);
+      el.textContent = pad(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(stepCount);
+    };
+    el.textContent = '00';
+    requestAnimationFrame(stepCount);
+  }
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const revObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-visible');
+          $$('[data-count-target]', en.target).forEach(countUp);
+          revObs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.04, rootMargin: '0px 0px -4% 0px' });
+    $$('.reveal').forEach((el) => revObs.observe(el));
+
+    const strip = $('.signal-strip');
+    if (strip) {
+      new IntersectionObserver((en) => strip.classList.toggle('is-resting', !en[0].isIntersecting), { threshold: 0 }).observe(strip);
+    }
+  } else {
+    $$('.reveal').forEach((el) => el.classList.add('is-visible'));
+  }
+
+  // Darkness Pixel Street Walkers above Footer (Ported from Classic, pauses offscreen!)
+  const foot = $('.foot');
+  if (foot && !reduceMotion) {
+    const PERSON = '<svg class="person" viewBox="0 0 12 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="4" height="1" class="px-hair"/><rect x="3" y="1" width="6" height="1" class="px-hair"/><rect x="3" y="2" width="1" height="1" class="px-hair"/><rect x="4" y="2" width="4" height="1" class="px-skin"/><rect x="8" y="2" width="1" height="1" class="px-hair"/><rect x="3" y="3" width="1" height="1" class="px-skin"/><rect x="4" y="3" width="1" height="1" class="px-eye"/><rect x="5" y="3" width="2" height="1" class="px-skin"/><rect x="7" y="3" width="1" height="1" class="px-eye"/><rect x="8" y="3" width="1" height="1" class="px-skin"/><rect x="3" y="4" width="6" height="1" class="px-skin"/><rect x="4" y="5" width="4" height="1" class="px-skin"/><rect x="2" y="6" width="8" height="1" class="px-shirt"/><rect x="1" y="7" width="10" height="1" class="px-shirt"/><rect x="1" y="8" width="1" height="1" class="px-skin"/><rect x="2" y="8" width="8" height="1" class="px-shirt"/><rect x="10" y="8" width="1" height="1" class="px-skin"/><rect x="1" y="9" width="1" height="1" class="px-skin"/><rect x="2" y="9" width="8" height="1" class="px-shirt"/><rect x="10" y="9" width="1" height="1" class="px-skin"/><rect x="2" y="10" width="8" height="1" class="px-shirt"/><rect x="3" y="11" width="6" height="1" class="px-pants"/><g class="legs-a"><rect x="3" y="12" width="2" height="5" class="px-pants"/><rect x="7" y="12" width="2" height="5" class="px-pants"/><rect x="2" y="17" width="3" height="1" class="px-shoe"/><rect x="7" y="17" width="3" height="1" class="px-shoe"/></g><g class="legs-b"><rect x="2" y="12" width="2" height="5" class="px-pants"/><rect x="8" y="12" width="2" height="5" class="px-pants"/><rect x="1" y="17" width="3" height="1" class="px-shoe"/><rect x="8" y="17" width="3" height="1" class="px-shoe"/></g></svg>';
+    const street = document.createElement('div');
+    street.className = 'pixel-street shell is-paused';
+    street.setAttribute('aria-hidden', 'true');
+    const walkers = [
+      { tone: 'var(--accent)', dur: 28, delay: -6, left: false },
+      { tone: '#f2f2f2', dur: 36, delay: -19, left: true },
+      { tone: 'var(--starlight)', dur: 44, delay: -30, left: false },
+    ];
+    street.innerHTML = walkers.map((w) => `<span class="street-walker${w.left ? ' to-left' : ''}" style="--tone:${w.tone};--dur:${w.dur}s;--delay:${w.delay}s">${PERSON}</span>`).join('');
+    foot.parentNode.insertBefore(street, foot);
+    const setSW = () => street.style.setProperty('--street-w', `${street.clientWidth}px`);
+    setSW();
+    window.addEventListener('resize', setSW, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((en) => street.classList.toggle('is-paused', !en[0].isIntersecting)).observe(street);
+    }
+  }
 
   // Click-to-Play Local MP4 & YouTube Embeds
   $$('[data-mp4]').forEach((el) => el.addEventListener('click', () => {

@@ -10,9 +10,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};var q=new URLSearchParams(location.search);if(q.get('skip')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="realm.css?v=6" />
+    <link rel="stylesheet" href="realm.css?v=7" />
   </head>
   <body>
+    <a class="skip-link" href="#about">Skip to content</a>
+    <div class="progress" id="progress" aria-hidden="true"></div>
     <!-- Shared SVG Icon Sprite (Language Marks + Pixel Work Badges for AWX & Certificates) -->
     <svg class="icon-sprite" aria-hidden="true" focusable="false">
       <symbol id="i-html" viewBox="0 0 24 24"><path fill="#fff" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438z"/><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></symbol>
@@ -69,7 +71,7 @@
 
         <div class="nav-links" id="nav-links">
           <a href="profile.html">Profile</a>
-          <a href="#work">Selected work</a>
+          <a href="#work">Work</a>
           <a href="#github">GitHub</a>
           <a href="#videos">Videos</a>
           <a href="#internship">Internship</a>
@@ -134,8 +136,15 @@
         </div>
       </div>
 
+      <!-- DARKNESS EDITORIAL MARQUEE (Ported from Classic) -->
+      <section class="signal-strip" aria-label="Areas of focus">
+        <div class="signal-track">
+          <a href="#work" data-filter-link="web">UI/UX DESIGN</a><i>✦</i><a href="#work" data-open-project="getuk">BRAND IDENTITY</a><i>✦</i><a href="#work" data-open-project="bengkel">FULL-STACK SYSTEMS</a><i>✦</i><a href="#github">MACHINE LEARNING</a><i>✦</i><a href="#internship">BAPPEDA SLEMAN</a><i>✦</i><a href="#play">TRADE MY WORK</a><i>✦</i><a href="#work" data-filter-link="web" tabindex="-1">UI/UX DESIGN</a><i>✦</i><a href="#work" data-open-project="getuk" tabindex="-1">BRAND IDENTITY</a><i>✦</i><a href="#work" data-open-project="bengkel" tabindex="-1">FULL-STACK SYSTEMS</a><i>✦</i><a href="#github" tabindex="-1">MACHINE LEARNING</a><i>✦</i><a href="#internship" tabindex="-1">BAPPEDA SLEMAN</a><i>✦</i><a href="#play" tabindex="-1">TRADE MY WORK</a><i>✦</i>
+        </div>
+      </section>
+
       <!-- 01 / ABOUT + INTERACTIVE 1-BIT / PHOSPHOR PORTRAIT + CLASSIC HIGHLIGHTS -->
-      <section class="section shell" id="about" aria-labelledby="about-title">
+      <section class="section shell reveal" id="about" aria-labelledby="about-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">01 // THE PERSON BEHIND THE PIXELS</p>
@@ -177,19 +186,19 @@
               <span class="profile-link-arrow" aria-hidden="true">→</span>
             </a>
 
-            <div class="numbers-grid" aria-label="Selected highlights">
+            <div class="numbers-grid reveal stagger" aria-label="Selected highlights">
               <a class="num-card" href="#work" data-filter-link="web">
-                <span class="num-val">03</span>
+                <span class="num-val" data-count-target="3">03</span>
                 <span class="num-lbl">web builds<br />for local businesses</span>
                 <span class="num-arr" aria-hidden="true">↗</span>
               </a>
               <a class="num-card num-card-accent" href="#experience">
-                <span class="num-val">06</span>
+                <span class="num-val" data-count-target="6">06</span>
                 <span class="num-lbl">roles across tech,<br />public sector &amp; hospitality</span>
                 <span class="num-arr" aria-hidden="true">↗</span>
               </a>
               <a class="num-card" href="#skills">
-                <span class="num-val">11</span>
+                <span class="num-val" data-count-target="11">11</span>
                 <span class="num-lbl">core skills<br />in the toolkit</span>
                 <span class="num-arr" aria-hidden="true">↗</span>
               </a>
@@ -199,7 +208,7 @@
       </section>
 
       <!-- 02 / SELECTED WORK (EXACT CLASSIC LOGOS & 2-COLUMN LAYOUT — DARKNESS THEME) -->
-      <section class="section shell" id="work" aria-labelledby="work-title">
+      <section class="section shell reveal" id="work" aria-labelledby="work-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">02 // SELECTED WORK</p>
@@ -274,7 +283,7 @@
       </section>
 
       <!-- 02.2 / COMPLETE GITHUB REPOSITORY ARCHIVE & DEPLOYED APPS -->
-      <section class="section shell" id="github" aria-labelledby="gh-title">
+      <section class="section shell reveal" id="github" aria-labelledby="gh-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">02.2 // GITHUB REPOSITORY ARCHIVE</p>
@@ -380,7 +389,7 @@
       </section>
 
       <!-- 02.5 / VIDEO PROJECTS (Matches Classic) -->
-      <section class="section shell" id="videos" aria-labelledby="videos-title">
+      <section class="section shell reveal" id="videos" aria-labelledby="videos-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">02.5 // VIDEO PROJECT</p>
@@ -444,7 +453,7 @@
       </section>
 
       <!-- 02.8 / INTERNSHIP PROJECT (Matches Classic Bappeda Sleman Showcase) -->
-      <section class="section shell" id="internship" aria-labelledby="internship-title">
+      <section class="section shell reveal" id="internship" aria-labelledby="internship-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">02.8 // INTERNSHIP PROJECT · BAPPEDA KAB. SLEMAN</p>
@@ -585,7 +594,7 @@
       </section>
 
       <!-- 03 / CERTIFICATES (Matches Classic Grid & Filters) -->
-      <section class="section shell" id="certificates" aria-labelledby="certificates-title">
+      <section class="section shell reveal" id="certificates" aria-labelledby="certificates-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">03 // CREDENTIALS</p>
@@ -696,7 +705,7 @@
       </section>
 
       <!-- 04 / EXPERIENCE, LANGUAGES & SKILLS (Matches Classic Timeline & Logos) -->
-      <section class="section shell" id="experience" aria-labelledby="experience-title">
+      <section class="section shell reveal" id="experience" aria-labelledby="experience-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">04 // EXPERIENCE &amp; TRAINING</p>
@@ -705,7 +714,7 @@
           <p class="sec-desc">Six roles across public sector, full-stack client builds, and hospitality — grounded by an Informatics degree at Universitas AMIKOM Yogyakarta.</p>
         </div>
 
-        <div class="timeline">
+        <div class="timeline reveal stagger">
           <button class="timeline-item" type="button" data-open-cert="cert0"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BS</span><span><strong class="timeline-title">Bappeda Sleman</strong><span class="timeline-role">Intern · Regional Development Planning Agency</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
           <button class="timeline-item" type="button" data-open-project="bengkel"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BG</span><span><strong class="timeline-title">Bengkel Gamer</strong><span class="timeline-role">Full-Stack Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
           <button class="timeline-item" type="button" data-open-project="getuk"><span class="timeline-date">Jun–Jul 2026</span><span class="timeline-details"><img class="timeline-logo" src="getuk-gondok.jpg" loading="lazy" alt="" /><span><strong class="timeline-title">Getuk Gondok</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
@@ -751,7 +760,7 @@
       </section>
 
       <!-- 05 / PLAY — STIPPLED DARKNESS AWX TRADING TERMINAL (Matches Uploaded Reference Design!) -->
-      <section class="section shell" id="play" aria-labelledby="play-title">
+      <section class="section shell reveal" id="play" aria-labelledby="play-title">
         <div class="sec-head">
           <div>
             <p class="sec-label">05 // PLAY · STIPPLED MARKET TERMINAL</p>
@@ -894,7 +903,7 @@
       </section>
 
       <!-- 06 / SAY HELLO (Matches Classic Contact) -->
-      <section class="section shell" id="contact" aria-labelledby="contact-title">
+      <section class="section shell reveal" id="contact" aria-labelledby="contact-title">
         <div class="contact-band">
           <div>
             <p class="sec-label">06 // SAY HELLO</p>
@@ -1006,7 +1015,7 @@
       <div class="dark-audio-progress" aria-hidden="true"><i id="dark-audio-bar"></i></div>
       <div class="dark-audio-controls">
         <button type="button" id="dark-play" aria-label="Play Darkness backsound">▶</button>
-        <button type="button" id="dark-mute" aria-label="Mute backsound" aria-pressed="false">🔊</button>
+        <button type="button" id="dark-mute" aria-label="Mute backsound" aria-pressed="false">VOL</button>
         <button type="button" id="dark-sfx" aria-label="Toggle UI sound effects" aria-pressed="true" title="Toggle UI sound effects">SFX</button>
         <button type="button" id="dark-close" aria-label="Minimize audio player">×</button>
       </div>
@@ -1015,8 +1024,10 @@
       <span class="dark-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sound
     </button>
 
+    <a class="to-top" id="to-top" href="#top" aria-label="Back to top">↑</a>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="realm.js?v=6" defer></script>
-    <script src="game.js?v=10" defer></script>
+    <script src="realm.js?v=7" defer></script>
+    <script src="game.js?v=11" defer></script>
   </body>
 </html>
