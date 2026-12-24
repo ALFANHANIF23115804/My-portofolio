@@ -1,12 +1,17 @@
 /* ==================================================================
-   ALFAN HANIF — DARK FANTASY PIXELATED INTERACTIVE ENGINE (realm.js)
-   1. Welcome Loading Gate: Pixel Crimson Eclipse + Motion-Tracking HUD
-   2. Hero Live Canvas: Cosmic Gothic Eclipse + Rippled Starlight Water
-      + Interactive Fluttering Holographic Butterfly with 1px Red CV
-      Tracking Boxes, Green Anchor Dots, Dashed Vectors & Live x:/y:
-   3. 1-Bit Monochrome Stippled Workstation (Pin 2 + Pin 4):
-      Interactive Hooded Developer + 3 Stacked CRT Monitors + Glitch Orb
-   4. Journal Reader, Click-to-Play Media, Lightbox & Optional 8-bit SFX
+   ALFAN HANIF — THE CHRONICLE v2 ENGINE (realm.js)
+   1. REAL WebGL GLSL Fragment Shader: Cosmic Crimson Eclipse, FBM
+      Storm Nebula, Gravitational-Lensed Accretion Ring, Jagged
+      Obsidian Cathedral Cliffs, Rippled Starlight Water & Ordered
+      Pixel-Dither Grain (Pin 1!)
+   2. REAL Parametric Mathematical Butterfly Curve (Temple Fay's
+      Butterfly) in Layered Additive Phosphor Bloom + Live 1px Red
+      CV Tracking Boxes, Green Anchor Dots, Dashed Flight Vector &
+      Live x:/y: Telemetry Overlay (Pin 3!)
+   3. Interactive 1-Bit Floyd-Steinberg <-> Haunted RGB Phosphor CRT
+      Portrait Scanner Canvas with Live Horizontal Scanline Glitch
+      (Pin 2 + Pin 4!)
+   4. Editorial Journal Reader Drawer, Lightbox, Click-to-Play Media
    ================================================================== */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -14,64 +19,9 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smallScreen = window.matchMedia && window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 
-  // Ordered 4x4 Bayer threshold matrix for authentic stippled pixel dithering
-  const BAYER = [
-    [0, 8, 2, 10],
-    [12, 4, 14, 6],
-    [3, 11, 1, 9],
-    [15, 7, 13, 5],
-  ];
-  const bayerHit = (x, y, val) => val > (BAYER[y & 3][x & 3] + 0.5) / 16;
-
-  // Active spectrum palette for pixel canvases
-  const PALETTES = {
-    crimson: {
-      nebulaA: '#3a0608',
-      nebulaB: '#7a1010',
-      nebulaC: '#b8221a',
-      ring: '#d6c8b8',
-      star: '#ffffff',
-      starBlue: '#8cb4ff',
-      spire: '#09060a',
-      spireRim: '#b8221a',
-      waterTint: '#e8c6b0',
-      wingCols: ['#00f0ff', '#e11d48', '#d946ef', '#8cb4ff'],
-      hudBox: '#e11d48',
-      hudDot: '#22c55e',
-    },
-    mono: {
-      nebulaA: '#111111',
-      nebulaB: '#262626',
-      nebulaC: '#525252',
-      ring: '#f2f2f2',
-      star: '#ffffff',
-      starBlue: '#d4d4d4',
-      spire: '#000000',
-      spireRim: '#f2f2f2',
-      waterTint: '#cccccc',
-      wingCols: ['#ffffff', '#d4d4d4', '#f2f2f2', '#a3a3a3'],
-      hudBox: '#f2f2f2',
-      hudDot: '#ffffff',
-    },
-    phosphor: {
-      nebulaA: '#160624',
-      nebulaB: '#380e58',
-      nebulaC: '#7e22ce',
-      ring: '#00f0ff',
-      star: '#ffffff',
-      starBlue: '#00f0ff',
-      spire: '#06030d',
-      spireRim: '#d946ef',
-      waterTint: '#a5f3fc',
-      wingCols: ['#00f0ff', '#22ff88', '#ff3cac', '#d946ef'],
-      hudBox: '#ff3cac',
-      hudDot: '#39ff14',
-    },
-  };
   let activeRealm = 'crimson';
-  const pal = () => PALETTES[activeRealm] || PALETTES.crimson;
+  const REALM_ID = { crimson: 0, mono: 1, phosphor: 2 };
 
-  // Pause canvas loops briefly during scroll for locked 60fps scrolling
   let isScrolling = false;
   let scrollTimer = 0;
   window.addEventListener('scroll', () => {
@@ -81,754 +31,851 @@
   }, { passive: true });
 
   /* ==================================================================
-     OPTIONAL 8-BIT DARK FANTASY WEB AUDIO SYNTH (0 KB external audio!)
+     1. SHARED WEBGL GLSL COSMIC ECLIPSE SHADER FACTORY (Pin 1!)
      ================================================================== */
-  let sfxOn = false;
-  let audioCtx = null;
-  function playTone(freq, dur = 0.08, type = 'square', vol = 0.035) {
-    if (!sfxOn) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.72, audioCtx.currentTime + dur);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch { /* audio blocked */ }
-  }
+  const VERT_SRC = `
+    attribute vec2 a_pos;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = a_pos * 0.5 + 0.5;
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `;
 
-  const sfxBtn = $('#df-sfx-toggle');
-  sfxBtn?.addEventListener('click', () => {
-    sfxOn = !sfxOn;
-    sfxBtn.setAttribute('aria-pressed', String(sfxOn));
-    sfxBtn.textContent = sfxOn ? 'SFX: ON' : 'SFX: OFF';
-    if (sfxOn) playTone(520, 0.14, 'triangle', 0.05);
-  });
+  const FRAG_ECLIPSE = `
+    precision highp float;
+    varying vec2 v_uv;
+    uniform vec2 u_res;
+    uniform float u_time;
+    uniform vec2 u_mouse;
+    uniform float u_pulse;
+    uniform vec2 u_pulsePos;
+    uniform float u_mode; // 0 = crimson, 1 = 1-bit mono, 2 = phosphor
+    uniform float u_gate; // 1.0 = centered eclipse gate, 0.0 = full hero landscape
+
+    float hash(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash(i);
+      float b = hash(i + vec2(1.0, 0.0));
+      float c = hash(i + vec2(0.0, 1.0));
+      float d = hash(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float amp = 0.52;
+      mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+      for (int i = 0; i < 5; i++) {
+        v += amp * noise(p);
+        p = rot * p * 2.04;
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    // 4x4 Ordered Bayer dither threshold for authentic fine stippled engraving texture
+    float bayer4(vec2 p) {
+      vec2 c = mod(floor(p), 4.0);
+      int idx = int(c.x) + int(c.y) * 4;
+      float m = 0.0;
+      if (idx == 0) m = 0.0; else if (idx == 1) m = 8.0; else if (idx == 2) m = 2.0; else if (idx == 3) m = 10.0;
+      else if (idx == 4) m = 12.0; else if (idx == 5) m = 4.0; else if (idx == 6) m = 14.0; else if (idx == 7) m = 6.0;
+      else if (idx == 8) m = 3.0; else if (idx == 9) m = 11.0; else if (idx == 10) m = 1.0; else if (idx == 11) m = 9.0;
+      else if (idx == 12) m = 15.0; else if (idx == 13) m = 7.0; else if (idx == 14) m = 13.0; else m = 5.0;
+      return (m + 0.5) / 16.0;
+    }
+
+    vec3 renderSky(vec2 uv, float aspect, vec2 center, float t) {
+      vec2 p = (uv - center) * vec2(aspect, 1.0);
+      vec2 tilt = (u_mouse - 0.5) * 0.06;
+      p += tilt;
+
+      float r = length(p);
+      float ang = atan(p.y, p.x);
+
+      // 1. Multi-octave billowing crimson / gothic storm clouds (Pin 1!)
+      vec2 cuv = vec2(uv.x * aspect, uv.y);
+      vec2 q = vec2(fbm(cuv * 2.6 + vec2(t * 0.04, -t * 0.02)), fbm(cuv * 2.6 + vec2(4.1, 1.7) - t * 0.03));
+      float cloud = fbm(cuv * 2.9 + q * 1.45);
+      // Frame clouds heavily near upper sky & mid-horizon, open dark void near eclipse center
+      float horizonMask = smoothstep(0.08, 0.42, r) * (smoothstep(0.18, 0.92, uv.y) * 0.85 + smoothstep(0.55, 0.2, uv.y) * 0.65);
+      float cVal = smoothstep(0.32, 0.82, cloud * horizonMask * 1.35);
+
+      vec3 colDark = vec3(0.0, 0.0, 0.0);
+      vec3 colOxblood = vec3(0.24, 0.025, 0.035);
+      vec3 colCrimson = vec3(0.74, 0.13, 0.10);
+      vec3 colRing = vec3(0.88, 0.81, 0.73);
+      vec3 colStar = vec3(0.76, 0.86, 1.0);
+
+      if (u_mode > 1.5) {
+        colOxblood = vec3(0.10, 0.02, 0.18);
+        colCrimson = vec3(0.56, 0.12, 0.72);
+        colRing = vec3(0.45, 0.95, 1.0);
+        colStar = vec3(0.95, 0.55, 1.0);
+      } else if (u_mode > 0.5) {
+        colOxblood = vec3(0.08);
+        colCrimson = vec3(0.38);
+        colRing = vec3(0.95);
+        colStar = vec3(1.0);
+      }
+
+      vec3 col = mix(colDark, colOxblood, smoothstep(0.05, 0.48, cVal));
+      col = mix(col, colCrimson, smoothstep(0.45, 0.92, cVal) * 0.9);
+
+      // 2. Crisp twinkling 4-point starfield across deep space
+      vec2 sg = uv * vec2(aspect, 1.0) * 34.0;
+      vec2 sid = floor(sg);
+      vec2 sf = fract(sg) - 0.5;
+      float sr = hash(sid);
+      if (sr > 0.935 && r > 0.19) {
+        float tw = 0.55 + 0.45 * sin(t * (2.0 + sr * 4.0) + sr * 50.0);
+        float core = exp(-length(sf) * 18.0);
+        float spike = (exp(-abs(sf.x) * 42.0) * exp(-abs(sf.y) * 9.0) + exp(-abs(sf.y) * 42.0) * exp(-abs(sf.x) * 9.0)) * step(0.975, sr);
+        col += mix(vec3(1.0), colStar, fract(sr * 17.0)) * (core + spike * 0.85) * tw;
+      }
+
+      // 3. Tilted swirling silver-gold accretion disk + gravitational lensing halo (Pin 1!)
+      float ca = cos(-0.26), sa = sin(-0.26);
+      vec2 rp = mat2(ca, -sa, sa, ca) * p;
+      float diskR = length(vec2(rp.x * 0.52, rp.y * 2.55));
+      float swirl = fbm(vec2(ang * 3.0 + t * 0.45, diskR * 12.0 - t * 0.35));
+      float diskBand = exp(-abs(diskR - 0.21) * 26.0) * (0.55 + 0.65 * swirl);
+      // Gravitational-lensed upper & lower photon arc around black hole
+      float photonRing = exp(-abs(r - 0.165) * 42.0) * 1.15;
+      float outerGlow = exp(-abs(r - 0.18) * 9.5) * 0.38;
+
+      // Back accretion disk occluded behind event horizon
+      float eventHorizon = smoothstep(0.158, 0.166, r);
+      float frontDisk = smoothstep(-0.02, 0.03, rp.y);
+      col *= eventHorizon;
+      col += colRing * diskBand * mix(eventHorizon, 1.0, 1.0 - frontDisk) * 1.15;
+      col += mix(colCrimson, colRing, 0.55) * outerGlow * eventHorizon;
+      col += vec3(1.0, 0.96, 0.92) * photonRing * (0.75 + 0.25 * sin(ang * 2.0 + t));
+      // Pure pitch-black singularity core
+      col *= smoothstep(0.148, 0.160, r);
+
+      // Click shockwave ring
+      if (u_pulse > 0.001) {
+        vec2 dp = (uv - u_pulsePos) * vec2(aspect, 1.0);
+        float pr = (1.0 - u_pulse) * 0.95;
+        float wave = exp(-abs(length(dp) - pr) * 42.0) * u_pulse;
+        col += colStar * wave * 1.2;
+      }
+
+      return col;
+    }
+
+    void main() {
+      vec2 uv = v_uv;
+      float aspect = u_res.x / max(1.0, u_res.y);
+      float t = u_time;
+
+      vec2 center = u_gate > 0.5 ? vec2(0.5, 0.52) : vec2(0.54, 0.62);
+      float waterLine = u_gate > 0.5 ? -1.0 : 0.24;
+
+      vec3 col = vec3(0.0);
+
+      if (uv.y >= waterLine) {
+        col = renderSky(uv, aspect, center, t);
+
+        // Towering jagged gothic cathedral cliffs on lower-left (Pin 1 silhouette!)
+        if (u_gate < 0.5) {
+          float lx = uv.x;
+          float spire = 0.0;
+          spire = max(spire, (0.34 - abs(lx - 0.05) * 4.2));
+          spire = max(spire, (0.44 - abs(lx - 0.11) * 7.8));
+          spire = max(spire, (0.37 - abs(lx - 0.17) * 6.4));
+          spire = max(spire, (0.30 - abs(lx - 0.23) * 5.8));
+          spire = max(spire, (0.21 - abs(lx - 0.29) * 4.5));
+          // Fine craggy rock noise along silhouette edge
+          float crag = (noise(vec2(lx * 48.0, 2.0)) - 0.5) * 0.025;
+          float cliffH = waterLine + max(0.0, spire + crag) * step(lx, 0.36);
+          if (uv.y < cliffH) {
+            float edgeDist = cliffH - uv.y;
+            float rim = exp(-edgeDist * 140.0);
+            vec3 rockRim = u_mode > 1.5 ? vec3(0.85, 0.3, 1.0) : (u_mode > 0.5 ? vec3(0.95) : vec3(0.86, 0.24, 0.18));
+            col = vec3(0.02, 0.015, 0.02) + rockRim * rim * 0.85;
+          }
+        }
+      } else {
+        // Calm rippled dark water reflecting inverted starlight & eclipse shimmer (Pin 1!)
+        float depth = waterLine - uv.y;
+        float ripple = sin(uv.y * 190.0 - t * 2.8 + noise(uv * 22.0) * 6.0) * 0.008 * (0.4 + depth * 4.0);
+        vec2 refUv = vec2(uv.x + ripple, waterLine + depth * 1.45);
+        vec3 refl = renderSky(refUv, aspect, center, t);
+        float glint = smoothstep(0.75, 0.98, sin(uv.y * 260.0 - t * 3.5 + uv.x * 18.0) * 0.5 + 0.5);
+        float horizonGlow = exp(-depth * 18.0);
+        col = refl * (0.48 + 0.35 * glint) * (1.0 - depth * 2.2) + vec3(0.9, 0.78, 0.7) * horizonGlow * 0.16;
+      }
+
+      // Subtle fine engraved pixel-dither & CRT scanline texture
+      float pxSize = u_res.x > 800.0 ? 2.0 : 1.5;
+      float th = bayer4(gl_FragCoord.xy / pxSize);
+      float lum = dot(col, vec3(0.299, 0.587, 0.114));
+      if (u_mode > 0.5 && u_mode < 1.5) {
+        // Strict 1-bit monochrome stippled mode (Pin 2!)
+        float bit = step(th, pow(clamp(lum * 1.25, 0.0, 1.0), 0.95));
+        col = vec3(bit * 0.95);
+      } else {
+        // Subtle stippled print grain + delicate CRT scanlines
+        float grain = (th - 0.5) * 0.065;
+        float scan = 0.94 + 0.06 * sin(gl_FragCoord.y * 2.1);
+        col = clamp((col + grain) * scan, 0.0, 1.0);
+      }
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  function mountEclipseGL(canvas, isGate) {
+    if (!canvas) return null;
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) return null;
+
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT_SRC));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG_ECLIPSE));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const uPulse = gl.getUniformLocation(prog, 'u_pulse');
+    const uPulsePos = gl.getUniformLocation(prog, 'u_pulsePos');
+    const uMode = gl.getUniformLocation(prog, 'u_mode');
+    const uGate = gl.getUniformLocation(prog, 'u_gate');
+
+    const state = {
+      mx: 0.5, my: 0.5, tmx: 0.5, tmy: 0.5,
+      pulse: 0, px: 0.5, py: 0.5,
+      active: true,
+    };
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, smallScreen ? 1 : 1.35);
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    return {
+      state,
+      resize,
+      render(t) {
+        if (!state.active) return;
+        state.mx += (state.tmx - state.mx) * 0.06;
+        state.my += (state.tmy - state.my) * 0.06;
+        state.pulse = Math.max(0, state.pulse - 0.025);
+        gl.useProgram(prog);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uTime, reduceMotion ? 1.2 : t);
+        gl.uniform2f(uMouse, state.mx, state.my);
+        gl.uniform1f(uPulse, state.pulse);
+        gl.uniform2f(uPulsePos, state.px, state.py);
+        gl.uniform1f(uMode, REALM_ID[activeRealm] || 0);
+        gl.uniform1f(uGate, isGate ? 1.0 : 0.0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      },
+      triggerPulse(nx, ny) {
+        state.pulse = 1.0;
+        state.px = nx;
+        state.py = 1.0 - ny;
+      },
+    };
+  }
 
   /* ==================================================================
-     1. INTERACTIVE WELCOME / LOADING GATE (#df-loader)
+     2. WELCOME / LOADING GATE
      ================================================================== */
-  const loader = $('#df-loader');
-  const loaderCanvas = $('#df-loader-canvas');
-  const barFill = $('#df-bar-fill');
-  const pctEl = $('#df-loader-pct');
-  const stepEl = $('#df-loader-step');
-  const enterBtn = $('#df-enter-btn');
-  const loaderCoords = $('#df-loader-coords');
+  const gate = $('#gate');
+  const gateGL = mountEclipseGL($('#gate-gl'), true);
+  const gateFill = $('#gate-fill');
+  const gatePct = $('#gate-pct');
+  const gateStep = $('#gate-step');
+  const gateCoords = $('#gate-coords');
+  const gateEnter = $('#gate-enter');
+  let gateOpen = !!gate;
 
-  let loaderRunning = !!loader;
-
-  function dismissLoader() {
-    if (!loader || loader.classList.contains('is-dismissed')) return;
-    playTone(660, 0.16, 'triangle', 0.05);
-    loader.classList.add('is-dismissed');
+  function enterSite() {
+    if (!gate || gate.classList.contains('is-gone')) return;
+    gate.classList.add('is-gone');
     document.documentElement.classList.remove('is-locked');
-    loaderRunning = false;
+    gateOpen = false;
+    if (gateGL) gateGL.state.active = false;
+    heroGL?.resize();
   }
 
-  if (loader && loaderCanvas) {
-    const lctx = loaderCanvas.getContext('2d', { alpha: false });
-    const LW = smallScreen ? 160 : 240;
-    const LH = smallScreen ? 120 : 140;
-    loaderCanvas.width = LW;
-    loaderCanvas.height = LH;
-
-    const lStars = Array.from({ length: 58 }, () => ({
-      x: Math.floor(Math.random() * LW),
-      y: Math.floor(Math.random() * LH),
-      p: Math.random() * 6.28,
-      big: Math.random() > 0.8,
-    }));
-    const shocks = [];
-    let progress = 0;
-    const stages = [
-      [0, 'CALIBRATING 1-BIT DITHER MATRIX'],
-      [30, 'ALIGNING CRIMSON ECLIPSE RING'],
-      [62, 'INDEXING PERSONAL FIELD NOTES'],
-      [88, 'UNLOCKING CHRONICLE GATE'],
-      [100, 'SIGNAL LOCKED — READY TO ENTER'],
+  if (gate) {
+    let pct = 0;
+    const steps = [
+      [0, 'CALIBRATING ECLIPSE SHADER'],
+      [35, 'COMPILING 1-BIT STIPPLE MATRIX'],
+      [70, 'LOCKING TELEMETRY VECTORS'],
+      [100, 'SIGNAL LOCKED'],
     ];
-
-    const progTimer = setInterval(() => {
-      progress = Math.min(100, progress + (reduceMotion ? 50 : 9));
-      if (barFill) barFill.style.width = `${progress}%`;
-      if (pctEl) pctEl.textContent = `${progress}%`;
-      const curStage = [...stages].reverse().find(([at]) => progress >= at);
-      if (stepEl && curStage) stepEl.textContent = curStage[1];
-      if (progress >= 100) {
-        clearInterval(progTimer);
-        if (enterBtn) {
-          enterBtn.disabled = false;
-          enterBtn.textContent = 'ENTER CHRONICLE ↵';
+    const iv = setInterval(() => {
+      pct = Math.min(100, pct + (reduceMotion ? 50 : 12));
+      if (gateFill) gateFill.style.width = `${pct}%`;
+      if (gatePct) gatePct.textContent = `${String(pct).padStart(3, '0')}%`;
+      const s = [...steps].reverse().find(([at]) => pct >= at);
+      if (gateStep && s) gateStep.textContent = s[1];
+      if (pct >= 100) {
+        clearInterval(iv);
+        if (gateEnter) {
+          gateEnter.disabled = false;
+          gateEnter.textContent = 'ENTER CHRONICLE →';
         }
       }
-    }, 95);
+    }, 85);
 
-    loaderCanvas.addEventListener('pointerdown', (e) => {
-      const r = loaderCanvas.getBoundingClientRect();
-      shocks.push({
-        x: ((e.clientX - r.left) / r.width) * LW,
-        y: ((e.clientY - r.top) / r.height) * LH,
-        rad: 2,
-      });
-      playTone(340, 0.12, 'square', 0.03);
+    gate.addEventListener('pointermove', (e) => {
+      if (!gateGL) return;
+      gateGL.state.tmx = e.clientX / window.innerWidth;
+      gateGL.state.tmy = e.clientY / window.innerHeight;
+      if (gateCoords) gateCoords.textContent = `X:${Math.round(e.clientX)} Y:${Math.round(e.clientY)}`;
+    }, { passive: true });
+    gate.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      gateGL?.triggerPulse(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
     });
 
-    let lt = 0;
-    let lLast = 0;
-    function drawLoader(now) {
-      if (!loaderRunning) return;
-      requestAnimationFrame(drawLoader);
-      if (now - lLast < 42) return;
-      lLast = now;
-      lt += 0.05;
-      const P = pal();
-
-      lctx.fillStyle = '#000000';
-      lctx.fillRect(0, 0, LW, LH);
-
-      // Dithered crimson nebula band across upper horizon
-      for (let y = 0; y < LH; y += 2) {
-        for (let x = 0; x < LW; x += 2) {
-          const dx = (x - LW * 0.5) / (LW * 0.45);
-          const dy = (y - LH * 0.45) / (LH * 0.42);
-          const wave = Math.sin(x * 0.06 + lt) * 0.14 + Math.cos(y * 0.09 - lt * 0.7) * 0.12;
-          const intensity = Math.max(0, 0.72 - Math.hypot(dx, dy) + wave);
-          if (intensity > 0.15 && bayerHit(x >> 1, y >> 1, intensity * 0.85)) {
-            lctx.fillStyle = intensity > 0.48 ? P.nebulaC : P.nebulaA;
-            lctx.fillRect(x, y, 2, 2);
-          }
-        }
-      }
-
-      // Twinkling 4-point pixel stars
-      for (const s of lStars) {
-        const tw = Math.sin(lt * 2.2 + s.p);
-        if (tw > -0.25) {
-          lctx.fillStyle = s.big ? P.starBlue : P.star;
-          lctx.fillRect(s.x, s.y, 1, 1);
-          if (s.big && tw > 0.55) {
-            lctx.fillRect(s.x - 1, s.y, 3, 1);
-            lctx.fillRect(s.x, s.y - 1, 1, 3);
-          }
-        }
-      }
-
-      // Center cosmic black hole + tilted swirling accretion ring
-      const cx = Math.round(LW * 0.5);
-      const cy = Math.round(LH * 0.44);
-      const r = Math.round(Math.min(LW, LH) * 0.2);
-
-      // Back half of ring
-      lctx.fillStyle = P.ring;
-      for (let a = 0; a < 42; a++) {
-        const ang = (a / 42) * Math.PI * 2 + lt * 0.6;
-        const rx = cx + Math.cos(ang) * r * 1.95;
-        const ry = cy + Math.sin(ang) * r * 0.48 + Math.cos(ang) * 4;
-        if (Math.sin(ang) < 0) lctx.fillRect(Math.round(rx), Math.round(ry), 2, 1);
-      }
-      // Pitch black event horizon + silver rim
-      lctx.fillStyle = P.ring;
-      lctx.beginPath();
-      lctx.arc(cx, cy, r + 1, 0, Math.PI * 2);
-      lctx.fill();
-      lctx.fillStyle = '#000000';
-      lctx.beginPath();
-      lctx.arc(cx, cy, r, 0, Math.PI * 2);
-      lctx.fill();
-      // Front half of ring
-      lctx.fillStyle = P.star;
-      for (let a = 0; a < 48; a++) {
-        const ang = (a / 48) * Math.PI * 2 + lt * 0.6;
-        const rx = cx + Math.cos(ang) * r * 1.95;
-        const ry = cy + Math.sin(ang) * r * 0.48 + Math.cos(ang) * 4;
-        if (Math.sin(ang) >= 0) lctx.fillRect(Math.round(rx), Math.round(ry), 2, 1);
-      }
-
-      // Red 1px CV tracking box locking onto the eclipse (Pin 3 homage)
-      const bx = cx - r - 6 + Math.round(Math.sin(lt * 1.3) * 2);
-      const by = cy - r - 6 + Math.round(Math.cos(lt * 1.1) * 2);
-      const bw = (r + 6) * 2;
-      lctx.strokeStyle = P.hudBox;
-      lctx.lineWidth = 1;
-      lctx.strokeRect(bx + 0.5, by + 0.5, bw, bw);
-      lctx.fillStyle = P.hudDot;
-      lctx.fillRect(cx - 1, cy - 1, 2, 2);
-
-      // Shockwaves on click
-      for (let i = shocks.length - 1; i >= 0; i--) {
-        const s = shocks[i];
-        s.rad += 3.2;
-        lctx.strokeStyle = P.starBlue;
-        lctx.beginPath();
-        lctx.arc(s.x, s.y, s.rad, 0, Math.PI * 2);
-        lctx.stroke();
-        if (s.rad > LW * 0.6) shocks.splice(i, 1);
-      }
-
-      if (loaderCoords) {
-        loaderCoords.textContent = `X:${Math.round(bx * 4)} Y:${Math.round(by * 4)}`;
-      }
-    }
-    requestAnimationFrame(drawLoader);
+    const t0 = performance.now();
+    (function gateLoop(now) {
+      if (!gateOpen) return;
+      requestAnimationFrame(gateLoop);
+      gateGL?.render((now - t0) * 0.001);
+    })(t0);
   }
-
-  enterBtn?.addEventListener('click', dismissLoader);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && loader && !loader.classList.contains('is-dismissed')) dismissLoader();
-  });
-  $('#df-replay-gate')?.addEventListener('click', () => {
-    if (!loader) return;
-    loader.classList.remove('is-dismissed');
+  gateEnter?.addEventListener('click', enterSite);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && gateOpen) enterSite(); });
+  $('#replay-gate')?.addEventListener('click', () => {
+    if (!gate) return;
+    gate.classList.remove('is-gone');
     document.documentElement.classList.add('is-locked');
-    loaderRunning = true;
-    playTone(440, 0.12, 'triangle', 0.04);
+    gateOpen = true;
+    if (gateGL) {
+      gateGL.state.active = true;
+      gateGL.resize();
+      const t0 = performance.now();
+      (function loop(now) {
+        if (!gateOpen) return;
+        requestAnimationFrame(loop);
+        gateGL.render((now - t0) * 0.001);
+      })(t0);
+    }
   });
 
   /* ==================================================================
-     2. HERO COSMIC ECLIPSE + MOTION-TRACKED BUTTERFLY (Pin 1 + Pin 3)
+     3. HERO GLSL ECLIPSE + PARAMETRIC HOLOGRAPHIC BUTTERFLY & CV HUD
      ================================================================== */
-  const heroCanvas = $('#df-hero-canvas');
-  const heroHudCoords = $('#df-hero-coords');
-  if (heroCanvas) {
-    const ctx = heroCanvas.getContext('2d', { alpha: false });
-    const W = smallScreen ? 180 : 320;
-    const H = smallScreen ? 140 : 185;
-    heroCanvas.width = W;
-    heroCanvas.height = H;
+  const heroGL = mountEclipseGL($('#hero-gl'), false);
+  const hudCanvas = $('#hero-hud-canvas');
+  const heroCoordsEl = $('#hero-coords');
 
-    const stars = Array.from({ length: 84 }, () => ({
-      x: Math.floor(Math.random() * W),
-      y: Math.floor(Math.random() * H * 0.72),
-      p: Math.random() * 6.28,
-      sparkle: Math.random() > 0.84,
-    }));
+  // Precompute Temple Fay's famous mathematical Butterfly Curve (220 smooth points!)
+  const BFLY_PTS = [];
+  for (let i = 0; i <= 220; i++) {
+    const th = (i / 220) * Math.PI * 2;
+    const rad = Math.exp(Math.cos(th)) - 2 * Math.cos(4 * th) - Math.pow(Math.sin(th / 12), 5);
+    // Rotate so wings spread horizontally along X and body aligns along Y
+    BFLY_PTS.push({ x: Math.sin(th) * rad, y: -Math.cos(th) * rad });
+  }
 
-    // Jagged gothic cathedral cliffs on left side (Pin 1 silhouette)
-    const spires = [
-      { x: 0, w: 22, h: 62 },
-      { x: 18, w: 14, h: 86 },
-      { x: 29, w: 18, h: 52 },
-      { x: 42, w: 10, h: 74 },
-      { x: 50, w: 20, h: 42 },
-      { x: 66, w: 12, h: 58 },
-      { x: 75, w: 26, h: 30 },
-    ];
+  if (hudCanvas) {
+    const hctx = hudCanvas.getContext('2d');
+    let HW = 0, HH = 0;
+    function resizeHud() {
+      const r = hudCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      HW = r.width;
+      HH = r.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      hudCanvas.width = Math.round(HW * dpr);
+      hudCanvas.height = Math.round(HH * dpr);
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeHud();
+    window.addEventListener('resize', resizeHud, { passive: true });
 
-    // Holographic butterfly entity with live CV tracking trail
-    const bfly = { x: W * 0.66, y: H * 0.42, vx: 0.4, vy: 0.2, tx: W * 0.66, ty: H * 0.42, trail: [] };
-    const embers = [];
-    let pointer = { x: W * 0.66, y: H * 0.42, active: false };
+    const bfly = { x: 0, y: 0, tx: 0, ty: 0, trail: [], ready: false };
+    const sparks = [];
+    let pointer = { x: 0, y: 0, on: false };
 
-    heroCanvas.addEventListener('pointermove', (e) => {
-      const r = heroCanvas.getBoundingClientRect();
-      pointer.x = ((e.clientX - r.left) / r.width) * W;
-      pointer.y = ((e.clientY - r.top) / r.height) * H;
-      pointer.active = true;
+    hudCanvas.addEventListener('pointermove', (e) => {
+      const r = hudCanvas.getBoundingClientRect();
+      pointer.x = e.clientX - r.left;
+      pointer.y = e.clientY - r.top;
+      pointer.on = true;
+      if (heroGL) {
+        heroGL.state.tmx = pointer.x / Math.max(1, r.width);
+        heroGL.state.tmy = pointer.y / Math.max(1, r.height);
+      }
     }, { passive: true });
-    heroCanvas.addEventListener('pointerleave', () => { pointer.active = false; });
-    heroCanvas.addEventListener('pointerdown', (e) => {
-      const r = heroCanvas.getBoundingClientRect();
-      const px = ((e.clientX - r.left) / r.width) * W;
-      const py = ((e.clientY - r.top) / r.height) * H;
+    hudCanvas.addEventListener('pointerleave', () => { pointer.on = false; });
+    hudCanvas.addEventListener('pointerdown', (e) => {
+      const r = hudCanvas.getBoundingClientRect();
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      heroGL?.triggerPulse(px / Math.max(1, r.width), py / Math.max(1, r.height));
       bfly.tx = px;
       bfly.ty = py;
-      for (let i = 0; i < 18; i++) {
-        const a = (i / 18) * Math.PI * 2 + Math.random() * 0.4;
-        const sp = 0.7 + Math.random() * 1.8;
-        embers.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 28 + Math.random() * 18 });
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2 + Math.random() * 0.4;
+        const sp = 1.4 + Math.random() * 3.4;
+        sparks.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1 });
       }
-      playTone(580, 0.09, 'square', 0.03);
     });
 
-    let inView = true;
-    let t = 0;
-    let last = 0;
+    let heroInView = true;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
-        inView = entries[0].isIntersecting;
-      }, { threshold: 0.02 }).observe(heroCanvas);
+        heroInView = entries[0].isIntersecting;
+      }, { threshold: 0.02 }).observe(hudCanvas);
     }
 
-    function drawHero(now) {
-      requestAnimationFrame(drawHero);
-      if (!inView || document.hidden || isScrolling || loaderRunning) return;
-      const gap = smallScreen ? 55 : 38;
-      if (now - last < gap) return;
-      last = now;
-      t += reduceMotion ? 0 : 0.06;
+    const startT = performance.now();
+    let lastDraw = 0;
 
-      const P = pal();
-      const waterY = Math.round(H * 0.76);
-      const ex = Math.round(W * 0.56);
-      const ey = Math.round(H * 0.34);
-      const er = Math.round(H * 0.16);
+    function drawHeroFrame(now) {
+      requestAnimationFrame(drawHeroFrame);
+      if (!heroInView || document.hidden || isScrolling || gateOpen) return;
+      if (now - lastDraw < (smallScreen ? 36 : 22)) return;
+      lastDraw = now;
+      const t = (now - startT) * 0.001;
 
-      // 1. Pitch void sky
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, W, H);
+      heroGL?.render(t);
+      if (!HW || !HH) return;
+      hctx.clearRect(0, 0, HW, HH);
 
-      // 2. Billowing crimson / dithered storm nebula clouds (Pin 1)
-      for (let y = 0; y < waterY; y += 2) {
-        for (let x = 0; x < W; x += 2) {
-          const n1 = Math.sin(x * 0.032 + t * 0.3) * Math.cos(y * 0.055 - t * 0.15);
-          const n2 = Math.sin((x + y) * 0.024 - t * 0.2);
-          const topEdge = y < H * 0.24 ? (1 - y / (H * 0.24)) * 0.55 : 0;
-          const midBand = Math.max(0, 1 - Math.abs(y - waterY * 0.76) / 34) * 0.42;
-          const val = (n1 * 0.3 + n2 * 0.25 + 0.3) * (topEdge + midBand + 0.22);
-          if (val > 0.16 && bayerHit(x >> 1, y >> 1, val * 1.1)) {
-            ctx.fillStyle = val > 0.45 ? P.nebulaC : (val > 0.3 ? P.nebulaB : P.nebulaA);
-            ctx.fillRect(x, y, 2, 2);
-          }
-        }
+      if (!bfly.ready) {
+        bfly.x = HW * 0.68;
+        bfly.y = HH * 0.34;
+        bfly.ready = true;
       }
-
-      // 3. Stars
-      for (const s of stars) {
-        const tw = Math.sin(t * 2 + s.p);
-        if (tw > -0.2) {
-          ctx.fillStyle = s.sparkle ? P.starBlue : P.star;
-          ctx.fillRect(s.x, s.y, 1, 1);
-          if (s.sparkle && tw > 0.65) {
-            ctx.fillRect(s.x - 2, s.y, 5, 1);
-            ctx.fillRect(s.x, s.y - 2, 1, 5);
-          }
-        }
-      }
-
-      // 4. Massive Black Hole Eclipse + Swirling Accretion Ring (Pin 1)
-      ctx.fillStyle = P.ring;
-      for (let i = 0; i < 64; i++) {
-        const a = (i / 64) * Math.PI * 2 + t * 0.35;
-        if (Math.sin(a) < 0) {
-          const rx = ex + Math.cos(a) * er * 2.15;
-          const ry = ey + Math.sin(a) * er * 0.45 + Math.cos(a) * 6;
-          ctx.fillRect(Math.round(rx), Math.round(ry), 2, 1);
-        }
-      }
-      ctx.fillStyle = P.ring;
-      ctx.beginPath();
-      ctx.arc(ex, ey, er + 1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#000000';
-      ctx.beginPath();
-      ctx.arc(ex, ey, er, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = P.star;
-      for (let i = 0; i < 72; i++) {
-        const a = (i / 72) * Math.PI * 2 + t * 0.35;
-        if (Math.sin(a) >= 0) {
-          const rx = ex + Math.cos(a) * er * 2.15;
-          const ry = ey + Math.sin(a) * er * 0.45 + Math.cos(a) * 6;
-          ctx.fillRect(Math.round(rx), Math.round(ry), 2, 1);
-        }
-      }
-
-      // 5. Jagged Gothic Cathedral Cliffs on lower-left (Pin 1)
-      spires.forEach((sp, idx) => {
-        const baseY = waterY;
-        const peakX = sp.x + Math.round(sp.w * 0.5);
-        const peakY = baseY - sp.h;
-        ctx.fillStyle = P.spire;
-        ctx.beginPath();
-        ctx.moveTo(sp.x, baseY);
-        ctx.lineTo(peakX, peakY);
-        ctx.lineTo(sp.x + sp.w, baseY);
-        ctx.closePath();
-        ctx.fill();
-        // Crimson rim light along right facing cliff edge
-        ctx.fillStyle = idx % 2 === 0 ? P.spireRim : P.ring;
-        for (let y = peakY; y < baseY; y += 2) {
-          const frac = (y - peakY) / sp.h;
-          const rx = Math.round(peakX + frac * (sp.w * 0.5));
-          ctx.fillRect(rx, y, 1, 1);
-        }
-      });
-
-      // 6. Calm Rippled Dark Water with Starlight Reflection (Pin 1)
-      ctx.fillStyle = '#040306';
-      ctx.fillRect(0, waterY, W, H - waterY);
-      ctx.fillStyle = P.nebulaB;
-      ctx.fillRect(0, waterY, W, 1);
-      for (let y = waterY + 2; y < H; y += 2) {
-        const spread = (y - waterY) * 0.7;
-        const shimmerX = ex + Math.round(Math.sin(t * 2.2 + y * 0.5) * 4);
-        const len = Math.max(4, Math.round(er * 1.4 - spread * 0.35));
-        ctx.fillStyle = (y % 4 === 0) ? P.waterTint : P.nebulaC;
-        ctx.fillRect(shimmerX - (len >> 1), y, len, 1);
-      }
-
-      // 7. Interactive Holographic Butterfly + CV Motion-Tracking HUD (Pin 3)
-      if (!pointer.active) {
-        bfly.tx = W * 0.68 + Math.sin(t * 0.7) * (W * 0.16);
-        bfly.ty = H * 0.42 + Math.cos(t * 1.05) * (H * 0.16);
+      if (!pointer.on) {
+        bfly.tx = HW * 0.64 + Math.sin(t * 0.55) * (HW * 0.16);
+        bfly.ty = HH * 0.34 + Math.cos(t * 0.82) * (HH * 0.13);
       } else {
         bfly.tx = pointer.x;
         bfly.ty = pointer.y;
       }
-      bfly.x += (bfly.tx - bfly.x) * 0.07;
-      bfly.y += (bfly.ty - bfly.y) * 0.07;
+      bfly.x += (bfly.tx - bfly.x) * 0.06;
+      bfly.y += (bfly.ty - bfly.y) * 0.06;
       bfly.trail.push({ x: bfly.x, y: bfly.y });
-      if (bfly.trail.length > 26) bfly.trail.shift();
+      if (bfly.trail.length > 42) bfly.trail.shift();
 
-      // Dashed white curved motion trajectory vector (Pin 3)
-      ctx.strokeStyle = 'rgba(242,242,242,0.42)';
-      ctx.setLineDash([2, 3]);
-      ctx.beginPath();
-      bfly.trail.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-      ctx.stroke();
-      ctx.setLineDash([]);
+      // 1. Pin 3 Dashed White Curved Flight Vector
+      hctx.save();
+      hctx.strokeStyle = 'rgba(242, 242, 242, 0.38)';
+      hctx.lineWidth = 1;
+      hctx.setLineDash([4, 5]);
+      hctx.beginPath();
+      bfly.trail.forEach((pt, i) => (i === 0 ? hctx.moveTo(pt.x, pt.y) : hctx.lineTo(pt.x, pt.y)));
+      hctx.stroke();
+      hctx.restore();
 
-      // Fluttering holographic pixel wings cycling cyan -> crimson -> magenta
-      const flap = Math.abs(Math.sin(t * 5.2));
-      const wingW = Math.max(3, Math.round(13 * flap));
-      const colIdx = Math.floor(t * 0.5) % P.wingCols.length;
-      const wCol = P.wingCols[colIdx];
-      const bx = Math.round(bfly.x);
-      const by = Math.round(bfly.y);
+      // 2. Pin 3 Parametric Holographic Butterfly with Multi-Layer Phosphor Bloom
+      const flap = 0.28 + 0.72 * Math.abs(Math.sin(t * 4.4));
+      const scale = Math.min(HW, HH) * (smallScreen ? 0.036 : 0.028);
+      const tiltAngle = Math.sin(t * 0.9) * 0.24 - 0.12;
+      const hue = activeRealm === 'mono'
+        ? null
+        : (188 + Math.sin(t * 0.45) * 125 + 360) % 360; // electric cyan <-> cobalt <-> neon magenta!
 
-      // Wing glow & scanline pixel wings
-      ctx.fillStyle = wCol;
-      // Upper left & right wings
-      ctx.fillRect(bx - wingW - 1, by - 7, wingW, 6);
-      ctx.fillRect(bx + 2, by - 7, wingW, 6);
-      // Lower left & right wings
-      ctx.fillRect(bx - Math.max(2, wingW - 3) - 1, by, Math.max(2, wingW - 3), 5);
-      ctx.fillRect(bx + 2, by, Math.max(2, wingW - 3), 5);
-      // Hot white bloom core
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(bx - 1, by - 5, 3, 9);
-      ctx.fillRect(bx - Math.max(1, wingW >> 1), by - 5, 2, 2);
-      ctx.fillRect(bx + Math.max(1, wingW >> 1), by - 5, 2, 2);
+      const wingOuter = hue === null ? 'rgba(242,242,242,0.55)' : `hsla(${hue}, 100%, 62%, 0.45)`;
+      const wingMid   = hue === null ? 'rgba(255,255,255,0.85)' : `hsla(${(hue + 24) % 360}, 100%, 74%, 0.85)`;
+      const wingHalo  = hue === null ? 'rgba(255,255,255,0.18)' : `hsla(${(hue - 20 + 360) % 360}, 100%, 56%, 0.18)`;
 
-      // Sharp 1px Red CV Motion-Tracking Bounding Boxes + Green Center Dots (Pin 3!)
-      ctx.strokeStyle = P.hudBox;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx - wingW - 4.5, by - 10.5, (wingW + 4) * 2 + 1, 20);
-      // Secondary wingtip micro-box
-      ctx.strokeRect(bx + wingW - 1.5, by - 9.5, 7, 7);
-      ctx.fillStyle = P.hudDot;
-      ctx.fillRect(bx, by - 1, 2, 2);
-      ctx.fillRect(bx + wingW + 1, by - 7, 2, 2);
+      hctx.save();
+      hctx.translate(bfly.x, bfly.y);
+      hctx.rotate(tiltAngle);
+      hctx.globalCompositeOperation = 'lighter';
 
-      // Click embers
-      for (let i = embers.length - 1; i >= 0; i--) {
-        const e = embers[i];
-        e.x += e.vx;
-        e.y += e.vy;
-        e.life -= 1;
-        ctx.fillStyle = e.life % 2 === 0 ? wCol : '#ffffff';
-        ctx.fillRect(Math.round(e.x), Math.round(e.y), 2, 2);
-        if (e.life <= 0) embers.splice(i, 1);
+      // Soft outer bloom halo
+      const haloGrad = hctx.createRadialGradient(0, 0, 2, 0, 0, scale * 5.2);
+      haloGrad.addColorStop(0, wingMid);
+      haloGrad.addColorStop(0.45, wingHalo);
+      haloGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      hctx.fillStyle = haloGrad;
+      hctx.beginPath();
+      hctx.arc(0, 0, scale * 5.2, 0, Math.PI * 2);
+      hctx.fill();
+
+      // 3 layered translucent wing passes (chromatic offset for Pin 3 CRT aberration!)
+      const passes = [
+        { ox: -2.2, oy: 0, fill: wingOuter, lw: 2.2 },
+        { ox: 2.2, oy: 0.6, fill: wingHalo, lw: 1.6 },
+        { ox: 0, oy: 0, fill: wingMid, lw: 1.2 },
+      ];
+      for (const ps of passes) {
+        hctx.beginPath();
+        BFLY_PTS.forEach((pt, idx) => {
+          const wx = pt.x * scale * flap + ps.ox;
+          const wy = pt.y * scale + ps.oy;
+          if (idx === 0) hctx.moveTo(wx, wy); else hctx.lineTo(wx, wy);
+        });
+        hctx.closePath();
+        hctx.fillStyle = ps.fill;
+        hctx.fill();
+        hctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        hctx.lineWidth = ps.lw;
+        hctx.stroke();
+      }
+      // White-hot thorax bloom core
+      hctx.fillStyle = '#ffffff';
+      hctx.beginPath();
+      hctx.ellipse(0, 0, 2.2, scale * 1.15, 0, 0, Math.PI * 2);
+      hctx.fill();
+      hctx.restore();
+
+      // 3. Pin 3 Crisp 1px Red Computer-Vision Tracking Rectangles + Green Dots + Coordinates!
+      const redCol = activeRealm === 'mono' ? '#f2f2f2' : (activeRealm === 'phosphor' ? '#ff3cac' : '#e11d48');
+      const grnCol = activeRealm === 'mono' ? '#ffffff' : '#22c55e';
+      const bw = Math.max(36, scale * 6.8 * flap);
+      const bh = scale * 5.6;
+
+      const boxes = [
+        { x: bfly.x - bw * 0.5, y: bfly.y - bh * 0.5, w: bw, h: bh, label: `x: ${Math.round(bfly.x)}  y: ${Math.round(bfly.y)}` },
+        { x: bfly.x + bw * 0.22, y: bfly.y - bh * 0.54, w: 30, h: 24, label: `x: ${Math.round(bfly.x + bw * 0.35)}  y: ${Math.round(bfly.y - bh * 0.42)}` },
+        { x: bfly.x - bw * 0.56, y: bfly.y + bh * 0.14, w: 26, h: 22, label: `x: ${Math.round(bfly.x - bw * 0.44)}  y: ${Math.round(bfly.y + bh * 0.26)}` },
+      ];
+
+      hctx.font = '10px "JetBrains Mono", monospace';
+      hctx.textBaseline = 'bottom';
+      boxes.forEach((b, i) => {
+        hctx.strokeStyle = redCol;
+        hctx.lineWidth = 1;
+        hctx.strokeRect(Math.round(b.x) + 0.5, Math.round(b.y) + 0.5, Math.round(b.w), Math.round(b.h));
+        // Tiny green center anchor dot
+        hctx.fillStyle = grnCol;
+        hctx.fillRect(Math.round(b.x + b.w * 0.5) - 1.5, Math.round(b.y + b.h * 0.5) - 1.5, 3, 3);
+        // Clean telemetry coordinate label
+        if (!smallScreen || i === 0) {
+          hctx.fillStyle = 'rgba(242, 242, 242, 0.82)';
+          hctx.fillText(b.label, Math.round(b.x), Math.round(b.y) - 4);
+        }
+      });
+
+      // Click starlight sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx; s.y += s.vy; s.vx *= 0.96; s.vy *= 0.96; s.life -= 0.032;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        hctx.fillStyle = `rgba(255,255,255,${s.life.toFixed(2)})`;
+        hctx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2);
       }
 
-      if (heroHudCoords) {
-        heroHudCoords.textContent = `X:${Math.round(bx * 4)} Y:${Math.round(by * 4)}`;
+      if (heroCoordsEl) {
+        heroCoordsEl.textContent = `X: ${Math.round(bfly.x)}  Y: ${Math.round(bfly.y)}`;
       }
     }
-    requestAnimationFrame(drawHero);
+    requestAnimationFrame(drawHeroFrame);
   }
 
   /* ==================================================================
-     3. 1-BIT MONOCHROME STIPPLED WORKSTATION CANVAS (Pin 2 + Pin 4)
+     4. INTERACTIVE 1-BIT STIPPLE <-> PHOSPHOR CRT PORTRAIT (Pin 2 + 4)
      ================================================================== */
-  const wsCanvas = $('#df-ws-canvas');
-  const wsLore = $('#df-ws-lore');
-  const wsChBtns = $$('[data-ws-ch]');
-  if (wsCanvas) {
-    const wctx = wsCanvas.getContext('2d', { alpha: false });
-    const WW = 180;
-    const WH = 135;
-    wsCanvas.width = WW;
-    wsCanvas.height = WH;
+  const pCanvas = $('#portrait-canvas');
+  const pCoords = $('#portrait-coords');
+  const pModeBtns = $$('[data-p-mode]');
+  if (pCanvas) {
+    const pctx = pCanvas.getContext('2d');
+    const PW = 540, PH = 720;
+    pCanvas.width = PW;
+    pCanvas.height = PH;
 
-    let channel = 0; // 0: 1-Bit Code, 1: Orb Radar, 2: Phosphor Glitch (Pin 4)
-    const LORES = [
-      'CH-01 // 1-BIT WORKSTATION: Hooded builder shipping full-stack web apps, inventory flows & AI models in Yogyakarta.',
-      'CH-02 // ORB TELEMETRY: EdgeNeXt MRI 96.9% acc · Telco Churn 78.61% · 12,156 YT comments & 7,250 stock rows scraped.',
-      'CH-03 // PHOSPHOR SIGNAL: Haunted CRT scanline mode active — tap canvas to pulse RGB phosphor glitch.',
-    ];
+    const img1Bit = new Image();
+    const imgPhos = new Image();
+    let loaded = 0;
+    const onImgLoad = () => {
+      loaded += 1;
+      if (loaded >= 2) {
+        pctx.drawImage(img1Bit, 0, 0, PW, PH);
+        pLast = 0;
+      }
+    };
+    img1Bit.onload = onImgLoad;
+    imgPhos.onload = onImgLoad;
+    img1Bit.src = 'assets/alfan-1bit.webp';
+    imgPhos.src = 'assets/alfan-phosphor.webp';
 
-    function setChannel(ch) {
-      channel = ch % 3;
-      wsChBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === channel)));
-      if (wsLore) wsLore.textContent = LORES[channel];
-      playTone(320 + channel * 110, 0.08, 'square', 0.03);
-    }
-    wsChBtns.forEach((b, i) => b.addEventListener('click', () => setChannel(i)));
-    wsCanvas.addEventListener('click', () => setChannel((channel + 1) % 3));
+    let pMode = 'scan'; // 'scan' | '1bit' | 'phosphor'
+    let px = PW * 0.5, py = PH * 0.42, pHover = false;
+    let pInView = false;
 
-    let wsInView = false;
-    let wt = 0;
-    let wLast = 0;
+    pModeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        pMode = b.dataset.pMode;
+        pModeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      });
+    });
+
+    pCanvas.addEventListener('pointermove', (e) => {
+      const r = pCanvas.getBoundingClientRect();
+      px = ((e.clientX - r.left) / r.width) * PW;
+      py = ((e.clientY - r.top) / r.height) * PH;
+      pHover = true;
+      if (pCoords) pCoords.textContent = `X:${Math.round(px)} Y:${Math.round(py)}`;
+    }, { passive: true });
+    pCanvas.addEventListener('pointerleave', () => { pHover = false; });
+    pCanvas.addEventListener('click', () => {
+      const order = ['scan', 'phosphor', '1bit'];
+      pMode = order[(order.indexOf(pMode) + 1) % order.length];
+      pModeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pMode === pMode)));
+    });
+
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
-        wsInView = entries[0].isIntersecting;
-      }, { threshold: 0.05 }).observe(wsCanvas);
+        pInView = entries[0].isIntersecting;
+      }, { threshold: 0.05 }).observe(pCanvas);
     }
 
-    function drawWorkstation(now) {
-      requestAnimationFrame(drawWorkstation);
-      if (!wsInView || document.hidden || isScrolling) return;
-      if (now - wLast < 55) return;
-      wLast = now;
-      wt += reduceMotion ? 0 : 0.08;
+    let pt = 0, pLast = 0;
+    function drawPortrait(now) {
+      requestAnimationFrame(drawPortrait);
+      if (loaded < 2) return;
+      if (!pInView && now > 0) return;
+      if (document.hidden || isScrolling) return;
+      if (now - pLast < 48) return;
+      pLast = now;
+      pt += reduceMotion ? 0 : 0.06;
 
-      const glitch = channel === 2;
-      const ink = '#f2f2f2';
+      pctx.clearRect(0, 0, PW, PH);
 
-      wctx.fillStyle = '#000000';
-      wctx.fillRect(0, 0, WW, WH);
-
-      // Isometric stippled floor tiles (Pin 2)
-      for (let y = 78; y < WH; y += 2) {
-        for (let x = 0; x < WW; x += 2) {
-          const tile = (((x + y) >> 4) + ((x - y + 200) >> 4)) & 1;
-          const lum = tile ? 0.24 : 0.1;
-          if (bayerHit(x >> 1, y >> 1, lum)) {
-            wctx.fillStyle = glitch ? '#3a0608' : ink;
-            wctx.fillRect(x, y, 1, 1);
-          }
-        }
+      if (pMode === '1bit') {
+        pctx.drawImage(img1Bit, 0, 0, PW, PH);
+        return;
+      }
+      if (pMode === 'phosphor') {
+        pctx.drawImage(imgPhos, 0, 0, PW, PH);
+        // Subtle haunted CRT horizontal scanline jitter slice (Pin 4!)
+        const sy = Math.floor((pt * 110) % PH);
+        const shift = Math.round(Math.sin(pt * 7) * 5);
+        pctx.drawImage(imgPhos, 0, sy, PW, 18, shift, sy, PW, 18);
+        return;
       }
 
-      // Cluttered isometric desk
-      wctx.fillStyle = '#0a0a0a';
-      wctx.fillRect(18, 56, 144, 34);
-      wctx.strokeStyle = glitch ? '#dc143c' : ink;
-      wctx.strokeRect(18.5, 56.5, 143, 33);
+      // Default 'scan' mode: 1-bit stippled base + moving Pin 3/4 CRT Phosphor Scanner Box!
+      pctx.drawImage(img1Bit, 0, 0, PW, PH);
+      const cx = pHover ? px : PW * 0.5 + Math.sin(pt * 0.8) * 95;
+      const cy = pHover ? py : PH * 0.42 + Math.cos(pt * 0.65) * 110;
+      const sw = 210, sh = 170;
+      const sx = Math.max(8, Math.min(PW - sw - 8, Math.round(cx - sw * 0.5)));
+      const sy = Math.max(8, Math.min(PH - sh - 8, Math.round(cy - sh * 0.5)));
 
-      // Left stacked boxy CRT monitors with live scrolling 1-bit code lines
-      const drawCRT = (x, y, w, h, scrollOff) => {
-        wctx.fillStyle = '#121212';
-        wctx.fillRect(x, y, w, h);
-        wctx.strokeStyle = ink;
-        wctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-        wctx.fillStyle = '#000000';
-        wctx.fillRect(x + 3, y + 3, w - 6, h - 7);
-        for (let ly = 0; ly < h - 11; ly += 3) {
-          const lw = 6 + (((ly * 7 + Math.floor(wt * 3 + scrollOff)) * 13) % Math.max(8, w - 14));
-          wctx.fillStyle = glitch && ly % 6 === 0 ? '#39ff14' : ink;
-          wctx.fillRect(x + 5, y + 5 + ly, lw, 1);
-        }
-        // Tiny status LED
-        wctx.fillStyle = glitch ? '#39ff14' : (channel === 1 ? '#00f0ff' : '#e11d48');
-        wctx.fillRect(x + w - 6, y + h - 3, 2, 1);
-      };
-      drawCRT(22, 18, 42, 34, 0);
-      drawCRT(68, 22, 38, 32, 9);
+      // Draw Phosphor CRT slice inside scanner rectangle with micro horizontal shimmer
+      const jit = Math.round(Math.sin(pt * 11) * 2);
+      pctx.save();
+      pctx.beginPath();
+      pctx.rect(sx, sy, sw, sh);
+      pctx.clip();
+      pctx.drawImage(imgPhos, jit, 0, PW, PH);
+      pctx.restore();
 
-      // Right large CRT displaying glowing dithered celestial orb / radar (Pin 2!)
-      wctx.fillStyle = '#121212';
-      wctx.fillRect(112, 14, 48, 42);
-      wctx.strokeStyle = glitch ? '#e879f9' : ink;
-      wctx.strokeRect(112.5, 14.5, 47, 41);
-      wctx.fillStyle = '#000000';
-      wctx.fillRect(115, 17, 42, 35);
-      const ox = 136;
-      const oy = 34;
-      for (let y = 18; y < 51; y++) {
-        for (let x = 116; x < 156; x++) {
-          const d = Math.hypot(x - ox, y - oy);
-          const pulse = 12 + Math.sin(wt * 1.4) * 1.6;
-          const lum = Math.max(0, 1 - d / pulse);
-          if (lum > 0.08 && bayerHit(x, y, lum)) {
-            wctx.fillStyle = glitch ? (y % 2 === 0 ? '#e879f9' : '#39ff14') : (channel === 1 ? '#00f0ff' : '#ffffff');
-            wctx.fillRect(x, y, 1, 1);
-          }
-        }
-      }
-
-      // Tangled pixel cables draping off desk
-      wctx.strokeStyle = glitch ? '#dc143c' : '#888888';
-      wctx.beginPath();
-      wctx.moveTo(28, 90); wctx.quadraticCurveTo(22, 114, 46, 122);
-      wctx.moveTo(148, 90); wctx.quadraticCurveTo(162, 112, 134, 128);
-      wctx.stroke();
-
-      // Mechanical keyboard on desk
-      wctx.fillStyle = ink;
-      for (let kx = 64; kx < 110; kx += 4) {
-        wctx.fillRect(kx, 64, 2, 2);
-        wctx.fillRect(kx + 1, 68, 2, 2);
-      }
-
-      // Faceless hooded developer silhouette seated on round stool (Pin 2 + Pin 4!)
-      const gx = glitch ? Math.round(Math.sin(wt * 9) * 1.5) : 0;
-      // Stool
-      wctx.fillStyle = '#181818';
-      wctx.fillRect(76, 108, 28, 6);
-      wctx.fillRect(88, 114, 4, 16);
-      // Hooded cloak body (pitch black silhouette with dithered rim highlight!)
-      wctx.fillStyle = '#000000';
-      wctx.beginPath();
-      wctx.moveTo(64 + gx, 110);
-      wctx.lineTo(74 + gx, 74);
-      wctx.lineTo(90 + gx, 56);
-      wctx.lineTo(106 + gx, 74);
-      wctx.lineTo(116 + gx, 110);
-      wctx.closePath();
-      wctx.fill();
-
-      // Rim lighting on hood & shoulders (Pin 2 white dither / Pin 4 crimson + neon green!)
-      wctx.strokeStyle = glitch ? '#39ff14' : ink;
-      wctx.beginPath();
-      wctx.moveTo(65 + gx, 108);
-      wctx.lineTo(75 + gx, 74);
-      wctx.lineTo(90 + gx, 56);
-      wctx.lineTo(105 + gx, 74);
-      wctx.stroke();
-
-      if (glitch) {
-        // Horizontal CRT RGB phosphor scanline bands (Pin 4)
-        for (let y = 0; y < WH; y += 3) {
-          wctx.fillStyle = 'rgba(0,0,0,0.45)';
-          wctx.fillRect(0, y, WW, 1);
-        }
-        wctx.fillStyle = 'rgba(220, 20, 60, 0.25)';
-        const bandY = Math.floor((wt * 22) % WH);
-        wctx.fillRect(0, bandY, WW, 4);
-      }
+      // 1px Red CV tracking rectangle + green center pixel + coordinate readout
+      pctx.strokeStyle = activeRealm === 'mono' ? '#f2f2f2' : '#e11d48';
+      pctx.lineWidth = 1.5;
+      pctx.strokeRect(sx + 0.5, sy + 0.5, sw, sh);
+      pctx.fillStyle = '#22c55e';
+      pctx.fillRect(Math.round(sx + sw * 0.5) - 2, Math.round(sy + sh * 0.5) - 2, 4, 4);
+      pctx.fillStyle = 'rgba(0,0,0,0.82)';
+      pctx.fillRect(sx, sy - 20, 126, 19);
+      pctx.fillStyle = '#f2f2f2';
+      pctx.font = '11px "JetBrains Mono", monospace';
+      pctx.fillText(`PHOSPHOR // ${Math.round(cx)},${Math.round(cy)}`, sx + 6, sy - 7);
     }
-    requestAnimationFrame(drawWorkstation);
+    requestAnimationFrame(drawPortrait);
   }
 
   /* ==================================================================
-     4. SPECTRUM SWITCHER, MOBILE MENU, JOURNAL READER, FILTERS & MEDIA
+     5. EDITORIAL JOURNAL READER DRAWER, SPECTRUM, FILTERS & LIGHTBOX
      ================================================================== */
+  const ARTICLES = {
+    origin: {
+      meta: 'FIELD NOTE 01 // ORIGIN · 2021–2026',
+      title: 'From the Coffee Bar to the Code Editor',
+      html: `
+        <p>Before writing production software, I spent nearly two years behind the counter at <strong>Garasi Kopi</strong> and <strong>Coffeeshop AADK</strong> — calibrating espresso, monitoring raw-material stock, serving customers during peak hours, and balancing daily cashier logs.</p>
+        <blockquote>"Technology should make the next step feel obvious."</blockquote>
+        <p>Working hospitality taught me to look past surface-level aesthetics. When a small business is busy, nobody has patience for cluttered menus or ambiguous buttons. Every interface I build today starts from the real human workflow on both sides of the counter.</p>
+      `,
+    },
+    shipping: {
+      meta: 'FIELD NOTE 02 // PRODUCT ENGINEERING · 2025–2026',
+      title: 'Why Owners Shouldn’t Enter Income by Hand',
+      html: `
+        <p>Across three client builds — <strong>Bengkel Gamer</strong>, <strong>Getuk Gondok Hj. Sri Rahayu</strong>, and <strong>Risol Primadona</strong> — the hardest problem was never writing CSS. It was unifying scattered WhatsApp orders, handwritten stock books, and end-of-day cash tallies into one calm system.</p>
+        <p>For Bengkel Gamer, I architected a relational database covering repairs, gear retail, live inventory value, cash flow, and staff payroll with one-click Excel recaps. For Getuk Gondok, I built a fast 8-category catalog with automatic cart calculation and pickup selection.</p>
+        <blockquote>"The best compliment wasn't about colors — it was hearing clients say they no longer calculate daily income by hand."</blockquote>
+      `,
+    },
+    bappeda: {
+      meta: 'FIELD NOTE 03 // PUBLIC SECTOR · AUG–SEP 2026',
+      title: '60 Days Inside Regional Innovation at Bappeda Sleman',
+      html: `
+        <p>During my two-month internship at <strong>Badan Perencanaan Pembangunan Daerah (Bappeda) Kabupaten Sleman</strong>, I worked inside the Research &amp; Regional Innovation division turning community programs into public-facing stories and structured documentation.</p>
+        <p>In eight weeks I produced and edited <strong>22+ innovation videos</strong> (spanning puskesmas healthcare outreach, smart education, and assistive mobility), designed <strong>9 visual banners</strong> for Lomba Kreanova Sembada 2026, and helped compile <strong>4 RKA-SKPD 2026 budget recaps</strong> totaling Rp 81,03 million.</p>
+      `,
+    },
+    ai: {
+      meta: 'FIELD NOTE 04 // APPLIED AI · 2025–2026',
+      title: 'Audit the Data Before Trusting 96.9% Accuracy',
+      html: `
+        <p>In my undergraduate thesis classifying 6,000 BRISC2025 brain-tumour MRI scans with <strong>EdgeNeXt (PyTorch)</strong>, reaching <strong>96.9% accuracy, 97.1% macro F1, and 0.998 ROC-AUC</strong> only became trustworthy after SHA-256 hashing every file to prove zero train/test leakage.</p>
+        <p>Equally valuable was my 20-class <strong>Batik CNN</strong> experiment: seeing ~83% training accuracy diverge from 15.50% test accuracy forced me to study confusion matrices, class balance, and domain generalization honestly instead of cherry-picking metrics.</p>
+      `,
+    },
+  };
+
+  const readerOverlay = $('#reader-overlay');
+  const readerMeta = $('#reader-meta');
+  const readerTitle = $('#reader-title');
+  const readerBody = $('#reader-body');
+
+  function openArticle(key) {
+    const a = ARTICLES[key];
+    if (!a || !readerOverlay) return;
+    readerMeta.textContent = a.meta;
+    readerTitle.textContent = a.title;
+    readerBody.innerHTML = a.html;
+    readerOverlay.classList.add('is-open');
+    readerOverlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeArticle() {
+    readerOverlay?.classList.remove('is-open');
+    readerOverlay?.setAttribute('aria-hidden', 'true');
+  }
+  $$('[data-open-article]').forEach((btn) => btn.addEventListener('click', () => openArticle(btn.dataset.openArticle)));
+  $('#reader-close')?.addEventListener('click', closeArticle);
+  readerOverlay?.addEventListener('click', (e) => { if (e.target === readerOverlay) closeArticle(); });
+
+  // Spectrum Switcher
   $$('[data-set-realm]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeRealm = btn.dataset.setRealm;
       document.documentElement.dataset.realm = activeRealm;
       $$('[data-set-realm]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      playTone(460, 0.08, 'triangle', 0.035);
     });
   });
 
   // Mobile Menu
-  const menuBtn = $('#df-menu-btn');
-  const navLinks = $('#df-nav-links');
-  function setNav(open) {
-    if (!navLinks || !menuBtn) return;
-    navLinks.classList.toggle('is-open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.textContent = open ? '×' : '≡';
-  }
-  menuBtn?.addEventListener('click', () => setNav(!navLinks.classList.contains('is-open')));
-  $$('a', navLinks).forEach((a) => a.addEventListener('click', () => setNav(false)));
-
-  // Expandable Personal Blog Journal Entries
-  $$('[data-toggle-post]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const card = btn.closest('.df-post');
-      if (!card) return;
-      const open = card.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Collapse Entry ↑' : 'Read Full Entry ↓';
-      playTone(open ? 520 : 340, 0.07, 'square', 0.025);
-    });
-  });
+  const menuBtn = $('#menu-btn');
+  const navLinks = $('#nav-links');
+  const setMenu = (open) => {
+    navLinks?.classList.toggle('is-open', open);
+    menuBtn?.setAttribute('aria-expanded', String(open));
+    if (menuBtn) menuBtn.textContent = open ? '×' : '≡';
+  };
+  menuBtn?.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
+  $$('a', navLinks).forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
   // Internship Filter Tabs
-  const internBtns = $$('[data-df-intern]');
-  const internGroups = $$('[data-df-group]');
-  internBtns.forEach((btn) => {
+  const tabBtns = $$('[data-tab]');
+  const tabBlocks = $$('[data-block]');
+  tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const t = btn.dataset.dfIntern;
-      internBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      internGroups.forEach((g) => { g.hidden = t !== 'all' && g.dataset.dfGroup !== t; });
-      playTone(420, 0.06, 'square', 0.025);
+      const k = btn.dataset.tab;
+      tabBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      tabBlocks.forEach((blk) => { blk.hidden = k !== 'all' && blk.dataset.block !== k; });
     });
   });
 
-  // Click-to-Play Local MP4 Video Cards (Internship + Risol)
-  $$('[data-mp4-play]').forEach((box) => {
-    box.addEventListener('click', () => {
-      if (box.classList.contains('is-playing')) return;
-      const src = box.dataset.mp4Play;
-      const poster = box.dataset.mp4Poster || '';
+  // Click-to-Play Local MP4 & YouTube Facades
+  $$('[data-mp4]').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (el.classList.contains('is-playing')) return;
       $$('video').forEach((v) => v.pause());
       const v = document.createElement('video');
-      v.controls = true;
-      v.playsInline = true;
-      v.autoplay = true;
-      if (poster) v.poster = poster;
+      v.controls = true; v.playsInline = true; v.autoplay = true;
+      if (el.dataset.poster) v.poster = el.dataset.poster;
       const s = document.createElement('source');
-      s.src = src;
-      s.type = 'video/mp4';
+      s.src = el.dataset.mp4; s.type = 'video/mp4';
       v.appendChild(s);
-      box.classList.add('is-playing');
-      box.innerHTML = '';
-      box.appendChild(v);
+      el.classList.add('is-playing');
+      el.innerHTML = '';
+      el.appendChild(v);
       v.play().catch(() => {});
-      playTone(540, 0.08, 'triangle', 0.03);
     });
   });
-
-  // Click-to-Play YouTube Video Cards
-  $$('[data-yt-play]').forEach((box) => {
-    box.addEventListener('click', () => {
-      if (box.classList.contains('is-playing')) return;
-      const id = box.dataset.ytPlay;
+  $$('[data-yt]').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (el.classList.contains('is-playing')) return;
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
-      f.title = box.dataset.ytTitle || 'YouTube presentation';
+      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(el.dataset.yt)}?autoplay=1&rel=0`;
+      f.title = el.dataset.title || 'YouTube presentation';
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       f.allowFullscreen = true;
-      box.classList.add('is-playing');
-      box.innerHTML = '';
-      box.appendChild(f);
-      playTone(540, 0.08, 'triangle', 0.03);
+      el.classList.add('is-playing');
+      el.innerHTML = '';
+      el.appendChild(f);
     });
   });
 
-  /* ==================================================================
-     5. PIXEL LIGHTBOX MODAL (Project Screenshots, Banners & Certs)
-     ================================================================== */
+  // Lightbox Modal
   const GALLERIES = {
     bengkel: {
-      title: 'Bengkel Gamer — Full-Stack System',
+      title: 'Bengkel Gamer — Full-Stack Architecture',
       items: [
-        { src: 'Gambar/Screenshot 2026-07-31 215621.png', cap: '01 / Owner dashboard — monthly cash flow, stock alerts & auto recaps' },
+        { src: 'Gambar/Screenshot 2026-07-31 215621.png', cap: '01 / Owner dashboard — live cash flow, stock alerts & auto recaps' },
         { src: 'Gambar/Screenshot 2026-07-31 215536.png', cap: '02 / Passwordless email-link owner sign-in' },
-        { src: 'Gambar/Screenshot 2026-07-31 215703.png', cap: '03 / Real-time stock & inventory valuation module' },
-        { src: 'Gambar/Screenshot 2026-07-31 215719.png', cap: '04 / Income, expense & transaction history ledger' },
-        { src: 'Gambar/Screenshot 2026-07-31 215747.png', cap: '05 / Staff payroll tracking & payment history' },
+        { src: 'Gambar/Screenshot 2026-07-31 215703.png', cap: '03 / Real-time stock & inventory valuation' },
+        { src: 'Gambar/Screenshot 2026-07-31 215719.png', cap: '04 / Income, expense & transaction ledger' },
+        { src: 'Gambar/Screenshot 2026-07-31 215747.png', cap: '05 / Staff payroll tracking & payment logs' },
       ],
     },
     getuk: {
-      title: 'Getuk Gondok Hj. Sri Rahayu — E-Commerce UI',
+      title: 'Getuk Gondok Hj. Sri Rahayu — E-Commerce',
       items: [
         { src: 'Gambar2/2026-05-20.png', cap: '01 / Landing page & transparent price list' },
-        { src: 'Gambar2/2026-05-20 (5).png', cap: '02 / Live search & 8-category product catalog filter' },
-        { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.29.jpeg', cap: '03 / Cart summary, auto price calculation & pickup selection' },
-        { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.33.jpeg', cap: '04 / Interactive FAQ, store hours & WhatsApp checkout' },
+        { src: 'Gambar2/2026-05-20 (5).png', cap: '02 / Live search & 8-category catalog filter' },
+        { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.29.jpeg', cap: '03 / Cart summary, auto total & pickup choice' },
+        { src: 'Gambar2/WhatsApp Image 2026-11-12 at 14.50.33.jpeg', cap: '04 / Interactive FAQ, hours & WhatsApp ordering' },
       ],
     },
     risol: {
-      title: 'Risol Primadona — Live Demo Video & Brand',
+      title: 'Risol Primadona — Live Demo Video',
       items: [
         { type: 'video', src: 'assets/web-risol-primadona.mp4', poster: 'risol-primadona.jpeg', cap: '01 / Live demo walkthrough — sales website & ordering flow' },
-        { src: 'risol-primadona.jpeg', cap: '02 / Original Risol Primadona brand mark' },
+        { src: 'risol-primadona.jpeg', cap: '02 / Risol Primadona original brand mark' },
       ],
     },
     banners: {
-      title: 'Bappeda Sleman — Kreanova & Official Banner Designs',
+      title: 'Bappeda Sleman — Kreanova & Official Banners',
       items: [
         { src: 'internship/banners/banner-kreanova-sembada.webp', cap: '01 / Lomba Kreanova Sembada 2026 — Futuristic Edition' },
-        { src: 'internship/banners/banner-kreanova-2026-natural.webp', cap: '02 / Lomba Kreanova Sembada 2026 — Natural Botanical Edition' },
+        { src: 'internship/banners/banner-kreanova-2026-natural.webp', cap: '02 / Lomba Kreanova Sembada 2026 — Natural Botanical' },
         { src: 'internship/banners/banner-seleksi-2026-natural.webp', cap: '03 / Pengumuman Seleksi Administrasi 2026 — Natural' },
         { src: 'internship/banners/pengumuman-seleksi-1.webp', cap: '04 / Pengumuman Seleksi Administrasi — Concept 01' },
         { src: 'internship/banners/pengumuman-seleksi-2.webp', cap: '05 / Pengumuman Seleksi Administrasi — Concept 02' },
         { src: 'internship/banners/banner-kreanova-2025.webp', cap: '06 / Lomba Kreanova Sembada 2025' },
-        { src: 'internship/banners/banner-seleksi-admin.webp', cap: '07 / Banner Pengumuman Seleksi Administrasi' },
+        { src: 'internship/banners/banner-seleksi-admin.webp', cap: '07 / Pengumuman Seleksi Administrasi — Header' },
         { src: 'internship/banners/icon-seleksi-2026-natural.webp', cap: '08 / Icon Seleksi Administrasi 2026 — Natural' },
         { src: 'internship/banners/icon-seleksi-admin.webp', cap: '09 / Icon Pengumuman Seleksi Administrasi' },
       ],
@@ -836,94 +883,76 @@
     certs: {
       title: 'Verified Credentials & Certificates',
       items: [
-        { src: 'sertifikat-magang-bappeda-sleman.jpg', cap: '01 / Internship Certificate — Bappeda Kabupaten Sleman (BSrE BSSN)' },
+        { src: 'sertifikat-magang-bappeda-sleman.jpg', cap: '01 / Bappeda Kabupaten Sleman Internship (BSrE BSSN)' },
         { src: 'certificates/hacktiv8-technical-workshop-2025.webp', cap: '02 / Hacktiv8 Technical Workshop & Digital Marketing' },
         { src: 'certificates/dicoding-devcoach-197-back-end-python.webp', cap: '03 / Dicoding DevCoach 197: Back-End Python' },
         { src: 'certificates/stei-itb-humanizing-ai-2025.webp', cap: '04 / STEI ITB — Humanizing Artificial Intelligence' },
         { src: 'certificates/kominfo-literasi-digital-2023.webp', cap: '05 / Kominfo — Literasi Digital Perguruan Tinggi' },
-        { src: 'certificates/amikom-show-your-creative-innovation.webp', cap: '06 / Universitas AMIKOM — Show Your Creative Innovation (Sangat Baik)' },
+        { src: 'certificates/amikom-show-your-creative-innovation.webp', cap: '06 / AMIKOM — Show Your Creative Innovation (Sangat Baik)' },
       ],
     },
   };
 
-  const modal = $('#df-modal');
-  const mTitle = $('#df-modal-title');
-  const mImg = $('#df-modal-img');
-  const mVid = $('#df-modal-vid');
-  const mCap = $('#df-modal-cap');
-  const mPos = $('#df-modal-pos');
-  let curGal = null;
-  let curIdx = 0;
+  const lbOverlay = $('#lightbox-overlay');
+  const lbTitle = $('#lb-title');
+  const lbImg = $('#lb-img');
+  const lbVid = $('#lb-vid');
+  const lbCap = $('#lb-cap');
+  const lbPos = $('#lb-pos');
+  let curG = null, curI = 0;
 
-  function renderSlide() {
-    if (!curGal) return;
-    const items = curGal.items;
-    curIdx = (curIdx + items.length) % items.length;
-    const it = items[curIdx];
-    mCap.textContent = it.cap;
-    mPos.textContent = `${String(curIdx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+  function showSlide() {
+    if (!curG) return;
+    curI = (curI + curG.items.length) % curG.items.length;
+    const it = curG.items[curI];
+    lbCap.textContent = it.cap;
+    lbPos.textContent = `${String(curI + 1).padStart(2, '0')} / ${String(curG.items.length).padStart(2, '0')}`;
     if (it.type === 'video') {
-      mImg.hidden = true;
-      mVid.hidden = false;
-      mVid.src = encodeURI(it.src);
-      if (it.poster) mVid.poster = encodeURI(it.poster);
+      lbImg.hidden = true; lbVid.hidden = false;
+      lbVid.src = encodeURI(it.src);
+      if (it.poster) lbVid.poster = encodeURI(it.poster);
     } else {
-      mVid.pause();
-      mVid.hidden = true;
-      mImg.hidden = false;
-      mImg.src = encodeURI(it.src);
-      mImg.alt = it.cap;
+      lbVid.pause(); lbVid.hidden = true; lbImg.hidden = false;
+      lbImg.src = encodeURI(it.src); lbImg.alt = it.cap;
     }
   }
-
   function openGal(key, idx = 0) {
-    const g = GALLERIES[key];
-    if (!g || !modal) return;
-    curGal = g;
-    curIdx = idx;
-    mTitle.textContent = g.title;
-    renderSlide();
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    playTone(480, 0.08, 'triangle', 0.03);
+    if (!GALLERIES[key]) return;
+    curG = GALLERIES[key]; curI = idx;
+    lbTitle.textContent = curG.title;
+    showSlide();
+    lbOverlay.classList.add('is-open');
+    lbOverlay.setAttribute('aria-hidden', 'false');
   }
-
   function closeGal() {
-    if (!modal) return;
-    mVid?.pause();
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
+    lbVid?.pause();
+    lbOverlay?.classList.remove('is-open');
+    lbOverlay?.setAttribute('aria-hidden', 'true');
   }
 
-  $$('[data-open-gal]').forEach((el) => {
-    el.addEventListener('click', () => openGal(el.dataset.openGal, Number(el.dataset.galIdx || 0)));
-  });
-  $('#df-modal-close')?.addEventListener('click', closeGal);
-  $('#df-modal-prev')?.addEventListener('click', () => { curIdx -= 1; renderSlide(); });
-  $('#df-modal-next')?.addEventListener('click', () => { curIdx += 1; renderSlide(); });
-  modal?.addEventListener('click', (e) => { if (e.target === modal) closeGal(); });
+  $$('[data-gal]').forEach((el) => el.addEventListener('click', () => openGal(el.dataset.gal, Number(el.dataset.idx || 0))));
+  $('#lb-close')?.addEventListener('click', closeGal);
+  $('#lb-prev')?.addEventListener('click', () => { curI -= 1; showSlide(); });
+  $('#lb-next')?.addEventListener('click', () => { curI += 1; showSlide(); });
+  lbOverlay?.addEventListener('click', (e) => { if (e.target === lbOverlay) closeGal(); });
   document.addEventListener('keydown', (e) => {
-    if (!modal?.classList.contains('is-open')) return;
-    if (e.key === 'Escape') closeGal();
-    if (e.key === 'ArrowRight') { curIdx += 1; renderSlide(); }
-    if (e.key === 'ArrowLeft') { curIdx -= 1; renderSlide(); }
+    if (e.key === 'Escape') { closeArticle(); closeGal(); }
+    if (lbOverlay?.classList.contains('is-open')) {
+      if (e.key === 'ArrowRight') { curI += 1; showSlide(); }
+      if (e.key === 'ArrowLeft') { curI -= 1; showSlide(); }
+    }
   });
 
-  // Copy email toast
-  const toast = $('#df-toast');
-  let toastT = 0;
-  $('#df-copy-email')?.addEventListener('click', async () => {
+  // Copy email
+  const toast = $('#toast');
+  let tTimer = 0;
+  $('#copy-email')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText('alfanhanifff@gmail.com');
-      if (toast) {
-        toast.textContent = 'EMAIL COPIED: alfanhanifff@gmail.com';
-        toast.classList.add('is-visible');
-        clearTimeout(toastT);
-        toastT = setTimeout(() => toast.classList.remove('is-visible'), 2200);
-      }
-      playTone(620, 0.09, 'triangle', 0.035);
-    } catch {
-      window.location.href = 'mailto:alfanhanifff@gmail.com';
-    }
+      toast.textContent = 'COPIED — alfanhanifff@gmail.com';
+      toast.classList.add('is-visible');
+      clearTimeout(tTimer);
+      tTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
+    } catch { window.location.href = 'mailto:alfanhanifff@gmail.com'; }
   });
 })();
