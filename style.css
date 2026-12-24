@@ -85,7 +85,7 @@ body.light-theme .aurora { opacity: .12; }
 .brand-name { font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: -.03em; }
 .brand-name span { color: var(--muted); font-weight: 400; }
 .nav-links { display: flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 12px; }
-.nav-links a { padding: 9px 14px; border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; transition: color .25s ease, background .25s ease; }
+.nav-links a { padding: 9px 14px; border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .25s ease, background .25s ease; }
 .nav-links a:hover { color: var(--text); background: var(--surface-soft); }
 .nav-links a.is-current { color: var(--on-accent); background: var(--accent); }
 .nav-actions { display: flex; align-items: center; gap: 8px; }
@@ -1808,3 +1808,486 @@ body.light-theme .button-primary:hover { box-shadow: 0 8px 0 var(--accent-deep),
   .welcome-title { animation: none; }
 }
 html.low-power .welcome-title { animation: none; }
+
+
+/* ==================================================================
+   3D PIXEL LAB ("The Reflect" Inspired Voxel Showcase + Hero 3D)
+   Preserves Alfan's exact palette, dark/light theme, and pixel font
+   while elevating pixel art into interactive real-time 3D WebGL.
+   ================================================================== */
+.hero-voxel-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .92;
+  filter: drop-shadow(0 24px 48px color-mix(in srgb, var(--accent) 22%, transparent));
+}
+
+.voxel-lab {
+  position: relative;
+}
+.voxel-frame {
+  margin-top: 44px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow);
+  --vx-glow: color-mix(in srgb, var(--accent) 26%, transparent);
+  --vx-tint: var(--accent);
+}
+.voxel-lab[data-spectrum="reflect"] .voxel-frame {
+  --vx-glow: rgba(139, 123, 255, .34);
+  --vx-tint: #9d90ff;
+}
+.voxel-lab[data-spectrum="solar"] .voxel-frame {
+  --vx-glow: rgba(255, 122, 89, .30);
+  --vx-tint: #ff7a59;
+}
+
+.voxel-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--bg-deep) 82%, var(--surface-strong));
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.voxel-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.voxel-brand b {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: 'Silkscreen', var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+.voxel-brand i {
+  font-style: normal;
+  color: var(--muted);
+}
+.voxel-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+.voxel-sep { color: var(--subtle); }
+.voxel-spec-tag {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--vx-tint);
+  font-size: 9px;
+}
+
+.voxel-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(290px, .72fr);
+  min-height: 560px;
+}
+
+/* Interactive 3D Viewport */
+.voxel-stage {
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  background:
+    radial-gradient(circle at 50% 48%, var(--vx-glow), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 92%, var(--vx-tint) 8%) 0%, var(--bg-deep) 100%);
+  transition: background .45s ease;
+}
+.voxel-stage.is-dragging { cursor: grabbing; }
+.voxel-stage-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--vx-tint) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--vx-tint) 12%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(circle at 50% 50%, black 42%, transparent 92%);
+}
+.voxel-radar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(76%, 470px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--vx-tint) 32%, transparent);
+  box-shadow:
+    inset 0 0 0 58px transparent,
+    inset 0 0 0 59px color-mix(in srgb, var(--vx-tint) 14%, transparent),
+    0 0 0 54px color-mix(in srgb, var(--vx-tint) 6%, transparent);
+  pointer-events: none;
+  animation: spin 54s linear infinite;
+}
+
+/* Giant chromatic-glow display title behind the 3D model ("The Reflect" homage) */
+.voxel-bg-word {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96%;
+  text-align: center;
+  font-family: var(--display);
+  font-size: clamp(54px, 8.2vw, 124px);
+  font-weight: 800;
+  line-height: .88;
+  letter-spacing: -.06em;
+  color: color-mix(in srgb, var(--text) 16%, transparent);
+  text-shadow:
+    -3px 0 18px color-mix(in srgb, var(--vx-tint) 48%, transparent),
+    3px 0 18px color-mix(in srgb, var(--warm) 32%, transparent);
+  filter: blur(1.4px);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.voxel-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tether lines & floating Bayer-dither scanner window */
+.voxel-tethers {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.voxel-tethers line {
+  stroke: color-mix(in srgb, var(--vx-tint) 58%, var(--text));
+  stroke-width: 0.9;
+  opacity: .72;
+}
+.voxel-tethers circle {
+  fill: var(--vx-tint);
+}
+.voxel-tethers .tether-pin {
+  fill: var(--bg-deep);
+  stroke: var(--vx-tint);
+  stroke-width: 1.8;
+}
+
+.voxel-loupe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 210px;
+  height: 168px;
+  border: 1px solid color-mix(in srgb, var(--vx-tint) 65%, var(--line));
+  background: color-mix(in srgb, var(--bg-deep) 55%, transparent);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .42);
+  pointer-events: none;
+  overflow: hidden;
+  will-change: transform;
+}
+.voxel-loupe-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  padding: 0 8px;
+  background: #080a08;
+  color: #f5f2ea;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid color-mix(in srgb, var(--vx-tint) 40%, transparent);
+}
+.voxel-loupe-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vx-tint);
+  box-shadow: 0 0 8px var(--vx-tint);
+}
+.voxel-loupe-icon {
+  margin-left: auto;
+  color: var(--vx-tint);
+}
+.voxel-loupe-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100% - 22px);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.voxel-stage.is-scan-off .voxel-loupe,
+.voxel-stage.is-scan-off .voxel-tethers {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease;
+}
+
+/* HUD corner overlays */
+.voxel-corner-tl,
+.voxel-corner-bl,
+.voxel-corner-br {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+.voxel-corner-tl { top: 20px; left: 20px; }
+.voxel-corner-bl { bottom: 18px; left: 20px; }
+.voxel-corner-br { bottom: 18px; right: 20px; text-align: right; }
+
+.voxel-pixel-title {
+  font-family: 'Silkscreen', var(--mono);
+  font-size: clamp(14px, 1.8vw, 22px);
+  line-height: 1.08;
+  letter-spacing: .02em;
+  color: var(--text);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .55);
+}
+.voxel-micro {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.voxel-barcode {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg-deep) 78%, transparent);
+  width: fit-content;
+}
+.voxel-barcode i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: var(--text);
+  opacity: .75;
+}
+.voxel-barcode i:nth-child(2n) { width: 1px; opacity: .45; }
+.voxel-barcode i:nth-child(3n) { width: 3px; background: var(--vx-tint); opacity: .95; }
+
+/* Right Control Deck */
+.voxel-deck {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 24px;
+  border-left: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--surface-strong) 94%, var(--bg-deep));
+}
+.voxel-panel-kicker {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.voxel-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.voxel-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.voxel-chip b {
+  font-family: 'Silkscreen', var(--mono);
+  font-size: 10px;
+  color: var(--vx-tint);
+}
+.voxel-chip span {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.voxel-chip:hover {
+  border-color: var(--vx-tint);
+  transform: translateY(-2px);
+}
+.voxel-chip[aria-pressed="true"] {
+  border-color: var(--vx-tint);
+  background: color-mix(in srgb, var(--vx-tint) 16%, var(--surface-soft));
+}
+
+.voxel-spectrum-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.voxel-spec-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.voxel-spec-btn:hover {
+  border-color: var(--vx-tint);
+  transform: translateX(3px);
+}
+.voxel-spec-btn[aria-pressed="true"] {
+  border-color: var(--vx-tint);
+  background: color-mix(in srgb, var(--vx-tint) 14%, var(--surface-soft));
+}
+.spec-swatch {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .22);
+}
+.spec-swatch-lime { background: linear-gradient(135deg, #c8ff3c, #2f4216 60%, #ff7a59); }
+.spec-swatch-reflect { background: linear-gradient(135deg, #8b7bff, #2a2468 55%, #e8cfa8); }
+.spec-swatch-solar { background: linear-gradient(135deg, #ff7a59, #2c1e1b 55%, #64f0d8); }
+.spec-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.spec-meta strong {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+}
+.spec-meta small {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.voxel-compass {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.voxel-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.voxel-angle-btn,
+.voxel-mode-btn {
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.voxel-angle-btn:hover,
+.voxel-mode-btn:hover {
+  color: var(--text);
+  border-color: var(--vx-tint);
+}
+.voxel-angle-btn[aria-pressed="true"],
+.voxel-mode-btn[aria-pressed="true"] {
+  background: var(--vx-tint);
+  border-color: var(--vx-tint);
+  color: #090b08;
+  font-weight: 700;
+}
+
+/* Light theme refinements for Voxel Lab */
+body.light-theme .voxel-stage {
+  background:
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--vx-tint) 24%, transparent), transparent 64%),
+    linear-gradient(180deg, #ede6d6 0%, #e1d8c3 100%);
+}
+body.light-theme .voxel-bg-word {
+  color: color-mix(in srgb, var(--text) 14%, transparent);
+}
+body.light-theme .voxel-pixel-title {
+  text-shadow: none;
+}
+
+@media (max-width: 960px) {
+  .voxel-layout {
+    grid-template-columns: 1fr;
+  }
+  .voxel-stage {
+    min-height: 440px;
+  }
+  .voxel-deck {
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .voxel-loupe {
+    width: 158px;
+    height: 126px;
+  }
+}
+@media (max-width: 600px) {
+  .voxel-topbar {
+    padding: 11px 14px;
+    font-size: 9px;
+  }
+  .voxel-stage {
+    min-height: 360px;
+  }
+  .voxel-loupe {
+    width: 132px;
+    height: 108px;
+  }
+  .voxel-deck {
+    padding: 18px;
+  }
+}

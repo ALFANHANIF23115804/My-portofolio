@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="style.css?v=38" />
+    <link rel="stylesheet" href="style.css?v=39" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -59,6 +59,7 @@
 
         <div class="nav-links" id="nav-links">
           <a href="profile.html">Profile</a>
+          <a href="#voxel-lab">3D Lab</a>
           <a href="#work">Selected work</a>
           <a href="#certificates">Certificates</a>
           <a href="#experience">Experience</a>
@@ -105,6 +106,7 @@
           <div class="stage-grid pop" style="--d: 2"></div>
           <div class="stage-orbit orbit-one"></div>
           <div class="stage-orbit orbit-two"></div>
+          <canvas id="hero-voxel-canvas" class="hero-voxel-canvas" aria-hidden="true"></canvas>
           <a class="stage-core pop" href="#work" style="--d: 3" data-depth="10" aria-label="Go to selected work">
             <span class="core-kicker">creative system / 01</span>
             <strong>make<br /><i>meaning</i><br />visible.</strong>
@@ -172,6 +174,118 @@
           <span class="number-label">core skills<br />in the toolkit</span>
           <span class="number-arrow" aria-hidden="true">↗</span>
         </a>
+      </section>
+
+      <!-- 3D PIXEL LAB ("The Reflect" Inspired Voxel Showcase) -->
+      <section class="voxel-lab shell section-pad" id="voxel-lab" data-spectrum="lime" aria-labelledby="voxel-title">
+        <div class="section-heading reveal" data-anim="up">
+          <div>
+            <p class="section-number">01.5 / 3D Pixel Lab</p>
+            <h2 id="voxel-title" class="reveal-title">Pixels sculpted<br /><span>in real-time 3D.</span></h2>
+          </div>
+          <p class="section-aside">My pixel-art identity rebuilt voxel by voxel in WebGL. Drag to orbit, switch spectrums, explode the mesh, or hover with the dither pixel scanner.</p>
+        </div>
+
+        <div class="voxel-frame reveal" data-anim="scale">
+          <!-- Top Technical HUD Bar -->
+          <div class="voxel-topbar">
+            <span class="voxel-brand"><b>_ALFAN</b> <i>3D PIXEL SYSTEM</i></span>
+            <div class="voxel-telemetry" aria-live="polite">
+              <span id="voxel-hud-model">PIXEL VISOR</span>
+              <span class="voxel-sep">/</span>
+              <span id="voxel-hud-count">340 VOXELS</span>
+              <span class="voxel-sep">/</span>
+              <span id="voxel-hud-rot">X +9° · Y -24°</span>
+            </div>
+            <span class="voxel-spec-tag" id="voxel-hud-spec">SPEC-01 // LIME MATRIX</span>
+          </div>
+
+          <div class="voxel-layout">
+            <!-- Interactive 3D Stage + Tethered Dither Loupe -->
+            <div class="voxel-stage" id="voxel-stage" aria-label="Interactive 3D voxel model viewport. Drag to rotate.">
+              <div class="voxel-stage-grid" aria-hidden="true"></div>
+              <div class="voxel-radar" aria-hidden="true"></div>
+              <div class="voxel-bg-word" id="voxel-bg-word" aria-hidden="true">PIXEL VISOR</div>
+
+              <canvas id="voxel-canvas" class="voxel-canvas"></canvas>
+
+              <!-- Dynamic SVG Tether Lines connecting frame border to Scanner Loupe -->
+              <svg id="voxel-tethers" class="voxel-tethers" aria-hidden="true"></svg>
+
+              <!-- Floating Dither-Pixel X-Ray Scanner Loupe -->
+              <div id="voxel-loupe" class="voxel-loupe" aria-hidden="true">
+                <div class="voxel-loupe-bar">
+                  <span class="voxel-loupe-dot"></span>
+                  <span>_Voxel Scan</span>
+                  <span class="voxel-loupe-icon">◈</span>
+                </div>
+                <canvas id="voxel-loupe-canvas" class="voxel-loupe-canvas"></canvas>
+              </div>
+
+              <!-- Corner Pixel Typography & Technical Stamp -->
+              <div class="voxel-corner-tl" aria-hidden="true">
+                <span class="voxel-pixel-title">PIXEL<br />REIMAGINED</span>
+                <span class="voxel-micro">VOL.01 // PART 26</span>
+              </div>
+
+              <div class="voxel-corner-bl" aria-hidden="true">
+                <span class="voxel-barcode"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="voxel-micro">DRAG TO ORBIT · 360° WEBGL</span>
+              </div>
+
+              <div class="voxel-corner-br" aria-hidden="true">
+                <span class="voxel-micro">01 / VOXEL OPTICS</span>
+                <span class="voxel-micro">REAL-TIME BAYER DITHER</span>
+              </div>
+            </div>
+
+            <!-- Right Control Deck ("CHOOSE YOUR SPECTRUM" + Models + 4-Angle Compass) -->
+            <aside class="voxel-deck" aria-label="3D voxel controls">
+              <div class="voxel-panel">
+                <p class="voxel-panel-kicker">01 / Select 3D Pixel Model</p>
+                <div class="voxel-btn-grid">
+                  <button class="voxel-chip" type="button" data-voxel-model="visor" aria-pressed="true"><b>01</b><span>Pixel Visor</span></button>
+                  <button class="voxel-chip" type="button" data-voxel-model="terminal" aria-pressed="false"><b>02</b><span>Pixel Terminal</span></button>
+                  <button class="voxel-chip" type="button" data-voxel-model="gamepad" aria-pressed="false"><b>03</b><span>Pixel Gamepad</span></button>
+                  <button class="voxel-chip" type="button" data-voxel-model="sea" aria-pressed="false"><b>04</b><span>Pixel Sea 3D</span></button>
+                </div>
+              </div>
+
+              <div class="voxel-panel">
+                <p class="voxel-panel-kicker">02 / Choose Your Spectrum</p>
+                <div class="voxel-spectrum-list">
+                  <button class="voxel-spec-btn" type="button" data-voxel-spectrum="lime" aria-pressed="true">
+                    <span class="spec-swatch spec-swatch-lime" aria-hidden="true"></span>
+                    <span class="spec-meta"><strong>Lime Matrix</strong><small>Signature #C8FF3C · Obsidian</small></span>
+                  </button>
+                  <button class="voxel-spec-btn" type="button" data-voxel-spectrum="reflect" aria-pressed="false">
+                    <span class="spec-swatch spec-swatch-reflect" aria-hidden="true"></span>
+                    <span class="spec-meta"><strong>Reflect Violet</strong><small>Iridescent Glass · Champagne</small></span>
+                  </button>
+                  <button class="voxel-spec-btn" type="button" data-voxel-spectrum="solar" aria-pressed="false">
+                    <span class="spec-swatch spec-swatch-solar" aria-hidden="true"></span>
+                    <span class="spec-meta"><strong>Solar Coral</strong><small>Warm #FF7A59 · Mint Crystal</small></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="voxel-panel">
+                <p class="voxel-panel-kicker">03 / Camera Axis &amp; Modes</p>
+                <div class="voxel-compass" role="group" aria-label="Camera angle presets">
+                  <button class="voxel-angle-btn" type="button" data-voxel-angle="hero" aria-pressed="true">3/4 Hero</button>
+                  <button class="voxel-angle-btn" type="button" data-voxel-angle="top" aria-pressed="false">Top-Down</button>
+                  <button class="voxel-angle-btn" type="button" data-voxel-angle="side" aria-pressed="false">Side</button>
+                  <button class="voxel-angle-btn" type="button" data-voxel-angle="front" aria-pressed="false">Front</button>
+                </div>
+                <div class="voxel-modes" role="group" aria-label="Render modes">
+                  <button class="voxel-mode-btn" type="button" id="voxel-toggle-wire" aria-pressed="false">Wireframe</button>
+                  <button class="voxel-mode-btn" type="button" id="voxel-toggle-explode" aria-pressed="false">Explode</button>
+                  <button class="voxel-mode-btn" type="button" id="voxel-toggle-scan" aria-pressed="true">Pixel Scan</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
       </section>
 
       <!-- 02 / SELECTED WORK -->
@@ -705,6 +819,8 @@
     <button class="music-pill" id="music-pill" type="button" aria-label="Play background music" hidden><span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music</button>
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+    <script src="voxel3d.js?v=1" defer></script>
     <script src="nav.js?v=1" defer></script>
     <script src="script.js?v=25" defer></script>
     <script src="intro.js?v=3" defer></script>
