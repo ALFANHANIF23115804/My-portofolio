@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en" class="is-locked" data-realm="crimson">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Alfan Hanif Dwi Putra — Dark Fantasy Pixelated Personal Blog & Chronicle. Full-stack web developer, UI/UX designer, and applied AI researcher in Yogyakarta." />
+    <meta name="theme-color" content="#000000" />
+    <title>ALFAN HANIF // Dark Fantasy Pixel Chronicle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="realm.css?v=1" />
+  </head>
+  <body>
+    <!-- 1. INTERACTIVE WELCOME / LOADING GATE -->
+    <div class="df-loader" id="df-loader" role="dialog" aria-modal="true" aria-labelledby="df-loader-title">
+      <canvas class="df-loader-canvas" id="df-loader-canvas" aria-hidden="true"></canvas>
+      <div class="df-scanlines" aria-hidden="true"></div>
+      <div class="df-loader-panel px-box">
+        <div class="df-hud-row">
+          <span><i class="df-dot" aria-hidden="true"></i>SIGNAL // ECLIPSE-01</span>
+          <span id="df-loader-coords">X:480 Y:240</span>
+        </div>
+        <h2 class="df-loader-title" id="df-loader-title">ALFAN HANIF<br />CHRONICLE</h2>
+        <p class="df-loader-sub">Dark Fantasy Pixelated Edition · Personal Blog &amp; Selected Archive</p>
+        <div class="df-bar-wrap" aria-hidden="true">
+          <div class="df-bar-fill" id="df-bar-fill"></div>
+        </div>
+        <div class="df-loader-log">
+          <span id="df-loader-step">INITIALIZING VOID...</span>
+          <span id="df-loader-pct">0%</span>
+        </div>
+        <button class="df-enter-btn" id="df-enter-btn" type="button" disabled>CALIBRATING...</button>
+        <p class="df-loader-hint">Click the eclipse to pulse shockwaves · or press Enter when ready</p>
+      </div>
+    </div>
+
+    <!-- 2. STICKY PIXEL HUD NAVIGATION -->
+    <header class="df-header">
+      <nav class="df-nav shell" aria-label="Primary chronicle navigation">
+        <a class="df-brand" href="#top">
+          <span class="df-sigil">AH</span>
+          ALFAN<span>//BLOG</span>
+        </a>
+
+        <div class="df-nav-links" id="df-nav-links">
+          <a href="#journal">Journal</a>
+          <a href="#builds">Builds</a>
+          <a href="#internship">Internship</a>
+          <a href="#research">AI &amp; Videos</a>
+          <a href="#contact">Contact</a>
+          <a href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">CV ↓</a>
+          <a class="df-classic-link" href="index.html">Classic UI ↗</a>
+        </div>
+
+        <div class="df-nav-tools">
+          <button class="df-icon-btn" id="df-sfx-toggle" type="button" aria-pressed="false" title="Toggle retro 8-bit click audio">SFX: OFF</button>
+          <button class="df-icon-btn" id="df-replay-gate" type="button" title="Replay welcome loading gate">GATE</button>
+          <button class="df-icon-btn df-menu-btn" id="df-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="df-nav-links">≡</button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- 3. INTERACTIVE HERO — COSMIC ECLIPSE + MOTION-TRACKED BUTTERFLY -->
+      <section class="df-hero" aria-labelledby="df-hero-title">
+        <canvas class="df-hero-canvas" id="df-hero-canvas" aria-label="Interactive dark fantasy pixel eclipse and fluttering holographic butterfly. Click or tap to summon embers."></canvas>
+        <div class="df-scanlines" aria-hidden="true"></div>
+        <div class="df-hero-vignette" aria-hidden="true"></div>
+
+        <div class="df-hero-hud">
+          <div class="df-hero-hud-inner shell">
+            <span><i class="df-dot" aria-hidden="true"></i>TRACKING ENTITY // <b>TAP SKY TO SUMMON</b></span>
+            <span id="df-hero-coords">X:000 Y:000</span>
+          </div>
+        </div>
+
+        <div class="df-hero-content shell">
+          <div class="df-hero-copy">
+            <p class="df-kicker">CHRONICLE VOL.02 // YOGYAKARTA, INDONESIA</p>
+            <h1 id="df-hero-title">Building systems<br />that feel <em>inevitable.</em></h1>
+            <p class="df-lede">Personal blog &amp; engineering archive of <strong>Alfan Hanif Dwi Putra</strong> — Informatics student at Universitas AMIKOM Yogyakarta, full-stack web builder, UI/UX designer, and applied AI researcher.</p>
+            <div class="df-actions">
+              <a class="df-btn df-btn-primary" href="#journal">Read Field Notes <span>↓</span></a>
+              <a class="df-btn" href="#builds">Inspect Builds <span>↗</span></a>
+              <a class="df-btn" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">CV PDF <span>↓</span></a>
+            </div>
+          </div>
+
+          <aside class="df-hero-card px-box" aria-label="Profile dossier">
+            <div class="df-hero-card-head">
+              <img class="df-avatar" src="profile-photo-web.jpg" width="52" height="52" alt="Alfan Hanif Dwi Putra" />
+              <div>
+                <strong>Alfan Hanif Dwi Putra</strong>
+                <span>Full-Stack · UI/UX · Applied AI</span>
+              </div>
+            </div>
+            <ul class="df-meta-list">
+              <li><span>Status</span><b>Open to collaborations</b></li>
+              <li><span>University</span><b>AMIKOM Yogyakarta</b></li>
+              <li><span>Internship</span><b>Bappeda Kab. Sleman</b></li>
+              <li><span>Core Focus</span><b>Web Apps &amp; Python ML</b></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- LIVE VISUAL SPECTRUM BAR (Honoring all 4 Pinterest references) -->
+      <div class="df-spectrum-bar" role="region" aria-label="Visual art style spectrum">
+        <div class="df-spectrum-inner shell">
+          <span class="df-spectrum-label">VISUAL SPECTRUM // SWITCH PALETTE:</span>
+          <div class="df-spectrum-btns">
+            <button class="df-chip" type="button" data-set-realm="crimson" aria-pressed="true">01 Crimson Eclipse</button>
+            <button class="df-chip" type="button" data-set-realm="mono" aria-pressed="false">02 1-Bit Monochrome</button>
+            <button class="df-chip" type="button" data-set-realm="phosphor" aria-pressed="false">03 Phosphor CRT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. BLOCK 01 — PERSONAL BLOG / FIELD NOTES + INTERACTIVE 1-BIT WORKSTATION -->
+      <section class="section shell" id="journal" aria-labelledby="journal-title">
+        <div class="df-sec-head">
+          <div>
+            <p class="df-sec-num">01 // PERSONAL BLOG &amp; FIELD NOTES</p>
+            <h2 id="journal-title">Dispatches from<br />the <em>workstation.</em></h2>
+          </div>
+          <p class="df-sec-aside">Short, honest notes on how I build real software for local businesses, document public-sector innovations, and verify machine learning models.</p>
+        </div>
+
+        <div class="df-journal-grid">
+          <div class="df-posts">
+            <article class="df-post px-box is-open">
+              <div class="df-post-meta">
+                <span class="df-post-tag">LOG 01 // ORIGIN</span>
+                <span>2 MIN READ · 2021–2026</span>
+              </div>
+              <h3>From the Coffee Bar to the Code Editor</h3>
+              <p>Two years working behind the counter at Garasi Kopi and Coffeeshop AADK shaped how I design every interface today.</p>
+              <div class="df-post-body">
+                <p>Before writing production code, I calibrated espresso, tracked raw-material stock, and closed daily cashier logs. When you live through rush-hour queues and end-of-day cash reconciliations, you stop obsessing over flashy UI tricks and start caring about speed, clarity, and zero friction.</p>
+                <p>That experience became my compass: <strong>technology should make the next step feel obvious</strong> — whether it's a souvenir shop owner checking today's orders or a workshop manager closing monthly payroll.</p>
+              </div>
+              <button class="df-read-btn" type="button" data-toggle-post aria-expanded="true">Collapse Entry ↑</button>
+            </article>
+
+            <article class="df-post px-box">
+              <div class="df-post-meta">
+                <span class="df-post-tag">LOG 02 // SHIPPING</span>
+                <span>3 MIN READ · 2025–2026</span>
+              </div>
+              <h3>Why Small Business Owners Shouldn't Enter Income by Hand</h3>
+              <p>Lessons from delivering 3 end-to-end client web systems — Bengkel Gamer, Getuk Gondok Hj. Sri Rahayu, and Risol Primadona.</p>
+              <div class="df-post-body">
+                <p>Every local business I built for shared the same hidden bottleneck: fragmented WhatsApp chats, manual notebooks for stock, and hours spent copying numbers into spreadsheets at night.</p>
+                <p>For <strong>Bengkel Gamer</strong>, I engineered a full-stack database linking repairs, gear stock, daily cash flow, and payroll with one-click Excel recaps. For <strong>Getuk Gondok</strong>, I turned an 8-category souvenir catalog into an instant cart-and-pickup flow. The best feedback wasn't about colors — it was clients telling me they no longer calculate income by hand.</p>
+              </div>
+              <button class="df-read-btn" type="button" data-toggle-post aria-expanded="false">Read Full Entry ↓</button>
+            </article>
+
+            <article class="df-post px-box">
+              <div class="df-post-meta">
+                <span class="df-post-tag">LOG 03 // PUBLIC SECTOR</span>
+                <span>2 MIN READ · AUG–SEP 2026</span>
+              </div>
+              <h3>60 Days Inside Regional Innovation at Bappeda Sleman</h3>
+              <p>Producing 22+ innovation videos, 9 Kreanova Sembada visual banners, and 4 RKA-SKPD budget recaps in two months.</p>
+              <div class="df-post-body">
+                <p>During my internship in Bappeda Kabupaten Sleman's Research &amp; Regional Innovation division, I translated real community healthcare and school innovations — from puskesmas dental outreach to smart wheelchairs — into clear visual stories.</p>
+                <p>Alongside editing 22+ promotional videos, I designed the official <strong>Kreanova Sembada 2026</strong> announcement banners (in both Futuristic and Natural Botanical styles) and helped organize RKA-SKPD expenditure recaps spanning Rp 81,03 million across four 2026 innovation sub-programs.</p>
+              </div>
+              <button class="df-read-btn" type="button" data-toggle-post aria-expanded="false">Read Full Entry ↓</button>
+            </article>
+
+            <article class="df-post px-box">
+              <div class="df-post-meta">
+                <span class="df-post-tag">LOG 04 // APPLIED AI</span>
+                <span>3 MIN READ · 2025–2026</span>
+              </div>
+              <h3>Audit the Data Before Trusting 96.9% Accuracy</h3>
+              <p>Why SHA-256 deduplication in my brain-tumour MRI thesis matters just as much as diagnosing overfitting in my Batik CNN.</p>
+              <div class="df-post-body">
+                <p>In my undergraduate thesis classifying 6,000 BRISC2025 brain MRI scans with <strong>EdgeNeXt (PyTorch)</strong>, reaching <strong>96.9% accuracy / 97.1% macro F1 / 0.998 ROC-AUC</strong> only meant something after auditing train/test splits with SHA-256 hashing so zero duplicate images leaked across sets.</p>
+                <p>Just as importantly, when my 20-class <strong>Batik CNN</strong> hit ~83% training accuracy vs. 15.50% on held-out tests, inspecting the confusion matrix taught me far more about data scarcity and domain shift than chasing an inflated score ever could.</p>
+              </div>
+              <button class="df-read-btn" type="button" data-toggle-post aria-expanded="false">Read Full Entry ↓</button>
+            </article>
+          </div>
+
+          <!-- Interactive 1-Bit Monochrome Stippled Workstation (Pin 2 + Pin 4) -->
+          <aside class="df-workstation px-box" aria-label="Interactive 1-bit pixel workstation illustration">
+            <div class="df-ws-bar">
+              <span><b>CRT-01</b> // 1-BIT DITHER</span>
+              <span>TAP TO TUNE</span>
+            </div>
+            <div class="df-ws-canvas-wrap">
+              <canvas class="df-ws-canvas" id="df-ws-canvas" aria-label="Interactive 1-bit monochrome hooded developer at CRT monitors. Click to switch CRT channels."></canvas>
+            </div>
+            <div class="df-ws-foot">
+              <div class="df-ws-channels" role="group" aria-label="Workstation CRT channels">
+                <button class="df-chip" type="button" data-ws-ch="0" aria-pressed="true">CH-01 1-BIT</button>
+                <button class="df-chip" type="button" data-ws-ch="1" aria-pressed="false">CH-02 ORB</button>
+                <button class="df-chip" type="button" data-ws-ch="2" aria-pressed="false">CH-03 GLITCH</button>
+              </div>
+              <p class="df-ws-lore" id="df-ws-lore">CH-01 // 1-BIT WORKSTATION: Hooded builder shipping full-stack web apps, inventory flows &amp; AI models in Yogyakarta.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 5. BLOCK 02 — SELECTED CLIENT BUILDS -->
+      <section class="section shell" id="builds" aria-labelledby="builds-title">
+        <div class="df-sec-head">
+          <div>
+            <p class="df-sec-num">02 // SELECTED WEB BUILDS</p>
+            <h2 id="builds-title">Production systems<br />built for <em>real teams.</em></h2>
+          </div>
+          <p class="df-sec-aside">Three client web applications built end-to-end for local businesses. Inspect screenshots or play the live walkthrough video.</p>
+        </div>
+
+        <div class="df-card-grid">
+          <article class="df-build-card px-box">
+            <div class="df-build-media" data-open-gal="bengkel" data-gal-idx="0" role="button" tabindex="0" aria-label="Inspect Bengkel Gamer screenshots">
+              <img src="Gambar/Screenshot 2026-07-31 215621.png" loading="lazy" alt="Bengkel Gamer Owner Dashboard" />
+              <span class="df-badge">FULL-STACK · 5 SCREENS</span>
+            </div>
+            <div class="df-build-body">
+              <div class="df-build-meta"><span>01 — Full-Stack Dev</span><span>Aug–Sep 2026</span></div>
+              <h3>Bengkel Gamer</h3>
+              <p>Workshop operations, gaming gear retail, real-time stock valuation, cash flow, staff payroll &amp; one-click Excel recaps.</p>
+              <div class="df-build-foot">
+                <button class="df-link" type="button" data-open-gal="bengkel">Inspect Screens ↗</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="df-build-card px-box">
+            <div class="df-build-media" data-open-gal="getuk" data-gal-idx="0" role="button" tabindex="0" aria-label="Inspect Getuk Gondok screenshots">
+              <img src="Gambar2/2026-05-20.png" loading="lazy" alt="Getuk Gondok Hj. Sri Rahayu Website" />
+              <span class="df-badge">E-COMMERCE · 4 SCREENS</span>
+            </div>
+            <div class="df-build-body">
+              <div class="df-build-meta"><span>02 — Front-End Dev</span><span>Jun–Jul 2026</span></div>
+              <h3>Getuk Gondok Hj. Sri Rahayu</h3>
+              <p>Responsive souvenir e-commerce UI with search, 8-category filters, automatic cart pricing, pickup selector &amp; WhatsApp ordering.</p>
+              <div class="df-build-foot">
+                <button class="df-link" type="button" data-open-gal="getuk">Inspect Screens ↗</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="df-build-card px-box">
+            <div class="df-build-media" data-mp4-play="assets/web-risol-primadona.mp4" data-mp4-poster="risol-primadona.jpeg" role="button" tabindex="0" aria-label="Play Risol Primadona demo video">
+              <img src="risol-primadona.jpeg" loading="lazy" alt="Risol Primadona Demo Video" />
+              <span class="df-badge">DEMO VIDEO · MP4</span>
+              <span class="df-play-overlay" aria-hidden="true"><span class="df-play-box">▶</span></span>
+            </div>
+            <div class="df-build-body">
+              <div class="df-build-meta"><span>03 — Front-End Dev</span><span>May–Jun 2025</span></div>
+              <h3>Risol Primadona</h3>
+              <p>Culinary sales web app built with React/JS featuring inventory tracking, daily financial recaps &amp; streamlined payment flow.</p>
+              <div class="df-build-foot">
+                <button class="df-link" type="button" data-open-gal="risol">Open Modal ↗</button>
+                <a class="df-link" href="https://github.com/ALFANHANIF23115804/Web-Risol-Primadona" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. BLOCK 03 — INTERNSHIP CHRONICLE (BAPPEDA KABUPATEN SLEMAN) -->
+      <section class="section shell" id="internship" aria-labelledby="intern-title">
+        <div class="df-sec-head">
+          <div>
+            <p class="df-sec-num">03 // INTERNSHIP PROJECT · BAPPEDA KAB. SLEMAN</p>
+            <h2 id="intern-title">Public-sector<br /><em>deliverables.</em></h2>
+          </div>
+          <p class="df-sec-aside">22+ innovation videos, 9 Kreanova Sembada visual banners, and 4 official 2026 RKA-SKPD budget recaps (Rp 81,03 jt scope).</p>
+        </div>
+
+        <div class="df-filter-row" role="tablist" aria-label="Filter Bappeda deliverables">
+          <button class="df-chip is-active" type="button" data-df-intern="all">All (16)</button>
+          <button class="df-chip" type="button" data-df-intern="video">Videos (03+)</button>
+          <button class="df-chip" type="button" data-df-intern="banner">Banners (09)</button>
+          <button class="df-chip" type="button" data-df-intern="excel">Excel / RKA (04)</button>
+        </div>
+
+        <!-- Videos -->
+        <div class="df-intern-group" data-df-group="video">
+          <div class="df-sub-bar">
+            <span>01 // INNOVATION VIDEOS (CLICK TO PLAY)</span>
+            <a class="df-link" href="https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2" target="_blank" rel="noopener noreferrer">All 22+ Videos on Drive ↗</a>
+          </div>
+          <div class="df-card-grid">
+            <article class="df-build-card px-box">
+              <div class="df-build-media" data-mp4-play="internship/videos/smart-wheelchair.mp4" data-mp4-poster="internship/videos/smart-wheelchair-poster.webp" role="button" tabindex="0" aria-label="Play Smart Wheelchair video">
+                <img src="internship/videos/smart-wheelchair-poster.webp" loading="lazy" alt="Smart Wheelchair Bappeda Video" />
+                <span class="df-badge">INOVASI #085</span>
+                <span class="df-play-overlay" aria-hidden="true"><span class="df-play-box">▶</span></span>
+              </div>
+              <div class="df-build-body">
+                <h3>Smart Wheelchair</h3>
+                <p>Assistive mobility innovation showcase edited for Sleman Regency regional documentation.</p>
+              </div>
+            </article>
+
+            <article class="df-build-card px-box">
+              <div class="df-build-media" data-mp4-play="internship/videos/sleman-sat-set.mp4" data-mp4-poster="internship/videos/sleman-sat-set-poster.webp" role="button" tabindex="0" aria-label="Play Sleman Sat Set video">
+                <img src="internship/videos/sleman-sat-set-poster.webp" loading="lazy" alt="Sleman Sat Set Bappeda Video" />
+                <span class="df-badge">INOVASI #046</span>
+                <span class="df-play-overlay" aria-hidden="true"><span class="df-play-box">▶</span></span>
+              </div>
+              <div class="df-build-body">
+                <h3>Sleman Sat Set</h3>
+                <p>Promotional video highlighting fast, responsive public-service innovation in Sleman.</p>
+              </div>
+            </article>
+
+            <article class="df-build-card px-box">
+              <div class="df-build-media" data-mp4-play="internship/videos/sleman-pintar.mp4" data-mp4-poster="internship/videos/sleman-pintar-poster.webp" role="button" tabindex="0" aria-label="Play Sleman Pintar video">
+                <img src="internship/videos/sleman-pintar-poster.webp" loading="lazy" alt="Sleman Pintar Bappeda Video" />
+                <span class="df-badge">INOVASI #114</span>
+                <span class="df-play-overlay" aria-hidden="true"><span class="df-play-box">▶</span></span>
+              </div>
+              <div class="df-build-body">
+                <h3>Sleman Pintar</h3>
+                <p>Digital education &amp; regional innovation storytelling produced during internship.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Banners -->
+        <div class="df-intern-group" data-df-group="banner">
+          <div class="df-sub-bar">
+            <span>02 // KREANOVA SEMBADA &amp; OFFICIAL BANNERS (TAP TO ZOOM)</span>
+            <button class="df-link" type="button" data-open-gal="banners" data-gal-idx="0">Open Full Gallery (09) ↗</button>
+          </div>
+          <div class="df-banner-grid">
+            <button class="df-banner-btn px-box" type="button" data-open-gal="banners" data-gal-idx="0">
+              <img src="internship/banners/banner-kreanova-sembada.webp" loading="lazy" alt="Kreanova 2026 Futuristic Banner" />
+              <span><strong>Kreanova Sembada 2026</strong>Futuristic Edition</span>
+            </button>
+            <button class="df-banner-btn px-box" type="button" data-open-gal="banners" data-gal-idx="1">
+              <img src="internship/banners/banner-kreanova-2026-natural.webp" loading="lazy" alt="Kreanova 2026 Natural Banner" />
+              <span><strong>Kreanova Sembada 2026</strong>Natural Botanical Edition</span>
+            </button>
+            <button class="df-banner-btn px-box" type="button" data-open-gal="banners" data-gal-idx="2">
+              <img src="internship/banners/banner-seleksi-2026-natural.webp" loading="lazy" alt="Seleksi Administrasi 2026 Natural" />
+              <span><strong>Seleksi Administrasi 2026</strong>Natural Banner</span>
+            </button>
+            <button class="df-banner-btn px-box" type="button" data-open-gal="banners" data-gal-idx="3">
+              <img src="internship/banners/pengumuman-seleksi-1.webp" loading="lazy" alt="Seleksi Administrasi Concept 1" />
+              <span><strong>Seleksi Administrasi</strong>Concept 01</span>
+            </button>
+            <button class="df-banner-btn px-box" type="button" data-open-gal="banners" data-gal-idx="5">
+              <img src="internship/banners/banner-kreanova-2025.webp" loading="lazy" alt="Kreanova 2025 Banner" />
+              <span><strong>Kreanova Sembada 2025</strong>Announcement Banner</span>
+            </button>
+            <button class="df-banner-btn px-box" type="button" data-open-gal="banners" data-gal-idx="7">
+              <img src="internship/banners/icon-seleksi-2026-natural.webp" loading="lazy" alt="Icon Seleksi 2026 Natural" />
+              <span><strong>Seleksi 2026 Square Icon</strong>+ 3 More Variants Inside</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Excel / RKA -->
+        <div class="df-intern-group" data-df-group="excel">
+          <div class="df-sub-bar">
+            <span>03 // EXCEL &amp; RKA-SKPD 2026 BUDGET RECAPS</span>
+          </div>
+          <div class="df-rka-grid">
+            <article class="df-rka-card px-box">
+              <div class="df-build-meta"><span>RKA · HKI</span><span>TA 2026</span></div>
+              <h3>Fasilitasi Kekayaan Intelektual (KI)</h3>
+              <div class="df-rka-metric">Rp 1,94 jt → Rp 5,14 jt (+Rp 3,20 jt)</div>
+              <p>UMKM copyright certification (10 certificates), HKI socialization &amp; technical Bimtek.</p>
+              <div class="df-build-foot">
+                <a class="df-link" href="internship/excel/KI.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="df-link" href="internship/excel/KI.pdf" download>Download ↓</a>
+              </div>
+            </article>
+
+            <article class="df-rka-card px-box">
+              <div class="df-build-meta"><span>RKA · RIPJ-PID</span><span>TA 2026</span></div>
+              <h3>Koordinasi Sistem IPTEK Daerah</h3>
+              <div class="df-rka-metric">Allocation: Rp 2,84 jt (1 Master Document)</div>
+              <p>Regional science &amp; technology roadmap (RIPJ-PID) expenditure &amp; coordination recap.</p>
+              <div class="df-build-foot">
+                <a class="df-link" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="df-link" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" download>Download ↓</a>
+              </div>
+            </article>
+
+            <article class="df-rka-card px-box">
+              <div class="df-build-meta"><span>RKA · IID / IDSD</span><span>TA 2026</span></div>
+              <h3>Praktik Baik &amp; Diseminasi Inovasi</h3>
+              <div class="df-rka-metric">Rp 43,73 jt → Rp 43,75 jt (+Rp 25 rb)</div>
+              <p>Regional Competitiveness Index (IDSD), Regional Innovation Index (IID) &amp; dissemination.</p>
+              <div class="df-build-foot">
+                <a class="df-link" href="internship/excel/Praktik-Baik.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="df-link" href="internship/excel/Praktik-Baik.pdf" download>Download ↓</a>
+              </div>
+            </article>
+
+            <article class="df-rka-card px-box">
+              <div class="df-build-meta"><span>RKA · Kreanova</span><span>Sep 2026</span></div>
+              <h3>Apresiasi Prestasi Inovasi</h3>
+              <div class="df-rka-metric">Rp 23,45 jt → Rp 29,30 jt (+Rp 5,85 jt)</div>
+              <p>215 certificates, 50 booklets, trophies &amp; Rp 10,5 jt Kreanova Sembada prizes (72% coverage).</p>
+              <div class="df-build-foot">
+                <a class="df-link" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="df-link" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" download>Download ↓</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. BLOCK 04 — APPLIED AI, DATA & YOUTUBE VIDEO TALKS -->
+      <section class="section shell" id="research" aria-labelledby="research-title">
+        <div class="df-sec-head">
+          <div>
+            <p class="df-sec-num">04 // APPLIED AI, DATA &amp; VIDEO TALKS</p>
+            <h2 id="research-title">Models, pipelines<br />&amp; <em>verified metrics.</em></h2>
+          </div>
+          <p class="df-sec-aside">Real research metrics from my undergraduate thesis, multi-agentic AI, computer vision, scraping pipelines, and YouTube walkthroughs.</p>
+        </div>
+
+        <div class="df-research-list">
+          <article class="df-res-card px-box">
+            <span class="df-post-tag">FINAL THESIS · PYTORCH</span>
+            <h3>Brain Tumour MRI Classification (EdgeNeXt)</h3>
+            <span class="df-metric-pill">96.9% Acc · 97.1% F1 · 0.998 ROC-AUC</span>
+            <p>6,000 BRISC2025 MRI images across 4 classes (1,000-image test set), SHA-256 hash-audited to prevent train/test leakage.</p>
+            <a class="df-link" href="https://github.com/ALFANHANIF23115804/Final_skripsi" target="_blank" rel="noopener noreferrer">Open Repository ↗</a>
+          </article>
+
+          <article class="df-res-card px-box">
+            <span class="df-post-tag">AI AGENTS · LANGGRAPH + RAG</span>
+            <h3>Multi-Agentic Sales Management Model</h3>
+            <span class="df-metric-pill">5 AI Agents · 11 Tools · 25 RAG Docs</span>
+            <p>Multi-agentic sales chatbot for Pempek Banyuwangi powered by Gemini API, ChromaDB RAG over an 18-product menu &amp; Excel order export.</p>
+            <a class="df-link" href="https://github.com/ALFANHANIF23115804/IMPLEMENTASI-MULTI-AGENTIC-MODEL-PADA-MANAJEMEN-PENJUALAN-PEMPEK-BANYUWANGI" target="_blank" rel="noopener noreferrer">Open Repository ↗</a>
+          </article>
+
+          <article class="df-res-card px-box">
+            <span class="df-post-tag">COMPUTER VISION · TENSORFLOW</span>
+            <h3>PlantVillage Leaf Disease (MobileNetV2 + CBAM)</h3>
+            <span class="df-metric-pill">38 Classes · 80/20 Split · 224×224px</span>
+            <p>MobileNetV2 (100 frozen layers) + custom Channel &amp; Spatial Attention (CBAM) paired with automated soil-moisture watering (&lt;30% start, 85% stop).</p>
+            <a class="df-link" href="https://github.com/ALFANHANIF23115804/PROJECT-UTS-DATA-MINING_PLANVILLAGE" target="_blank" rel="noopener noreferrer">Open Repository ↗</a>
+          </article>
+
+          <article class="df-res-card px-box">
+            <span class="df-post-tag">BIG DATA SCRAPING · PYTHON</span>
+            <h3>YouTube, Yahoo Finance &amp; Reddit Pipelines</h3>
+            <span class="df-metric-pill">12,156 YT · 7,250 Stocks · 5,000 Reddit</span>
+            <p>Automated scrapers collecting YouTube Data API v3 comment threads, 29 US tech stock OHLCV histories, and r/indonesia PRAW datasets.</p>
+            <div class="df-build-foot">
+              <a class="df-link" href="https://github.com/ALFANHANIF23115804/BigData-Scraping-YouTube-YahooFinance" target="_blank" rel="noopener noreferrer">YT &amp; Yahoo ↗</a>
+              <a class="df-link" href="https://github.com/ALFANHANIF23115804/Scraping-Data-Reddit" target="_blank" rel="noopener noreferrer">Reddit Repo ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 3 Click-to-Play YouTube Technical Walkthroughs -->
+        <div class="df-card-grid">
+          <article class="df-build-card px-box">
+            <div class="df-build-media" data-yt-play="ERaFpnF5Z5I" data-yt-title="Telco Churn Hybrid K-Means & Random Forest" role="button" tabindex="0" aria-label="Play Telco Churn YouTube video">
+              <img src="https://i.ytimg.com/vi/ERaFpnF5Z5I/hqdefault.jpg" loading="lazy" alt="Telco Churn Prediction Video" />
+              <span class="df-badge">78.61% ACC · SILHOUETTE 0.45</span>
+              <span class="df-play-overlay" aria-hidden="true"><span class="df-play-box">▶</span></span>
+            </div>
+            <div class="df-build-body">
+              <h3>Telco Churn (K-Means + RF)</h3>
+              <p>7,032 customers (5,625 train / 1,407 test) · 0.78 weighted F1 &amp; 0.86 non-churn F1.</p>
+              <div class="df-build-foot">
+                <a class="df-link" href="https://youtu.be/ERaFpnF5Z5I" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+                <a class="df-link" href="https://github.com/ALFANHANIF23115804/UAS-BigDataMining-Telco-Churn-Prediction_Alfan-Hanif-Dwi-Putra_23.11.5804" target="_blank" rel="noopener noreferrer">Code ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="df-build-card px-box">
+            <div class="df-build-media" data-yt-play="gmwePbfmaU0" data-yt-title="Batik Motif Classification CNN" role="button" tabindex="0" aria-label="Play Batik CNN YouTube video">
+              <img src="https://i.ytimg.com/vi/gmwePbfmaU0/hqdefault.jpg" loading="lazy" alt="Batik CNN Video" />
+              <span class="df-badge">20 CLASSES · 50 EPOCHS</span>
+              <span class="df-play-overlay" aria-hidden="true"><span class="df-play-box">▶</span></span>
+            </div>
+            <div class="df-build-body">
+              <h3>Batik Motif CNN</h3>
+              <p>150×150px Sequential CNN (~83% train vs. 15.50% test acc; 33.33% 3-image demo) with overfitting analysis.</p>
+              <div class="df-build-foot">
+                <a class="df-link" href="https://youtu.be/gmwePbfmaU0" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="df-build-card px-box">
+            <div class="df-build-media" data-yt-play="98flvIQzLcI" data-yt-title="Smart Office IoT Data Analysis" role="button" tabindex="0" aria-label="Play Smart Office IoT YouTube video">
+              <img src="https://i.ytimg.com/vi/98flvIQzLcI/hqdefault.jpg" loading="lazy" alt="Smart Office IoT Video" />
+              <span class="df-badge">PEARSON 0.604 · 30 SENSORS</span>
+              <span class="df-play-overlay" aria-hidden="true"><span class="df-play-box">▶</span></span>
+            </div>
+            <div class="df-build-body">
+              <h3>Smart Office IoT Analysis</h3>
+              <p>Room-A sensor insights (mean 5.03 occupancy, 25.40°C, 530 lux), peak 10:00–11:00 &amp; lighting waste findings.</p>
+              <div class="df-build-foot">
+                <a class="df-link" href="https://youtu.be/98flvIQzLcI" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 8. BLOCK 05 — CREDENTIALS, CORE STACK & CONTACT -->
+      <section class="section shell" id="contact" aria-labelledby="contact-title">
+        <div class="df-sec-head">
+          <div>
+            <p class="df-sec-num">05 // CREDENTIALS &amp; CONTACT</p>
+            <h2 id="contact-title">Verified background<br />&amp; <em>direct channels.</em></h2>
+          </div>
+          <button class="df-btn" type="button" data-open-gal="certs" data-gal-idx="0">Inspect 6 Certificates ↗</button>
+        </div>
+
+        <div class="df-cred-grid">
+          <div class="df-cred-box px-box">
+            <span class="df-post-tag">EDUCATION &amp; CERTIFICATIONS</span>
+            <ul class="df-cred-list">
+              <li><strong>Universitas AMIKOM Yogyakarta — S.Kom. Informatics</strong><span>2023–2026</span></li>
+              <li><strong>Internship — Bappeda Kabupaten Sleman (BSrE BSSN)</strong><span>Aug–Sep 2026</span></li>
+              <li><strong>Front-End Web Development · Dicoding Indonesia</strong><span>Oct 2025</span></li>
+              <li><strong>SQL &amp; Relational Database · Hacktiv8 Indonesia</strong><span>Sep 2025</span></li>
+              <li><strong>Full-Stack JS Masterclass · RevoU</strong><span>Aug 2025</span></li>
+              <li><strong>Humanizing AI Competition · STEI ITB</strong><span>May 2025</span></li>
+            </ul>
+          </div>
+
+          <div class="df-cred-box px-box">
+            <span class="df-post-tag">CORE ENGINEERING STACK</span>
+            <div class="df-stack-tags">
+              <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>TypeScript</span>
+              <span>React 19</span><span>Tailwind CSS</span><span>PHP</span><span>SQL / PostgreSQL</span>
+              <span>Supabase</span><span>Python</span><span>PyTorch</span><span>TensorFlow</span>
+              <span>scikit-learn</span><span>LangGraph / RAG</span><span>Git &amp; GitHub</span><span>UI/UX Design</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="df-contact-panel px-box">
+          <div>
+            <h3>Open to thoughtful collaborations.</h3>
+            <p>Available for full-stack web builds, software engineering internships, UI/UX design, and applied AI projects.</p>
+          </div>
+          <div class="df-actions">
+            <a class="df-btn df-btn-primary" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com ↗</a>
+            <button class="df-btn" id="df-copy-email" type="button">Copy Email</button>
+            <a class="df-btn" href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="df-btn" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="df-footer">
+      <div class="df-footer-inner shell">
+        <span>© 2026 ALFAN HANIF DWI PUTRA · DARK FANTASY PIXEL EDITION</span>
+        <span>
+          <a href="index.html">Switch to Classic Portfolio ↗</a> ·
+          <a href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">CV PDF</a> ·
+          <a href="#top">Back to Top ↑</a>
+        </span>
+      </div>
+    </footer>
+
+    <!-- PIXEL LIGHTBOX MODAL -->
+    <div class="df-modal" id="df-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="df-modal-title">
+      <div class="df-modal-card px-box">
+        <div class="df-modal-head">
+          <h3 id="df-modal-title">Inspection</h3>
+          <button class="df-icon-btn" id="df-modal-close" type="button" aria-label="Close lightbox">ESC ×</button>
+        </div>
+        <div class="df-modal-media">
+          <img id="df-modal-img" src="" alt="" />
+          <video id="df-modal-vid" controls playsinline preload="metadata" hidden></video>
+          <div class="df-modal-cap" id="df-modal-cap"></div>
+        </div>
+        <div class="df-modal-nav">
+          <button class="df-chip" id="df-modal-prev" type="button">← Prev</button>
+          <span id="df-modal-pos" style="font-family: var(--mono); font-size: 11px; color: var(--muted);">01 / 01</span>
+          <button class="df-chip" id="df-modal-next" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="df-toast" id="df-toast" role="status" aria-live="polite"></div>
+    <script src="realm.js?v=1" defer></script>
+  </body>
+</html>
