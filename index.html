@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};try{var r=localStorage.getItem('alfan-dark-realm');if(r==='crimson'||r==='mono'||r==='phosphor')d.dataset.realm=r;}catch(x){}var q=new URLSearchParams(location.search);if(q.get('skip')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="realm.css?v=10" />
+    <link rel="stylesheet" href="realm.css?v=11" />
   </head>
   <body>
     <a class="skip-link" href="#about">Skip to content</a>
@@ -40,24 +40,54 @@
     <!-- Atmospheric Webpunk Live Page Background (Pin 2: 581457001935053002) -->
     <canvas class="webpunk-bg" id="webpunk-bg" aria-hidden="true"></canvas>
 
-    <!-- 1. INTERACTIVE WELCOME GATE (Pin 1: Creation of Adam CRT Pixel/ASCII Mosaic + Theme Selector) -->
+    <!-- 1. CINEMATIC WELCOME GATE (DarkStyle Cinema Intro + Live Code Script Overlay + Theme Selector) -->
     <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-      <canvas class="gate-mosaic" id="gate-mosaic" aria-hidden="true"></canvas>
+      <video
+        class="gate-cinema"
+        id="gate-video"
+        src="assets/welcome-cinema.mp4"
+        poster="assets/welcome-cinema-poster.jpg"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        aria-hidden="true"
+      ></video>
+      <div class="gate-vignette" aria-hidden="true"></div>
       <div class="gate-scanlines" aria-hidden="true"></div>
+
       <div class="gate-top-bar">
-        <span><i class="cv-dot" aria-hidden="true"></i>CREATION // CRT PIXEL MOSAIC · MOVE OR CLICK TO SPARK</span>
-        <span id="gate-coords">X:640 Y:360</span>
+        <span><i class="cv-dot" aria-hidden="true"></i>ALFAN HANIF // DARKSTYLE CINEMA · 60S</span>
+        <div class="gate-top-controls">
+          <span id="gate-timecode">00:00 / 01:00</span>
+          <button class="gate-sound-btn" id="gate-sound-toggle" type="button" aria-pressed="false">🔇 SOUND</button>
+        </div>
       </div>
+
+      <!-- Live Streaming Python / Kernel Script Lines directly inside Welcome -->
+      <aside class="gate-script-rail" id="gate-script-rail" aria-label="Live portfolio kernel script">
+        <div class="gate-script-head">
+          <span><i class="cv-dot" aria-hidden="true"></i>edgenext_welcome.py</span>
+          <span class="gate-script-tag">SHA256 · LIVE</span>
+        </div>
+        <div class="gate-script-body" id="gate-script-body"></div>
+        <button class="gate-script-run" id="gate-script-run" type="button">
+          <span>&gt;&gt;&gt; boot_portfolio(theme='DARKNESS')</span>
+          <em class="gate-cursor" aria-hidden="true">_</em>
+        </button>
+      </aside>
+
       <div class="gate-frame">
         <div class="gate-telemetry">
-          <span>DARKNESS EDITION // OST + SFX READY</span>
+          <span>DARKNESS EDITION // CINEMA + OST READY</span>
           <span id="gate-pct">000%</span>
         </div>
         <h2 class="gate-title" id="gate-title">Alfan <em>Hanif</em></h2>
         <p class="gate-sub">Choose your theme · Darkness (Sound On) or Classic</p>
         <div class="gate-rail" aria-hidden="true"><div class="gate-fill" id="gate-fill"></div></div>
         <div class="gate-status">
-          <span id="gate-step">SYNCHRONIZING DOT-MATRIX...</span>
+          <span id="gate-step">STREAMING CINEMA INTRO...</span>
           <span>ECLIPSE NOCTURNE ♪</span>
         </div>
         <div class="gate-actions">
@@ -1067,7 +1097,7 @@
     <script src="realm-nav.js?v=3" defer></script>
     <script src="realm-audio.js?v=2" defer></script>
     <script src="telemetry.js?v=4" defer></script>
-    <script src="realm.js?v=10" defer></script>
+    <script src="realm.js?v=11" defer></script>
     <script src="game.js?v=12" defer></script>
   </body>
 </html>

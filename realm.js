@@ -304,21 +304,25 @@
   const startDarkMusic = () => window.DarkAudio?.start();
 
   /* ==================================================================
-     2. WELCOME GATE: CREATION OF ADAM CRT PIXEL/ASCII MOSAIC (Pin 1!)
+     2. CINEMATIC WELCOME GATE + LIVE SCRIPT LINES (DarkStyle Cinema 60s)
      ================================================================== */
   const gate = $('#gate');
-  const gateCanvas = $('#gate-mosaic');
+  const gateVideo = $('#gate-video');
   const gateFill = $('#gate-fill');
   const gatePct = $('#gate-pct');
   const gateStep = $('#gate-step');
-  const gateCoords = $('#gate-coords');
+  const gateTimecode = $('#gate-timecode');
+  const gateSoundBtn = $('#gate-sound-toggle');
+  const gateScriptBody = $('#gate-script-body');
+  const gateScriptRun = $('#gate-script-run');
   const gateEnter = $('#gate-enter');
   const skippedGate = document.documentElement.dataset.skipGate === '1';
   let gateOpen = !!gate && !skippedGate;
-  let gateProgress = skippedGate ? 1 : 0;
+  let scriptTimer = 0;
 
   if (skippedGate && gate) {
     gate.classList.add('is-gone');
+    if (gateVideo) { try { gateVideo.pause(); } catch { /* ignore */ } }
     try {
       history.replaceState(
         { ...(history.state || {}), realmNav: true, skipGate: true },
@@ -328,208 +332,104 @@
     } catch { /* ignore */ }
   }
 
-  // Load sculpted 3D SDF hands plates into lightweight pixel buffers (cached globally across SPA swaps!)
-  const handBuf = window.__DARK_HAND_BUF || (window.__DARK_HAND_BUF = { left: null, right: null, ready: 0, loading: false });
-  function loadHandPlate(key, src) {
-    if (handBuf[key]) return;
-    const im = new Image();
-    im.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = im.naturalWidth; c.height = im.naturalHeight;
-      const g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(im, 0, 0);
-      handBuf[key] = { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
-      handBuf.ready = (handBuf.left ? 1 : 0) + (handBuf.right ? 1 : 0);
-    };
-    im.src = src;
-  }
-  if (!handBuf.loading) {
-    handBuf.loading = true;
-    loadHandPlate('left', 'assets/hand-left.webp');
-    loadHandPlate('right', 'assets/hand-right.webp');
-  }
+  const WELCOME_SCRIPT_LINES = [
+    { cls: 'is-comment', txt: '# ALFAN HANIF DWI PUTRA // 23.11.5804' },
+    { cls: 'is-comment', txt: '# AMIKOM YOGYAKARTA · DARKSTYLE CINEMA' },
+    { cls: 'is-kw', txt: 'import torch, hashlib, timm' },
+    { cls: '', txt: "DATASET = 'BRISC2025'  # 6,000 MRI" },
+    { cls: '', txt: "CLASSES = ['Glioma','Meningioma','Pituitary','No_Tumor']" },
+    { cls: 'is-kw', txt: 'def audit_sha256_zero_leak(tr, te):' },
+    { cls: '', txt: '    h_tr = {hashlib.sha256(x).hexdigest() for x in tr}' },
+    { cls: '', txt: "    assert not any(hashlib.sha256(x).hexdigest() in h_tr for x in te)" },
+    { cls: 'is-metric', txt: "    return 'SHA256_VERIFIED_CLEAN'  # leak_count=0" },
+    { cls: 'is-kw', txt: 'class EdgeNeXtBrainMRI(nn.Module):' },
+    { cls: '', txt: '    def __init__(self, n_classes=4):' },
+    { cls: '', txt: "        self.backbone = timm.create_model('edgenext_small')" },
+    { cls: 'is-kw', txt: '    def forward(self, x):' },
+    { cls: '', txt: '        return self.backbone(x)' },
+    { cls: 'is-metric', txt: '# [TEST_SET: 1,000] acc=0.9690 | f1=0.9710 | auc=0.9980' },
+    { cls: 'is-comment', txt: '# portfolio: https://alfanhanif.my.id/  [HTTPS OK]' },
+  ];
 
-  const gPointer = { x: 0.5, y: 0.36, active: false };
-  const gRipples = [];
-  let gW = 0, gH = 0, gLast = 0, gateRaf = 0;
-  let gDotBg = null;
-  const gctx = gateCanvas ? gateCanvas.getContext('2d') : null;
-  const getGateCell = (w) => (w < 620 ? 6 : w > 1440 ? 9 : 8);
-
-  function resizeGateCanvas() {
-    if (!gateCanvas || !gctx || !gateOpen) return;
-    const r = gateCanvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    gW = Math.round(r.width); gH = Math.round(r.height);
-    const dpr = Math.min(window.devicePixelRatio || 1, smallScreen ? 1 : 1.25);
-    gateCanvas.width = Math.round(gW * dpr);
-    gateCanvas.height = Math.round(gH * dpr);
-    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Pre-render static CRT dot-matrix grid ONCE on resize (aligned to exact hand mosaic cell!)
-    const cell = getGateCell(gW);
-    gDotBg = document.createElement('canvas');
-    gDotBg.width = gW; gDotBg.height = gH;
-    const dg = gDotBg.getContext('2d');
-    dg.fillStyle = '#000000';
-    dg.fillRect(0, 0, gW, gH);
-    dg.fillStyle = 'rgba(46, 52, 72, 0.34)';
-    for (let y = cell >> 1; y < gH; y += cell) {
-      for (let x = cell >> 1; x < gW; x += cell) dg.fillRect(x, y, 1.5, 1.5);
-    }
-  }
-  resizeGateCanvas();
-  window.addEventListener('resize', resizeGateCanvas, { passive: true });
-
-  const ASCII_GLYPHS = ['.', ':', '+', '#', '/'];
-  function drawGateMosaic(now) {
-    if (!gateOpen) { gateRaf = 0; return; }
-    gateRaf = requestAnimationFrame(drawGateMosaic);
-    if (!gctx || !gW || !gH || document.hidden) return;
-    if (now - gLast < (smallScreen ? 58 : 34)) return;
-    gLast = now;
-    const t = now * 0.001;
-
-    if (gDotBg) gctx.drawImage(gDotBg, 0, 0, gW, gH);
-    else { gctx.fillStyle = '#000000'; gctx.fillRect(0, 0, gW, gH); }
-
-    const cell = getGateCell(gW);
-    const cols = Math.ceil(gW / cell);
-    const rows = Math.ceil(gH / cell);
-
-    // Full-screen edge-to-edge responsive hands across PC, laptop, tablet & mobile!
-    // Left fingertip sits at ~91.8% across hand-left.webp; right fingertip at ~5.8% across hand-right.webp.
-    // Anchoring handW >= (gW * 0.5 + 24) / 0.918 guarantees BOTH arms always bleed past left/right edges!
-    const isPhone = gW < 620;
-    const handsY = gH * (isPhone ? 0.36 : (gH < 760 ? 0.35 : 0.38));
-    const approach = 1.0 - Math.pow(1.0 - gateProgress, 2.2);
-    const proxPull = gPointer.active ? Math.max(0, 1.0 - Math.hypot(gPointer.x - 0.5, gPointer.y - 0.37) * 2.3) * (isPhone ? 10 : 20) : 0;
-    const breathe = Math.sin(t * 1.35) * (isPhone ? 2.5 : 4.5);
-    const baseGap = isPhone ? 16 : Math.round(Math.min(44, gW * 0.03));
-    const gap = Math.max(8, (1.0 - approach) * Math.min(96, gW * 0.12) + baseGap - proxPull + breathe);
-    const handW = Math.ceil((gW * 0.5 + 24) / 0.918);
-    const naturalH = handW * (220 / 340);
-    const handH = isPhone
-      ? Math.min(gH * 0.42, Math.min(naturalH * 1.35, Math.max(naturalH, gH * 0.25)))
-      : Math.min(gH * 0.78, Math.max(gH * 0.50, naturalH));
-    const leftX0 = gW * 0.5 - gap * 0.5 - handW * 0.918;
-    const rightX0 = gW * 0.5 + gap * 0.5 - handW * 0.058;
-    const y0 = handsY - handH * 0.5;
-
-    // Update ripples
-    for (let i = gRipples.length - 1; i >= 0; i--) {
-      gRipples[i].r += 8.5;
-      gRipples[i].a *= 0.945;
-      if (gRipples[i].a < 0.02) gRipples.splice(i, 1);
-    }
-
-    // Render sculpted 3D SDF hands sampled onto crisp CRT pixel + ASCII mosaic!
-    if (handBuf.ready >= 2) {
-      gctx.font = `${cell - 1}px "JetBrains Mono", monospace`;
-      gctx.textAlign = 'center';
-      gctx.textBaseline = 'middle';
-
-      const drawHandMosaic = (buf, ox, side) => {
-        const cStart = Math.max(0, Math.floor(ox / cell));
-        const cEnd = Math.min(cols - 1, Math.ceil((ox + handW) / cell));
-        const rStart = Math.max(0, Math.floor(y0 / cell));
-        const rEnd = Math.min(rows - 1, Math.ceil((y0 + handH) / cell));
-        for (let r = rStart; r <= rEnd; r++) {
-          const py = r * cell + cell * 0.5;
-          const sy = Math.floor(((py - y0) / handH) * buf.h);
-          if (sy < 0 || sy >= buf.h) continue;
-          for (let c = cStart; c <= cEnd; c++) {
-            const px = c * cell + cell * 0.5;
-            const sx = Math.floor(((px - ox) / handW) * buf.w);
-            if (sx < 0 || sx >= buf.w) continue;
-            const idx = (sy * buf.w + sx) * 4;
-            const mask = buf.data[idx + 2] / 255;
-            if (mask < 0.15) continue;
-            let lum = buf.data[idx] / 255;
-            const edge = buf.data[idx + 1] / 255;
-
-            // Interactive ripple energy boost
-            let wave = 0;
-            for (const rp of gRipples) {
-              const dist = Math.abs(Math.hypot(px - rp.x, py - rp.y) - rp.r);
-              if (dist < 28) wave += (1 - dist / 28) * rp.a;
-            }
-            // Fingertip proximity glow
-            const tipDist = Math.hypot(px - gW * 0.5, py - handsY);
-            const tipGlow = Math.exp(-tipDist / Math.max(40, gW * 0.08)) * (0.45 + 0.35 * Math.sin(t * 4.2));
-            lum = Math.min(1.0, lum + wave * 0.55 + tipGlow * 0.35);
-
-            const hash = ((c * 73856093) ^ (r * 19349663)) & 255;
-            const flicker = 0.92 + 0.08 * Math.sin(t * 5.0 + hash);
-
-            // Pin 1 RGB chromatic edge fringing (cobalt blue / warm amber / silver-white)
-            let fill;
-            if (edge > 0.32 || wave > 0.18) {
-              fill = (hash % 3 === 0)
-                ? `rgba(245, 158, 11, ${(0.55 + lum * 0.45).toFixed(2)})`
-                : `rgba(68, 138, 255, ${(0.55 + lum * 0.45).toFixed(2)})`;
-            } else if (tipGlow > 0.22) {
-              fill = `rgba(255, 232, 224, ${(0.65 + lum * 0.35).toFixed(2)})`;
-            } else {
-              const v = Math.round(185 + lum * 70);
-              fill = `rgba(${v}, ${Math.min(255, v + 4)}, ${Math.min(255, v + 14)}, ${(lum * flicker).toFixed(2)})`;
-            }
-
-            gctx.fillStyle = fill;
-            if (lum < 0.42 && (hash & 3) === 0) {
-              // Crisp ASCII dot-matrix micro-glyph on mid-low contours (Pin 1 signature!)
-              const gi = Math.floor(lum * ASCII_GLYPHS.length);
-              gctx.fillText(ASCII_GLYPHS[Math.min(ASCII_GLYPHS.length - 1, gi)], px, py);
-            } else {
-              const sz = Math.max(1.5, Math.round(lum * (cell - 1.4)));
-              gctx.fillRect(Math.round(px - sz * 0.5), Math.round(py - sz * 0.5), sz, sz);
-            }
-          }
-        }
-      };
-
-      drawHandMosaic(handBuf.left, leftX0, -1);
-      drawHandMosaic(handBuf.right, rightX0, 1);
-
-      // Luminous Creation Spark Arc pulsing right between the two fingertips!
-      const sx = gW * 0.5;
-      const sy = handsY + handH * 0.03;
-      const sparkStr = 0.45 + 0.55 * approach;
-      const rad = gctx.createRadialGradient(sx, sy, 1, sx, sy, 34 + Math.sin(t * 5) * 6);
-      rad.addColorStop(0, `rgba(255, 255, 255, ${(0.85 * sparkStr).toFixed(2)})`);
-      rad.addColorStop(0.28, `rgba(96, 165, 250, ${(0.45 * sparkStr).toFixed(2)})`);
-      rad.addColorStop(0.62, `rgba(225, 29, 72, ${(0.22 * sparkStr).toFixed(2)})`);
-      rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      gctx.fillStyle = rad;
-      gctx.beginPath(); gctx.arc(sx, sy, 40, 0, Math.PI * 2); gctx.fill();
-
-      // Tiny pixel spark particles dancing in the fingertip gap
-      for (let i = 0; i < 6; i++) {
-        const ang = t * (2.2 + i * 0.4) + i * 1.1;
-        const dr = 4 + ((t * 14 + i * 7) % 18);
-        gctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(96,165,250,0.85)';
-        gctx.fillRect(Math.round(sx + Math.cos(ang) * dr), Math.round(sy + Math.sin(ang) * dr * 0.7), 2, 2);
+  function startWelcomeScript() {
+    if (!gateScriptBody) return;
+    if (scriptTimer) { clearInterval(scriptTimer); scriptTimer = 0; }
+    gateScriptBody.innerHTML = '';
+    const maxVisible = smallScreen ? 6 : 14;
+    let idx = 0;
+    const pushLine = () => {
+      if (!gateOpen || !gateScriptBody) {
+        if (scriptTimer) { clearInterval(scriptTimer); scriptTimer = 0; }
+        return;
       }
+      const item = WELCOME_SCRIPT_LINES[idx % WELCOME_SCRIPT_LINES.length];
+      const row = document.createElement('div');
+      row.className = `g-code-line ${item.cls}`;
+      row.innerHTML = `<span class="g-ln">${pad((idx % WELCOME_SCRIPT_LINES.length) + 1)}</span><span class="g-txt"></span>`;
+      row.querySelector('.g-txt').textContent = item.txt;
+      gateScriptBody.appendChild(row);
+      while (gateScriptBody.children.length > maxVisible) {
+        gateScriptBody.removeChild(gateScriptBody.firstElementChild);
+      }
+      idx += 1;
+    };
+    // Seed first few lines immediately so Welcome opens richly populated
+    const seedCount = smallScreen ? 4 : 6;
+    for (let i = 0; i < seedCount; i += 1) pushLine();
+    if (!reduceMotion) {
+      scriptTimer = window.setInterval(pushLine, 680);
     }
+  }
 
-    // Draw expanding click wave rings on CRT grid
-    for (const rp of gRipples) {
-      gctx.strokeStyle = `rgba(96, 165, 250, ${(rp.a * 0.45).toFixed(2)})`;
-      gctx.lineWidth = 1;
-      gctx.beginPath(); gctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); gctx.stroke();
+  function stopWelcomeScript() {
+    if (scriptTimer) { clearInterval(scriptTimer); scriptTimer = 0; }
+  }
+
+  function fmtVidTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+  }
+
+  function syncCinemaSoundBtn() {
+    if (!gateSoundBtn || !gateVideo) return;
+    const on = !gateVideo.muted;
+    gateSoundBtn.setAttribute('aria-pressed', String(on));
+    gateSoundBtn.textContent = on ? '♪ SOUND ON' : '🔇 SOUND';
+  }
+
+  gateSoundBtn?.addEventListener('click', () => {
+    if (!gateVideo) return;
+    gateVideo.muted = !gateVideo.muted;
+    if (!gateVideo.muted) {
+      gateVideo.volume = 0.72;
+      gateVideo.play().catch(() => {});
     }
+    syncCinemaSoundBtn();
+  });
+
+  if (gateVideo) {
+    gateVideo.addEventListener('timeupdate', () => {
+      if (!gateOpen || !gateTimecode) return;
+      const cur = gateVideo.currentTime || 0;
+      const dur = Number.isFinite(gateVideo.duration) && gateVideo.duration > 0 ? gateVideo.duration : 60;
+      gateTimecode.textContent = `${fmtVidTime(cur)} / ${fmtVidTime(dur)}`;
+    });
   }
 
   function enterSite() {
     if (!gate || gate.classList.contains('is-gone')) return;
     sfx.enter();
+    if (gateVideo) {
+      gateVideo.muted = true;
+      try { gateVideo.pause(); } catch { /* ignore */ }
+      syncCinemaSoundBtn();
+    }
+    stopWelcomeScript();
     startDarkMusic();
     gate.classList.add('is-gone');
     document.documentElement.removeAttribute('data-skip-gate');
     document.documentElement.classList.remove('is-locked');
     gateOpen = false;
-    if (gateRaf) { cancelAnimationFrame(gateRaf); gateRaf = 0; }
-    // Free mobile GPU canvas memory immediately once gate closes!
-    if (gateCanvas) { gateCanvas.width = 0; gateCanvas.height = 0; gDotBg = null; }
     heroGL?.resize();
     startWebpunkBG();
     if (typeof window.__startHeroLoop === 'function') window.__startHeroLoop();
@@ -541,47 +441,44 @@
     gate.classList.remove('is-gone');
     document.documentElement.classList.add('is-locked');
     gateOpen = true;
-    gateProgress = 1;
     if (gateFill) gateFill.style.width = '100%';
     if (gatePct) gatePct.textContent = '100%';
-    if (gateStep) gateStep.textContent = 'CREATION SIGNAL LOCKED';
-    resizeGateCanvas();
-    if (!gateRaf) gateRaf = requestAnimationFrame(drawGateMosaic);
+    if (gateStep) gateStep.textContent = 'CINEMA SIGNAL LOCKED · READY';
+    if (gateVideo) {
+      gateVideo.muted = true;
+      syncCinemaSoundBtn();
+      gateVideo.play().catch(() => {});
+    }
+    startWelcomeScript();
   }
   window.__openDarkGate = openGate;
 
   if (gate && gateOpen) {
     let pct = 0;
     const steps = [
-      [0, 'CALIBRATING CRT DOT-MATRIX'],
-      [35, 'RENDERING CREATION SILHOUETTE'],
+      [0, 'LOADING DARKSTYLE CINEMA...'],
+      [35, 'STREAMING EDGENEXT KERNEL SCRIPT'],
       [70, 'TUNING ECLIPSE NOCTURNE OST'],
-      [100, 'CREATION SIGNAL LOCKED'],
+      [100, 'CINEMA SIGNAL LOCKED · READY'],
     ];
     const iv = setInterval(() => {
       pct = Math.min(100, pct + (reduceMotion ? 50 : 10));
-      gateProgress = pct / 100;
       if (gateFill) gateFill.style.width = `${pct}%`;
       if (gatePct) gatePct.textContent = `${String(pct).padStart(3, '0')}%`;
       const s = [...steps].reverse().find(([at]) => pct >= at);
       if (gateStep && s) gateStep.textContent = s[1];
       if (pct >= 100) clearInterval(iv);
-    }, 70);
+    }, 65);
 
-    gate.addEventListener('pointermove', (e) => {
-      gPointer.x = e.clientX / Math.max(1, window.innerWidth);
-      gPointer.y = e.clientY / Math.max(1, window.innerHeight);
-      gPointer.active = true;
-      if (gateCoords) gateCoords.textContent = `X:${Math.round(e.clientX)} Y:${Math.round(e.clientY)}`;
-    }, { passive: true });
-    gate.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, a')) return;
-      gRipples.push({ x: e.clientX, y: e.clientY, r: 8, a: 0.95 });
-      sfx.spark();
-    });
-    requestAnimationFrame(drawGateMosaic);
+    if (gateVideo) {
+      gateVideo.muted = true;
+      gateVideo.play().catch(() => {});
+      syncCinemaSoundBtn();
+    }
+    startWelcomeScript();
   }
   gateEnter?.addEventListener('click', enterSite);
+  gateScriptRun?.addEventListener('click', enterSite);
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && gateOpen) enterSite(); });
   $('#replay-gate')?.addEventListener('click', openGate);
   $('#replay-gate-hero')?.addEventListener('click', openGate);
