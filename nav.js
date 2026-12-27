@@ -14,7 +14,7 @@
    SiteNav.persist() (the music player) is kept for the whole visit.
    ------------------------------------------------------------------ */
 (() => {
-  const PAGES = new Set(['', 'index.html', 'profile.html']);
+  const PAGES = new Set(['classic.html', 'profile.html']);
   const KEEP = ['intro', 'music-dock', 'music-pill'];   // these nodes live through every page swap
   const SKIP_SCRIPTS = /(^|\/)(nav|music)\.js(\?|$)/;
 
@@ -93,7 +93,7 @@
 
   /* ---------- Which links count ---------- */
   const baseDir = (path) => path.slice(0, path.lastIndexOf('/') + 1);
-  const pageOf = (url) => url.pathname.slice(url.pathname.lastIndexOf('/') + 1) || 'index.html';
+  const pageOf = (url) => url.pathname.slice(url.pathname.lastIndexOf('/') + 1);
   function isSitePage(url) {
     if (url.origin !== location.origin) return false;
     if (baseDir(url.pathname) !== baseDir(location.pathname)) return false;
@@ -212,7 +212,7 @@
 
   // Have the other page ready so the switch is instant
   const warm = () => {
-    const other = shown === 'profile.html' ? 'index.html' : 'profile.html';
+    const other = shown === 'profile.html' ? 'classic.html' : 'profile.html';
     getText(new URL(other, location.href).href).catch(() => {});
   };
   if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500);

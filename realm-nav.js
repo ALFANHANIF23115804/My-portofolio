@@ -5,7 +5,7 @@
    #dark-audio-dock playing nonstop across every click and route.
    ================================================================== */
 (() => {
-  const PAGES = new Set(['realm.html', 'realm-profile.html']);
+  const PAGES = new Set(['', 'index.html', 'realm-profile.html']);
   const KEEP = ['dark-audio-dock', 'dark-audio-pill'];
   const SKIP_SCRIPTS = /(^|\/)(realm-nav|realm-audio)\.js(\?|$)/;
 
@@ -93,11 +93,11 @@
 
   /* ---------- Route matching & HTML/script cache ---------- */
   const baseDir = (path) => path.slice(0, path.lastIndexOf('/') + 1);
-  const pageOf = (url) => url.pathname.slice(url.pathname.lastIndexOf('/') + 1);
+  const pageOf = (url) => url.pathname.slice(url.pathname.lastIndexOf('/') + 1) || 'index.html';
   function isDarknessPage(url) {
     if (url.origin !== location.origin) return false;
     if (baseDir(url.pathname) !== baseDir(location.pathname)) return false;
-    return PAGES.has(pageOf(url));
+    return PAGES.has(url.pathname.slice(url.pathname.lastIndexOf('/') + 1));
   }
   let shown = pageOf(location);
 
@@ -111,7 +111,13 @@
     }
     return cache.get(href);
   };
-  const pageUrl = (url) => { const u = new URL(url.href); u.hash = ''; u.search = ''; return u.href; };
+  const pageUrl = (url) => {
+    const u = new URL(url.href);
+    u.hash = '';
+    u.search = '';
+    if (u.pathname.endsWith('/')) u.pathname += 'index.html';
+    return u.href;
+  };
 
   /* ---------- Seamless DOM swap ---------- */
   let busy = false;
@@ -212,8 +218,8 @@
 
     const targetPage = pageOf(url);
     if (targetPage === shown) {
-      // Same page: if navigating to realm.html without skip/hash (opening gate), let openGate handle it
-      if (targetPage === 'realm.html' && url.searchParams.get('skip') !== '1' && !url.hash) {
+      // Same page: if navigating to index.html without skip/hash (opening gate), let openGate handle it
+      if (targetPage === 'index.html' && url.searchParams.get('skip') !== '1' && !url.hash) {
         if (typeof window.__openDarkGate === 'function') {
           event.preventDefault();
           window.__openDarkGate();
@@ -249,7 +255,7 @@
 
   // Pre-warm the sibling Darkness page in idle time for instant swaps
   const warm = () => {
-    const other = shown === 'realm-profile.html' ? 'realm.html' : 'realm-profile.html';
+    const other = shown === 'realm-profile.html' ? 'index.html' : 'realm-profile.html';
     getText(new URL(other, location.href).href).catch(() => {});
   };
   if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 3500 }); else setTimeout(warm, 2000);

@@ -1,700 +1,756 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="is-locked" data-realm="crimson">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Alfan Hanif Dwi Putra — Informatics student, web developer, UI/UX designer, and AI enthusiast." />
-    <meta name="theme-color" content="#0d0f0d" />
+    <meta name="description" content="Alfan Hanif Dwi Putra — Darkness Theme Portfolio: Selected Work, GitHub Archive, Bappeda Sleman Internship, Certificates, Experience & Stippled Trading Terminal." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://alfanhanif.my.id/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Alfan Hanif Dwi Putra — Digital designer &amp; web developer" />
-    <meta property="og:description" content="Websites for local businesses: e-commerce, inventory, financial recaps and payment flows." />
-    <meta property="og:image" content="profile-photo.jpeg" />
-    <title>Alfan Hanif Dwi Putra — Digital designer &amp; AI enthusiast</title>
+    <meta property="og:url" content="https://alfanhanif.my.id/" />
+    <meta property="og:title" content="Alfan Hanif Dwi Putra — Darkness &amp; Classic Portfolio" />
+    <meta property="og:description" content="Informatics student, UI/UX designer &amp; full-stack developer. Explore Selected Work, GitHub Archive, Bappeda Sleman Internship, Certificates &amp; Trade My Work." />
+    <meta property="og:image" content="https://alfanhanif.my.id/profile-photo.jpeg" />
+    <title>Alfan Hanif — Darkness Theme Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-    <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="style.css?v=48" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+    <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};try{var r=localStorage.getItem('alfan-dark-realm');if(r==='crimson'||r==='mono'||r==='phosphor')d.dataset.realm=r;}catch(x){}var q=new URLSearchParams(location.search);if(q.get('skip')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
+    <link rel="stylesheet" href="realm.css?v=9" />
   </head>
   <body>
-    <!-- WELCOME SCREEN (shown once per visit) -->
-    <div class="intro-screen" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-      <div class="intro-glow" aria-hidden="true"></div>
-      <canvas class="intro-sea" aria-hidden="true"></canvas>
-      <div class="intro-inner">
-        <p class="intro-kicker"><span class="brand-mark">AH</span> Alfan Hanif Dwi Putra · Portfolio</p>
-        <h2 class="welcome-title" id="intro-title" aria-label="Welcome"><span class="intro-word" aria-hidden="true"><span class="wave-letter" style="--i:0">W</span><span class="wave-letter" style="--i:1">e</span><span class="wave-letter" style="--i:2">l</span><span class="wave-letter" style="--i:3">c</span><span class="wave-letter" style="--i:4">o</span><span class="wave-letter" style="--i:5">m</span><span class="wave-letter" style="--i:6">e</span><em class="wave-letter" style="--i:7">.</em></span></h2>
-        <p class="intro-text">Thanks for stopping by. Choose your preferred visual experience — Classic or Darkness — and explore my work.</p>
-        <ul class="intro-chips" aria-label="Inside this portfolio"><li style="--i:0">Projects</li><li style="--i:1">Certificates</li><li style="--i:2">Experience</li><li style="--i:3">Trading Terminal</li></ul>
-        <div class="intro-actions">
-          <button class="button button-primary intro-enter" type="button" data-intro="enter">Classic Theme <span aria-hidden="true">♪</span></button>
-          <a class="button button-darkness" href="realm.html">Darkness Theme <span aria-hidden="true">✦</span></a>
+    <a class="skip-link" href="#about">Skip to content</a>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <!-- Shared SVG Icon Sprite (Language Marks + Pixel Work Badges for AWX & Certificates) -->
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-html" viewBox="0 0 24 24"><path fill="#fff" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438z"/><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></symbol>
+      <symbol id="i-css" viewBox="0 0 24 24"><rect width="24" height="24" rx="3.84" fill="#fff"/><path fill="#663399" d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></symbol>
+      <symbol id="i-js" viewBox="0 0 24 24"><rect width="24" height="24" fill="#000"/><path fill="#F7DF1E" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></symbol>
+      <symbol id="i-sql" viewBox="0 0 24 24"><g fill="none" stroke="#4479A1" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3" fill="#4479A1" fill-opacity=".25"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></g></symbol>
+      <symbol id="i-python" viewBox="0 0 24 24"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095"/><path fill="#FFD43B" d="M18.418 6.119v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zM15.202 19.926a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
+      <symbol id="i-php" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5.6" fill="#fff"/><path fill="#777BB4" d="M7.01 10.207h-.944l-.515 2.648h.838c.556 0 .97-.105 1.242-.314.272-.21.455-.559.55-1.049.092-.47.05-.802-.124-.995-.175-.193-.523-.29-1.047-.29zM12 5.688C5.373 5.688 0 8.514 0 12s5.373 6.313 12 6.313S24 15.486 24 12c0-3.486-5.373-6.312-12-6.312zm-3.26 7.451c-.261.25-.575.438-.917.551-.336.108-.765.164-1.285.164H5.357l-.327 1.681H3.652l1.23-6.326h2.65c.797 0 1.378.209 1.744.628.366.418.476 1.002.33 1.752a2.836 2.836 0 0 1-.305.847c-.143.255-.33.49-.561.703zm4.024.715l.543-2.799c.063-.318.039-.536-.068-.651-.107-.116-.336-.174-.687-.174H11.46l-.704 3.625H9.388l1.23-6.327h1.367l-.327 1.682h1.218c.767 0 1.295.134 1.586.401s.378.7.263 1.299l-.572 2.944h-1.389zm7.597-2.265a2.782 2.782 0 0 1-.305.847c-.143.255-.33.49-.561.703a2.44 2.44 0 0 1-.917.551c-.336.108-.765.164-1.286.164h-1.18l-.327 1.682h-1.378l1.23-6.326h2.649c.797 0 1.378.209 1.744.628.366.417.477 1.001.331 1.751zM17.766 10.207h-.943l-.516 2.648h.838c.557 0 .971-.105 1.242-.314.272-.21.455-.559.551-1.049.092-.47.049-.802-.125-.995s-.524-.29-1.047-.29z"/></symbol>
+      <symbol id="i-ts" viewBox="0 0 24 24"><rect x=".5" y=".5" width="23" height="23" rx="1.1" fill="#fff"/><path fill="#3178C6" d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></symbol>
+      <symbol id="px-risol" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="7" height="1" class="pi-screen"/><rect x="8" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="1" height="1" class="pi-screen"/><rect x="2" y="2" width="4" height="1" class="pi-warm"/><rect x="6" y="2" width="2" height="1" class="pi-screen"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-screen"/><rect x="2" y="3" width="1" height="1" class="pi-warm"/><rect x="3" y="3" width="3" height="1" class="pi-accent"/><rect x="6" y="3" width="1" height="1" class="pi-warm"/><rect x="7" y="3" width="1" height="1" class="pi-screen"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="1" height="1" class="pi-screen"/><rect x="2" y="4" width="4" height="1" class="pi-warm"/><rect x="6" y="4" width="2" height="1" class="pi-screen"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="7" height="1" class="pi-screen"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="9" height="1" class="pi-dark"/><rect x="1" y="7" width="7" height="1" class="pi-metal"/><rect x="0" y="8" width="9" height="1" class="pi-metal"/></symbol>
+      <symbol id="px-getuk" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="3" y="0" width="3" height="1" class="pi-dark"/><rect x="2" y="1" width="1" height="1" class="pi-dark"/><rect x="6" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="9" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="7" height="1" class="pi-paper"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="7" height="1" class="pi-accent"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="7" height="1" class="pi-warm"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="7" height="1" class="pi-paper"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="0" y="7" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="7" height="1" class="pi-accent"/><rect x="8" y="7" width="1" height="1" class="pi-dark"/><rect x="0" y="8" width="9" height="1" class="pi-dark"/></symbol>
+      <symbol id="px-bengkel" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="1" y="1" width="7" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="7" height="1" class="pi-metal"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-metal"/><rect x="2" y="3" width="1" height="1" class="pi-accent"/><rect x="3" y="3" width="3" height="1" class="pi-metal"/><rect x="6" y="3" width="1" height="1" class="pi-warm"/><rect x="7" y="3" width="1" height="1" class="pi-metal"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="3" height="1" class="pi-accent"/><rect x="4" y="4" width="1" height="1" class="pi-metal"/><rect x="5" y="4" width="1" height="1" class="pi-warm"/><rect x="6" y="4" width="1" height="1" class="pi-metal"/><rect x="7" y="4" width="1" height="1" class="pi-warm"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="1" height="1" class="pi-metal"/><rect x="2" y="5" width="1" height="1" class="pi-accent"/><rect x="3" y="5" width="3" height="1" class="pi-metal"/><rect x="6" y="5" width="1" height="1" class="pi-warm"/><rect x="7" y="5" width="1" height="1" class="pi-metal"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="2" height="1" class="pi-metal"/><rect x="3" y="6" width="3" height="1" class="pi-dark"/><rect x="6" y="6" width="2" height="1" class="pi-metal"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="2" height="1" class="pi-dark"/><rect x="6" y="7" width="2" height="1" class="pi-dark"/></symbol>
+      <symbol id="px-cert" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="7" height="1" class="pi-paper"/><rect x="8" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="1" height="1" class="pi-paper"/><rect x="2" y="2" width="4" height="1" class="pi-ink"/><rect x="6" y="2" width="2" height="1" class="pi-paper"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="7" height="1" class="pi-paper"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="1" height="1" class="pi-paper"/><rect x="2" y="4" width="2" height="1" class="pi-ink"/><rect x="4" y="4" width="4" height="1" class="pi-paper"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="4" height="1" class="pi-paper"/><rect x="5" y="5" width="2" height="1" class="pi-warm"/><rect x="7" y="5" width="1" height="1" class="pi-paper"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="3" height="1" class="pi-paper"/><rect x="4" y="6" width="3" height="1" class="pi-warm"/><rect x="7" y="6" width="1" height="1" class="pi-paper"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="0" y="7" width="5" height="1" class="pi-dark"/><rect x="5" y="7" width="1" height="1" class="pi-warm"/><rect x="6" y="7" width="3" height="1" class="pi-dark"/><rect x="5" y="8" width="1" height="1" class="pi-warm"/></symbol>
+      <symbol id="px-code" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="1" height="1" class="pi-warm"/><rect x="2" y="1" width="1" height="1" class="pi-accent"/><rect x="3" y="1" width="1" height="1" class="pi-paper"/><rect x="4" y="1" width="5" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="8" height="1" class="pi-screen"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-screen"/><rect x="2" y="3" width="2" height="1" class="pi-accent"/><rect x="4" y="3" width="5" height="1" class="pi-screen"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="3" height="1" class="pi-screen"/><rect x="4" y="4" width="2" height="1" class="pi-paper"/><rect x="6" y="4" width="3" height="1" class="pi-screen"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="1" height="1" class="pi-screen"/><rect x="2" y="5" width="3" height="1" class="pi-accent"/><rect x="5" y="5" width="1" height="1" class="pi-screen"/><rect x="6" y="5" width="2" height="1" class="pi-paper"/><rect x="8" y="5" width="1" height="1" class="pi-screen"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="7" height="1" class="pi-screen"/><rect x="0" y="7" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="8" height="1" class="pi-screen"/><rect x="0" y="8" width="9" height="1" class="pi-dark"/></symbol>
+    </svg>
+
+    <!-- Atmospheric Webpunk Live Page Background (Pin 2: 581457001935053002) -->
+    <canvas class="webpunk-bg" id="webpunk-bg" aria-hidden="true"></canvas>
+
+    <!-- 1. INTERACTIVE WELCOME GATE (Pin 1: Creation of Adam CRT Pixel/ASCII Mosaic + Theme Selector) -->
+    <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <canvas class="gate-mosaic" id="gate-mosaic" aria-hidden="true"></canvas>
+      <div class="gate-scanlines" aria-hidden="true"></div>
+      <div class="gate-top-bar">
+        <span><i class="cv-dot" aria-hidden="true"></i>CREATION // CRT PIXEL MOSAIC · MOVE OR CLICK TO SPARK</span>
+        <span id="gate-coords">X:640 Y:360</span>
+      </div>
+      <div class="gate-frame">
+        <div class="gate-telemetry">
+          <span>DARKNESS EDITION // OST + SFX READY</span>
+          <span id="gate-pct">000%</span>
         </div>
-        <p class="intro-note"><span class="intro-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Classic starts music automatically · Darkness opens the WebGL Eclipse edition. <span class="intro-key" aria-hidden="true">or press <kbd>Enter</kbd></span></p>
+        <h2 class="gate-title" id="gate-title">Alfan <em>Hanif</em></h2>
+        <p class="gate-sub">Choose your theme · Darkness (Sound On) or Classic</p>
+        <div class="gate-rail" aria-hidden="true"><div class="gate-fill" id="gate-fill"></div></div>
+        <div class="gate-status">
+          <span id="gate-step">SYNCHRONIZING DOT-MATRIX...</span>
+          <span>ECLIPSE NOCTURNE ♪</span>
+        </div>
+        <div class="gate-actions">
+          <button class="gate-enter gate-enter-primary" id="gate-enter" type="button">DARKNESS THEME ♪</button>
+          <a class="gate-enter gate-enter-classic" href="classic.html">CLASSIC THEME ↗</a>
+        </div>
       </div>
     </div>
-  <svg class="icon-sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-html" viewBox="0 0 24 24"><path fill="#fff" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438z"/><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></symbol>
-    <symbol id="i-css" viewBox="0 0 24 24"><rect width="24" height="24" rx="3.84" fill="#fff"/><path fill="#663399" d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></symbol>
-    <symbol id="i-js" viewBox="0 0 24 24"><rect width="24" height="24" fill="#000"/><path fill="#F7DF1E" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></symbol>
-    <symbol id="i-sql" viewBox="0 0 24 24"><g fill="none" stroke="#4479A1" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3" fill="#4479A1" fill-opacity=".25"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></g></symbol>
-    <symbol id="i-python" viewBox="0 0 24 24"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095"/><path fill="#FFD43B" d="M18.418 6.119v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zM15.202 19.926a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></symbol>
-    <symbol id="i-php" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5.6" fill="#fff"/><path fill="#777BB4" d="M7.01 10.207h-.944l-.515 2.648h.838c.556 0 .97-.105 1.242-.314.272-.21.455-.559.55-1.049.092-.47.05-.802-.124-.995-.175-.193-.523-.29-1.047-.29zM12 5.688C5.373 5.688 0 8.514 0 12s5.373 6.313 12 6.313S24 15.486 24 12c0-3.486-5.373-6.312-12-6.312zm-3.26 7.451c-.261.25-.575.438-.917.551-.336.108-.765.164-1.285.164H5.357l-.327 1.681H3.652l1.23-6.326h2.65c.797 0 1.378.209 1.744.628.366.418.476 1.002.33 1.752a2.836 2.836 0 0 1-.305.847c-.143.255-.33.49-.561.703zm4.024.715l.543-2.799c.063-.318.039-.536-.068-.651-.107-.116-.336-.174-.687-.174H11.46l-.704 3.625H9.388l1.23-6.327h1.367l-.327 1.682h1.218c.767 0 1.295.134 1.586.401s.378.7.263 1.299l-.572 2.944h-1.389zm7.597-2.265a2.782 2.782 0 0 1-.305.847c-.143.255-.33.49-.561.703a2.44 2.44 0 0 1-.917.551c-.336.108-.765.164-1.286.164h-1.18l-.327 1.682h-1.378l1.23-6.326h2.649c.797 0 1.378.209 1.744.628.366.417.477 1.001.331 1.751zM17.766 10.207h-.943l-.516 2.648h.838c.557 0 .971-.105 1.242-.314.272-.21.455-.559.551-1.049.092-.47.049-.802-.125-.995s-.524-.29-1.047-.29z"/></symbol>
-    <symbol id="i-ts" viewBox="0 0 24 24"><rect x=".5" y=".5" width="23" height="23" rx="1.1" fill="#fff"/><path fill="#3178C6" d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></symbol>
-    <symbol id="px-risol" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="7" height="1" class="pi-screen"/><rect x="8" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="1" height="1" class="pi-screen"/><rect x="2" y="2" width="4" height="1" class="pi-warm"/><rect x="6" y="2" width="2" height="1" class="pi-screen"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-screen"/><rect x="2" y="3" width="1" height="1" class="pi-warm"/><rect x="3" y="3" width="3" height="1" class="pi-accent"/><rect x="6" y="3" width="1" height="1" class="pi-warm"/><rect x="7" y="3" width="1" height="1" class="pi-screen"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="1" height="1" class="pi-screen"/><rect x="2" y="4" width="4" height="1" class="pi-warm"/><rect x="6" y="4" width="2" height="1" class="pi-screen"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="7" height="1" class="pi-screen"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="9" height="1" class="pi-dark"/><rect x="1" y="7" width="7" height="1" class="pi-metal"/><rect x="0" y="8" width="9" height="1" class="pi-metal"/></symbol><symbol id="px-getuk" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="3" y="0" width="3" height="1" class="pi-dark"/><rect x="2" y="1" width="1" height="1" class="pi-dark"/><rect x="6" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="9" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="7" height="1" class="pi-paper"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="7" height="1" class="pi-accent"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="7" height="1" class="pi-warm"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="7" height="1" class="pi-paper"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="0" y="7" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="7" height="1" class="pi-accent"/><rect x="8" y="7" width="1" height="1" class="pi-dark"/><rect x="0" y="8" width="9" height="1" class="pi-dark"/></symbol><symbol id="px-bengkel" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="1" y="1" width="7" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="7" height="1" class="pi-metal"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-metal"/><rect x="2" y="3" width="1" height="1" class="pi-accent"/><rect x="3" y="3" width="3" height="1" class="pi-metal"/><rect x="6" y="3" width="1" height="1" class="pi-warm"/><rect x="7" y="3" width="1" height="1" class="pi-metal"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="3" height="1" class="pi-accent"/><rect x="4" y="4" width="1" height="1" class="pi-metal"/><rect x="5" y="4" width="1" height="1" class="pi-warm"/><rect x="6" y="4" width="1" height="1" class="pi-metal"/><rect x="7" y="4" width="1" height="1" class="pi-warm"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="1" height="1" class="pi-metal"/><rect x="2" y="5" width="1" height="1" class="pi-accent"/><rect x="3" y="5" width="3" height="1" class="pi-metal"/><rect x="6" y="5" width="1" height="1" class="pi-warm"/><rect x="7" y="5" width="1" height="1" class="pi-metal"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="2" height="1" class="pi-metal"/><rect x="3" y="6" width="3" height="1" class="pi-dark"/><rect x="6" y="6" width="2" height="1" class="pi-metal"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="2" height="1" class="pi-dark"/><rect x="6" y="7" width="2" height="1" class="pi-dark"/></symbol><symbol id="px-cert" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="7" height="1" class="pi-paper"/><rect x="8" y="1" width="1" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="1" height="1" class="pi-paper"/><rect x="2" y="2" width="4" height="1" class="pi-ink"/><rect x="6" y="2" width="2" height="1" class="pi-paper"/><rect x="8" y="2" width="1" height="1" class="pi-dark"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="7" height="1" class="pi-paper"/><rect x="8" y="3" width="1" height="1" class="pi-dark"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="1" height="1" class="pi-paper"/><rect x="2" y="4" width="2" height="1" class="pi-ink"/><rect x="4" y="4" width="4" height="1" class="pi-paper"/><rect x="8" y="4" width="1" height="1" class="pi-dark"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="4" height="1" class="pi-paper"/><rect x="5" y="5" width="2" height="1" class="pi-warm"/><rect x="7" y="5" width="1" height="1" class="pi-paper"/><rect x="8" y="5" width="1" height="1" class="pi-dark"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="3" height="1" class="pi-paper"/><rect x="4" y="6" width="3" height="1" class="pi-warm"/><rect x="7" y="6" width="1" height="1" class="pi-paper"/><rect x="8" y="6" width="1" height="1" class="pi-dark"/><rect x="0" y="7" width="5" height="1" class="pi-dark"/><rect x="5" y="7" width="1" height="1" class="pi-warm"/><rect x="6" y="7" width="3" height="1" class="pi-dark"/><rect x="5" y="8" width="1" height="1" class="pi-warm"/></symbol><symbol id="px-code" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" class="pi-dark"/><rect x="0" y="1" width="1" height="1" class="pi-dark"/><rect x="1" y="1" width="1" height="1" class="pi-warm"/><rect x="2" y="1" width="1" height="1" class="pi-accent"/><rect x="3" y="1" width="1" height="1" class="pi-paper"/><rect x="4" y="1" width="5" height="1" class="pi-dark"/><rect x="0" y="2" width="1" height="1" class="pi-dark"/><rect x="1" y="2" width="8" height="1" class="pi-screen"/><rect x="0" y="3" width="1" height="1" class="pi-dark"/><rect x="1" y="3" width="1" height="1" class="pi-screen"/><rect x="2" y="3" width="2" height="1" class="pi-accent"/><rect x="4" y="3" width="5" height="1" class="pi-screen"/><rect x="0" y="4" width="1" height="1" class="pi-dark"/><rect x="1" y="4" width="3" height="1" class="pi-screen"/><rect x="4" y="4" width="2" height="1" class="pi-paper"/><rect x="6" y="4" width="3" height="1" class="pi-screen"/><rect x="0" y="5" width="1" height="1" class="pi-dark"/><rect x="1" y="5" width="1" height="1" class="pi-screen"/><rect x="2" y="5" width="3" height="1" class="pi-accent"/><rect x="5" y="5" width="1" height="1" class="pi-screen"/><rect x="6" y="5" width="2" height="1" class="pi-paper"/><rect x="8" y="5" width="1" height="1" class="pi-screen"/><rect x="0" y="6" width="1" height="1" class="pi-dark"/><rect x="1" y="6" width="7" height="1" class="pi-screen"/><rect x="0" y="7" width="1" height="1" class="pi-dark"/><rect x="1" y="7" width="8" height="1" class="pi-screen"/><rect x="0" y="8" width="9" height="1" class="pi-dark"/></symbol>
-  </svg>
-    <a class="skip-link" href="#about">Skip to content</a>
-    <div class="progress" aria-hidden="true"></div>
-    <div class="cursor-glow" aria-hidden="true"></div>
-    <div class="noise" aria-hidden="true"></div>
-    <div class="aurora aurora-one" aria-hidden="true"></div>
-    <div class="aurora aurora-two" aria-hidden="true"></div>
-    <div class="aurora aurora-three" aria-hidden="true"></div>
 
-    <header class="site-header">
-      <nav class="nav shell" aria-label="Main navigation">
-        <a class="brand" href="#top" aria-label="Alfan Hanif Dwi Putra, back to top">
-          <span class="brand-mark">AH</span>
-          <span class="brand-name">alfan<span>hanif</span></span>
+    <!-- 2. COMPLETE STICKY HAIRLINE HEADER (Matches Classic Navigation + GitHub Archive) -->
+    <header class="top-bar">
+      <nav class="nav-row shell" aria-label="Main navigation">
+        <a class="brand-mark" href="#top" aria-label="Alfan Hanif Dwi Putra, back to top">
+          <strong>Alfan Hanif</strong>
+          <span>DARKNESS</span>
         </a>
 
         <div class="nav-links" id="nav-links">
-          <a href="profile.html">Profile</a>
+          <a href="realm-profile.html">Profile</a>
           <a href="#work">Work</a>
+          <a href="#github">GitHub</a>
           <a href="#videos">Videos</a>
           <a href="#internship">Internship</a>
           <a href="#certificates">Certificates</a>
           <a href="#experience">Experience</a>
           <a href="#play">Play</a>
           <a href="#contact">Contact</a>
-          <a class="nav-cv" href="realm.html" title="Switch to Darkness Theme">Darkness ✦</a>
-          <a class="nav-cv" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" data-cv aria-haspopup="dialog">CV <span aria-hidden="true">↓</span></a>
+          <a class="nav-alt" href="classic.html">Classic ↗</a>
+          <a href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" data-cv aria-haspopup="dialog">CV ↓</a>
         </div>
 
-        <div class="nav-actions">
-          <a class="availability" href="#contact"><span class="pulse-dot"></span> Open to ideas</a>
-          <button class="theme-toggle" type="button" aria-label="Toggle light and dark theme" aria-pressed="false">
-            <span class="theme-icon">◐</span>
-          </button>
-          <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links">
-            <span></span><span></span>
-          </button>
+        <div class="nav-controls">
+          <button class="hud-btn" id="replay-gate" type="button" title="Open Welcome Theme Chooser">GATE</button>
+          <button class="hud-btn menu-btn" id="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">≡</button>
         </div>
       </nav>
     </header>
 
     <main id="top">
-      <!-- HERO -->
-      <section class="hero shell section-pad" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <button class="welcome-link intro" style="--d: 0" type="button" data-open-welcome><span aria-hidden="true">↺</span> Back to welcome</button>
-          <p class="eyebrow intro" style="--d: 0"><span class="eyebrow-line"></span> Informatics student · designer · builder</p>
-          <h1 id="hero-title" class="intro-title">
-            <span class="line"><span style="--d: 1">Making digital</span></span>
-            <span class="line"><span style="--d: 2">work feel <em>inevitable.</em></span></span>
-          </h1>
-          <p class="hero-lede intro" style="--d: 3">I’m Alfan — I blend interface design, visual identity, and AI experiments to turn rough ideas into clear, memorable experiences.</p>
-          <div class="hero-actions intro" style="--d: 4">
-            <a class="button button-primary magnetic" href="#work">Explore selected work <span>↗</span></a>
-            <a class="button button-quiet magnetic" href="#contact">Start a conversation <span>→</span></a>
-          </div>
-          <div class="hero-footnote intro" style="--d: 5">
-            <a href="#experience">Based in Yogyakarta</a>
-            <span class="footnote-separator">✳</span>
-            <a href="#contact">Open to thoughtful collaborations</a>
-          </div>
+      <!-- 3. CINEMATIC HERO — GLSL ECLIPSE + PARAMETRIC BUTTERFLY + CV HUD -->
+      <section class="hero" aria-labelledby="hero-title">
+        <canvas class="hero-gl" id="hero-gl" aria-hidden="true"></canvas>
+        <canvas class="hero-hud-canvas" id="hero-hud-canvas" aria-label="Interactive cosmic eclipse and holographic butterfly. Move pointer or tap to lure entity and pulse starlight."></canvas>
+        <div class="hero-fade" aria-hidden="true"></div>
+
+        <div class="hero-top-meta shell">
+          <span><i class="cv-dot" aria-hidden="true"></i>DARKNESS EDITION · <b>TAP SKY TO PULSE</b></span>
+          <span id="hero-coords">X: 000  Y: 000</span>
         </div>
 
-        <div class="hero-stage" aria-label="A visual summary of Alfan's work" data-parallax-root>
-          <div class="stage-grid pop" style="--d: 2"></div>
-          <div class="stage-orbit orbit-one"></div>
-          <div class="stage-orbit orbit-two"></div>
-          <a class="stage-core pop" href="#work" style="--d: 3" data-depth="10" aria-label="Go to selected work">
-            <span class="core-kicker">creative system / 01</span>
-            <strong>make<br /><i>meaning</i><br />visible.</strong>
-            <span class="core-caption">UI/UX · Branding · AI</span>
-          </a>
-          <a class="profile-photo-wrap pop" href="profile.html" style="--d: 4" data-depth="18" aria-label="Read Alfan's profile">
-            <img class="profile-photo" src="profile-photo-web.jpg" width="750" height="1334" alt="Alfan Hanif Dwi Putra" decoding="async" fetchpriority="high" />
-            <span class="profile-tag">
-              <span>ALFAN HANIF</span>
-              <strong>Visual + code</strong>
-            </span>
-          </a>
-          <a class="float-card float-card-top pop" href="profile.html#research" style="--d: 5" data-depth="26">
-            <span class="float-label">Currently exploring</span>
-            <strong>AI × Human<br />Interfaces</strong>
-            <span class="float-arrow">↗</span>
-          </a>
-          <a class="float-card float-card-bottom pop" href="#experience" style="--d: 6" data-depth="22">
-            <span class="float-number">07</span>
-            <span>languages<br />I build with</span>
-          </a>
-          <a class="stage-stamp pop" href="#contact" style="--d: 7" data-depth="30" aria-label="Contact Alfan">AH<br /><span>2026</span></a>
+        <div class="hero-bottom shell">
+          <div class="hero-copy">
+            <button class="welcome-back-btn" id="replay-gate-hero" type="button"><span aria-hidden="true">↺</span> Back to welcome · Switch Theme</button>
+            <p class="hero-kicker">INFORMATICS STUDENT · DESIGNER · BUILDER · YOGYAKARTA</p>
+            <h1 id="hero-title">Making digital work<br />feel <em>inevitable.</em></h1>
+            <p class="hero-lede">I’m Alfan — I blend interface design, visual identity, and AI experiments to turn rough ideas into clear, memorable experiences.</p>
+            <div class="btn-row">
+              <a class="cta cta-solid" href="#work">Explore selected work <span>↗</span></a>
+              <a class="cta" href="#play">Trade my work <span>↓</span></a>
+              <a class="cta" href="#contact">Start a conversation <span>→</span></a>
+            </div>
+          </div>
+
+          <aside class="hero-index" aria-label="At a glance">
+            <div class="hero-index-row"><span>Role</span><b>Full-Stack &amp; UI/UX</b></div>
+            <div class="hero-index-row"><span>University</span><b>AMIKOM Yogyakarta</b></div>
+            <div class="hero-index-row"><span>Internship</span><b>Bappeda Kab. Sleman</b></div>
+            <div class="hero-index-row"><span>GitHub</span><b><a href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">ALFANHANIF23115804 ↗</a></b></div>
+          </aside>
         </div>
       </section>
 
-      <!-- MARQUEE -->
+      <!-- LIVE VISUAL SPECTRUM BAR -->
+      <div class="spectrum-strip" role="region" aria-label="Visual shader spectrum">
+        <div class="spectrum-inner shell">
+          <span class="spectrum-hint">SHADER SPECTRUM // REAL-TIME POST-PROCESS</span>
+          <div class="pill-group">
+            <button class="pill" type="button" data-set-realm="crimson" aria-pressed="true">01 Crimson Eclipse</button>
+            <button class="pill" type="button" data-set-realm="mono" aria-pressed="false">02 1-Bit Stipple</button>
+            <button class="pill" type="button" data-set-realm="phosphor" aria-pressed="false">03 Phosphor CRT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DARKNESS EDITORIAL MARQUEE (Ported from Classic) -->
       <section class="signal-strip" aria-label="Areas of focus">
         <div class="signal-track">
-          <a href="#work" data-filter-link="web">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel">PROTOTYPING</a><i>✳</i><a href="profile.html#research">MACHINE LEARNING</a><i>✳</i><a href="#work" data-filter-link="web" tabindex="-1">UI/UX DESIGN</a><i>✳</i><a href="#work" data-open-project="getuk" tabindex="-1">BRAND IDENTITY</a><i>✳</i><a href="#work" data-open-project="bengkel" tabindex="-1">PROTOTYPING</a><i>✳</i><a href="profile.html#research" tabindex="-1">MACHINE LEARNING</a><i>✳</i>
+          <a href="#work" data-filter-link="web">UI/UX DESIGN</a><i>✦</i><a href="#work" data-open-project="getuk">BRAND IDENTITY</a><i>✦</i><a href="#work" data-open-project="bengkel">FULL-STACK SYSTEMS</a><i>✦</i><a href="#github">MACHINE LEARNING</a><i>✦</i><a href="#internship">BAPPEDA SLEMAN</a><i>✦</i><a href="#play">TRADE MY WORK</a><i>✦</i><a href="#work" data-filter-link="web" tabindex="-1">UI/UX DESIGN</a><i>✦</i><a href="#work" data-open-project="getuk" tabindex="-1">BRAND IDENTITY</a><i>✦</i><a href="#work" data-open-project="bengkel" tabindex="-1">FULL-STACK SYSTEMS</a><i>✦</i><a href="#github" tabindex="-1">MACHINE LEARNING</a><i>✦</i><a href="#internship" tabindex="-1">BAPPEDA SLEMAN</a><i>✦</i><a href="#play" tabindex="-1">TRADE MY WORK</a><i>✦</i>
         </div>
       </section>
 
-      <!-- 01 / ABOUT -->
-      <section class="about shell section-pad" id="about" aria-labelledby="about-title">
-        <div class="section-intro reveal" data-anim="left">
-          <p class="section-number">01 / The person behind the pixels</p>
-          <h2 id="about-title" class="reveal-title">Designing for<br /><span>people &amp; process.</span></h2>
-        </div>
-        <div class="about-content reveal stagger" data-anim="up">
-          <p class="about-lead">I’m a web developer with a background in customer service, UI/UX design, and full-stack development.</p>
-          <p>I design, build, and maintain integrated websites for SMEs and retail businesses — from responsive interfaces and inventory systems to cash-flow tracking and digital payment integrations.</p>
-          <p class="about-note"><span class="note-mark">↳</span> Technology should make the next step feel obvious.</p>
-          <a class="profile-cta" href="profile.html">
-            <span class="profile-cta-photo"><img src="profile-photo-web.jpg" loading="lazy" alt="" /></span>
-            <span class="profile-cta-text"><strong>Read my full profile</strong><span>Story, journey, research and how I work</span></span>
-            <span class="profile-cta-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- HIGHLIGHTS -->
-      <section class="numbers shell reveal stagger" data-anim="up" aria-label="Selected highlights">
-        <a class="number-card" href="#work" data-filter-link="web">
-          <span class="number-value" data-count-source="web">03</span>
-          <span class="number-label">web builds<br />for local businesses</span>
-          <span class="number-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="number-card number-card-accent" href="#experience">
-          <span class="number-value" data-count-source="roles">06</span>
-          <span class="number-label">roles across tech,<br />public sector &amp; hospitality</span>
-          <span class="number-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="number-card" href="#skills">
-          <span class="number-value" data-count-source="skills">11</span>
-          <span class="number-label">core skills<br />in the toolkit</span>
-          <span class="number-arrow" aria-hidden="true">↗</span>
-        </a>
-      </section>
-
-      <!-- 02 / SELECTED WORK -->
-      <section class="work shell section-pad" id="work" aria-labelledby="work-title">
-        <div class="section-heading reveal" data-anim="up">
+      <!-- 01 / ABOUT + INTERACTIVE 1-BIT / PHOSPHOR PORTRAIT + CLASSIC HIGHLIGHTS -->
+      <section class="section shell reveal" id="about" aria-labelledby="about-title">
+        <div class="sec-head">
           <div>
-            <p class="section-number">02 / Selected work</p>
-            <h2 id="work-title" class="reveal-title">Websites that make<br /><span>work flow better.</span></h2>
+            <p class="sec-label">01 // THE PERSON BEHIND THE PIXELS</p>
+            <h2 id="about-title">Designing for<br /><em>people &amp; process.</em></h2>
           </div>
-          <p class="section-aside">From souvenir shops to gaming workshops, I build interfaces that make everyday operations clearer. Open any card to see the details.</p>
+          <p class="sec-desc">Same portfolio content and structure as Classic — reimagined inside the Darkness visual system. Move across the portrait to scan between 1-bit stipple and CRT phosphor.</p>
         </div>
 
-        <div class="filter-row reveal" data-anim="up" role="tablist" aria-label="Filter projects">
-          <button class="filter-button is-active" type="button" data-filter="all" role="tab" aria-selected="true">All work <span>04</span></button>
-          <button class="filter-button" type="button" data-filter="web" role="tab" aria-selected="false">Web builds <span>03</span></button>
-          <button class="filter-button" type="button" data-filter="experience" role="tab" aria-selected="false">Experience <span>01</span></button>
+        <div class="about-layout">
+          <aside class="portrait-stage" aria-label="Interactive 1-bit stipple and CRT phosphor portrait">
+            <div class="portrait-bar">
+              <span>PLATE 01 // ALFAN HANIF</span>
+              <span id="portrait-coords">X:270 Y:302</span>
+            </div>
+            <div class="portrait-canvas-box">
+              <canvas class="portrait-canvas" id="portrait-canvas"></canvas>
+            </div>
+            <div class="portrait-foot">
+              <div class="pill-group">
+                <button class="pill" type="button" data-p-mode="scan" aria-pressed="true">Scan</button>
+                <button class="pill" type="button" data-p-mode="1bit" aria-pressed="false">1-Bit</button>
+                <button class="pill" type="button" data-p-mode="phosphor" aria-pressed="false">Phosphor</button>
+              </div>
+              <p class="portrait-caption">Floyd-Steinberg 1-bit error diffusion &amp; RGB CRT phosphor subpixel raster — hover or tap to shift lens.</p>
+            </div>
+          </aside>
+
+          <div class="about-copy-col">
+            <p class="about-lead">I’m a web developer with a background in customer service, UI/UX design, and full-stack development.</p>
+            <p class="about-body">I design, build, and maintain integrated websites for SMEs and retail businesses — from responsive interfaces and inventory systems to cash-flow tracking and digital payment integrations.</p>
+            <blockquote class="about-quote"><span>↳</span> Technology should make the next step feel obvious.</blockquote>
+
+            <a class="profile-link-box" href="realm-profile.html">
+              <img src="profile-photo-web.jpg" loading="lazy" decoding="async" alt="Alfan Hanif Dwi Putra" />
+              <div>
+                <strong>Read my full profile</strong>
+                <span>Story, journey, research and how I work</span>
+              </div>
+              <span class="profile-link-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <div class="numbers-grid reveal stagger" aria-label="Selected highlights">
+              <a class="num-card" href="#work" data-filter-link="web">
+                <span class="num-val" data-count-target="3">03</span>
+                <span class="num-lbl">web builds<br />for local businesses</span>
+                <span class="num-arr" aria-hidden="true">↗</span>
+              </a>
+              <a class="num-card num-card-accent" href="#experience">
+                <span class="num-val" data-count-target="6">06</span>
+                <span class="num-lbl">roles across tech,<br />public sector &amp; hospitality</span>
+                <span class="num-arr" aria-hidden="true">↗</span>
+              </a>
+              <a class="num-card" href="#skills">
+                <span class="num-val" data-count-target="11">11</span>
+                <span class="num-lbl">core skills<br />in the toolkit</span>
+                <span class="num-arr" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 / SELECTED WORK (EXACT CLASSIC LOGOS & 2-COLUMN LAYOUT — DARKNESS THEME) -->
+      <section class="section shell reveal" id="work" aria-labelledby="work-title">
+        <div class="sec-head">
+          <div>
+            <p class="sec-label">02 // SELECTED WORK</p>
+            <h2 id="work-title">Websites that make<br /><em>work flow better.</em></h2>
+          </div>
+          <p class="sec-desc">From souvenir shops to gaming workshops, I build interfaces that make everyday operations clearer. Open any card to see the details.</p>
         </div>
 
-        <div class="project-grid reveal stagger" data-anim="up" id="project-grid">
-          <article class="project-card project-card-featured tilt" data-category="web" data-open-project="getuk" tabindex="0" role="button" aria-label="Open Getuk Gondok project">
+        <div class="tab-bar" role="tablist" aria-label="Filter projects">
+          <button class="pill is-active" type="button" data-filter="all" role="tab" aria-selected="true">All work <span>04</span></button>
+          <button class="pill" type="button" data-filter="web" role="tab" aria-selected="false">Web builds <span>03</span></button>
+          <button class="pill" type="button" data-filter="experience" role="tab" aria-selected="false">Experience <span>01</span></button>
+        </div>
+
+        <div class="project-grid" id="project-grid">
+          <article class="project-card" data-category="web" data-open-project="getuk" tabindex="0" role="button" aria-label="Open Getuk Gondok project">
             <div class="project-art art-getuk">
               <img class="getuk-photo" src="getuk-gondok.jpg" loading="lazy" alt="Getuk Gondok logo with colourful getuk" />
               <span class="getuk-photo-chip">GETUK GONDOK / ORIGINAL MARK</span>
               <span class="art-caption">FRONT-END / 2026</span>
-              <span class="art-count" data-shot-count="getuk"></span>
+              <span class="art-count">8 screenshots</span>
             </div>
             <div class="project-meta"><span>01 — Front-end developer</span><span>Jun–Jul 2026</span></div>
             <h3>Getuk <em>Gondok</em></h3>
             <p>Responsive souvenir e-commerce UI with catalog filters, a shopping cart, pickup location choice, and a direct order flow.</p>
-            <span class="text-link">View project &amp; screenshots <span>↗</span></span>
+            <span class="card-action">View project &amp; screenshots <span>↗</span></span>
           </article>
 
-          <article class="project-card tilt" data-category="web" data-open-project="bengkel" tabindex="0" role="button" aria-label="Open Bengkel Gamer project">
+          <article class="project-card" data-category="web" data-open-project="bengkel" tabindex="0" role="button" aria-label="Open Bengkel Gamer project">
             <div class="project-art art-sentiment">
               <img class="project-photo" src="WhatsApp Image 2026-11-13 at 04.18.16.jpeg" loading="lazy" alt="Bengkel Gamer dashboard" />
-              <div class="signal-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <div class="art-chip">FULL STACK</div>
               <div class="art-word">bengkel<br /><span>gamer.</span></div>
               <span class="art-caption">SYSTEMS / 2026</span>
-              <span class="art-count" data-shot-count="bengkel"></span>
+              <span class="art-count">6 screenshots</span>
             </div>
             <div class="project-meta"><span>02 — Full-stack developer</span><span>Aug–Sep 2026</span></div>
             <h3>Bengkel <em>Gamer</em></h3>
             <p>Full-stack website and database architecture for workshop operations, gear sales, real-time stock, finances, and payroll.</p>
-            <span class="text-link">View project &amp; screenshots <span>↗</span></span>
+            <span class="card-action">View project &amp; screenshots <span>↗</span></span>
           </article>
 
-          <article class="project-card tilt" data-category="web" data-open-project="risol" tabindex="0" role="button" aria-label="Open Risol Primadona project">
+          <article class="project-card" data-category="web" data-open-project="risol" tabindex="0" role="button" aria-label="Open Risol Primadona project">
             <div class="project-art art-risol">
               <img class="project-photo" src="risol-primadona.jpeg" loading="lazy" alt="Risol Primadona logo" />
               <span class="project-photo-chip">RISOL PRIMADONA / DEMO VIDEO</span>
               <span class="art-caption">FRONT-END / 2025</span>
-              <span class="art-count" data-shot-count="risol"></span>
+              <span class="art-count">2 screenshots</span>
             </div>
             <div class="project-meta"><span>03 — Front-end developer</span><span>May–Jun 2025</span></div>
             <h3>Risol <em>Primadona</em></h3>
             <p>Sales website for a snack business with inventory tracking, daily financial recaps, and end-user payment flow.</p>
-            <span class="text-link">Watch demo video &amp; notes <span>▶</span></span>
+            <span class="card-action">Watch demo video &amp; notes <span>▶</span></span>
           </article>
 
-          <article class="project-card tilt" data-category="experience" data-open-project="coffee" tabindex="0" role="button" aria-label="Open coffee shop experience notes">
+          <article class="project-card" data-category="experience" data-open-project="coffee" tabindex="0" role="button" aria-label="Open coffee shop experience notes">
             <div class="project-art art-mausta">
               <img class="project-photo" src="garasi-kopi.jpeg" loading="lazy" alt="Garasi Kopi logo" />
               <span class="project-photo-chip">GARASI KOPI / ORIGINAL MARK</span>
               <span class="art-caption">HOSPITALITY / 2021–22</span>
+              <span class="art-count">2 photos</span>
             </div>
             <div class="project-meta"><span>04 — Barista</span><span>2021–22</span></div>
             <h3>Garasi <em>Kopi</em></h3>
             <p>Customer service, raw-material inventory, espresso calibration, cashier operations, and daily sales support.</p>
-            <span class="text-link">Open experience notes <span>↗</span></span>
+            <span class="card-action">Open experience notes <span>↗</span></span>
           </article>
         </div>
-        <p class="work-footnote reveal" data-anim="up"><span></span> <a href="profile.html#research">More code and research on my profile →</a></p>
+
+        <p class="work-footnote"><i aria-hidden="true"></i> <a href="realm-profile.html#research">More code and research on my profile →</a></p>
       </section>
 
-      <!-- 02.5 / VIDEO PROJECTS -->
-      <section class="videos shell section-pad" id="videos" aria-labelledby="videos-title">
-        <div class="section-heading reveal" data-anim="up">
+      <!-- 02.2 / COMPLETE GITHUB REPOSITORY ARCHIVE & DEPLOYED APPS -->
+      <section class="section shell reveal" id="github" aria-labelledby="gh-title">
+        <div class="sec-head">
           <div>
-            <p class="section-number">02.5 / Video Project</p>
-            <h2 id="videos-title" class="reveal-title">Explaining AI,<br /><span>data &amp; systems.</span></h2>
+            <p class="sec-label">02.2 // GITHUB REPOSITORY ARCHIVE</p>
+            <h2 id="gh-title">Open source,<br /><em>AI &amp; engineering.</em></h2>
           </div>
-          <p class="section-aside">YouTube presentations where I walk through Convolutional Neural Networks (CNN), hybrid machine learning pipelines, and IoT data analysis.</p>
+          <p class="sec-desc">Synced directly with <a href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer" style="color:var(--ink);">github.com/ALFANHANIF23115804</a> — thesis models, multi-agentic AI, computer vision, big data scrapers, Vercel web apps, and PHP/SQL coursework.</p>
         </div>
 
-        <div class="video-grid reveal stagger" data-anim="up">
-          <article class="video-card">
-            <div class="video-stage" data-yt-id="gmwePbfmaU0" data-yt-title="Klasifikasi Motif Batik Menggunakan Arsitektur Neural Network Konvolusional (CNN)">
-              <img class="video-thumb" src="https://i.ytimg.com/vi/gmwePbfmaU0/hqdefault.jpg" loading="lazy" alt="Thumbnail: Klasifikasi Motif Batik Menggunakan CNN" />
-              <span class="video-badge">DEEP LEARNING / CNN</span>
-              <button class="video-play" type="button" aria-label="Play video: Klasifikasi Motif Batik Menggunakan CNN">
-                <span class="video-play-icon" aria-hidden="true">▶</span>
-              </button>
-              <span class="video-tag">YOUTUBE · WATCH HERE</span>
+        <div class="tab-bar" role="tablist" aria-label="Filter GitHub repositories">
+          <button class="pill is-active" type="button" data-gh-filter="all">All Repos (13)</button>
+          <button class="pill" type="button" data-gh-filter="ai">AI &amp; ML (05)</button>
+          <button class="pill" type="button" data-gh-filter="scraping">Big Data Scraping (02)</button>
+          <button class="pill" type="button" data-gh-filter="web">Web &amp; Profile (03)</button>
+          <button class="pill" type="button" data-gh-filter="systems">PHP, SQL &amp; C# (03)</button>
+        </div>
+
+        <div class="ledger" id="gh-ledger">
+          <div class="ledger-row" data-gh-cat="ai">
+            <div><small>FINAL THESIS · PYTHON / PYTORCH</small><h3>Final_skripsi (Brain Tumour MRI)</h3></div>
+            <div class="ledger-metric">96.9% Acc · 97.1% F1 · 0.998 AUC</div>
+            <p>EdgeNeXt on 6,000 BRISC2025 MRI images (4 classes, 1,000 test set), SHA-256 hash-audited against leakage.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/Final_skripsi" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="ai">
+            <div><small>AI AGENTS · LANGGRAPH + CHROMADB</small><h3>Multi-Agentic Sales Model (Pempek)</h3></div>
+            <div class="ledger-metric">5 AI Agents · 11 Tools · 25 RAG Docs</div>
+            <p>Autonomous sales management chatbot for Pempek Banyuwangi with Gemini API, 18-product RAG &amp; Excel order export.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/IMPLEMENTASI-MULTI-AGENTIC-MODEL-PADA-MANAJEMEN-PENJUALAN-PEMPEK-BANYUWANGI" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="ai">
+            <div><small>COMPUTER VISION · TENSORFLOW</small><h3>PlantVillage (MobileNetV2 + CBAM)</h3></div>
+            <div class="ledger-metric">38 Classes · 80/20 · 224×224px</div>
+            <p>Leaf disease classifier with MobileNetV2 (100 frozen layers), Channel &amp; Spatial Attention, research diagram &amp; auto-watering.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/PROJECT-UTS-DATA-MINING_PLANVILLAGE" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="ai">
+            <div><small>BIG DATA MINING · JUPYTER</small><h3>Telco Customer Churn Prediction</h3></div>
+            <div class="ledger-metric">78.61% Acc · Silhouette 0.45 · 0.78 F1</div>
+            <p>Hybrid K-Means (3 clusters) + Random Forest (100 trees) trained on 7,032 customers (5,625 train / 1,407 test).</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/UAS-BigDataMining-Telco-Churn-Prediction_Alfan-Hanif-Dwi-Putra_23.11.5804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="ai">
+            <div><small>NLP RESEARCH · PYTHON (PRIVATE)</small><h3>riset-emotion-prompt</h3></div>
+            <div class="ledger-metric">Text &amp; Voice Sentiment Analysis</div>
+            <p>Research studying how conversational AI detects human emotional states (upset/happy) from chat text and voice prompts.</p>
+            <span class="text-act" style="color:var(--dim);cursor:default;">Private Research</span>
+          </div>
+          <div class="ledger-row" data-gh-cat="scraping">
+            <div><small>DATA PIPELINE · API V3 + BS4</small><h3>BigData-Scraping-YouTube-YahooFinance</h3></div>
+            <div class="ledger-metric">12,156 YT Comments · 7,250 Stock Rows</div>
+            <p>YouTube Data API v3 paginated scraper &amp; Yahoo Finance OHLCV scraper across 29 US tech tickers (Apr 2024–Apr 2025) + 21-slide PDF.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/BigData-Scraping-YouTube-YahooFinance" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="scraping">
+            <div><small>DATA PIPELINE · PRAW + PANDAS</small><h3>Scraping-Data-Reddit</h3></div>
+            <div class="ledger-metric">Up to 5,000 r/indonesia Comments</div>
+            <p>Automated Reddit hot-post comment scraper sorted by post title &amp; upvote score exported to UTF-8 CSV with env-var credentials.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/Scraping-Data-Reddit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="web">
+            <div><small>CLIENT WEBSITE · JAVASCRIPT</small><h3>Web-Risol-Primadona</h3></div>
+            <div class="ledger-metric">Inventory · Financial Recap · Demo MP4</div>
+            <p>Front-end culinary sales website engineered for brand conversion, product inventory tracking &amp; streamlined ordering.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/Web-Risol-Primadona" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="web">
+            <div><small>FULL-STACK · TYPESCRIPT + SUPABASE</small><h3>todo (Deployed on Vercel)</h3></div>
+            <div class="ledger-metric">React 19 · PostgreSQL · Live App</div>
+            <p>Task manager with Supabase sign-in, PostgreSQL storage, 3 priority levels, due dates, and date filters.</p>
+            <div class="rka-links">
+              <a class="text-act" href="https://todo-silk-zeta-82.vercel.app" target="_blank" rel="noopener noreferrer">Live ↗</a>
+              <a class="text-act" href="https://github.com/ALFANHANIF23115804/todo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
             </div>
-            <div class="video-meta"><span>01 — Computer Vision</span><span>CNN Architecture</span></div>
-            <h3>Klasifikasi Motif Batik <em>(CNN)</em></h3>
-            <p>Walkthrough of classifying Indonesian Batik motifs using Convolutional Neural Networks — covering architecture, feature extraction, and evaluation.</p>
-            <div class="video-footer">
-              <button class="text-link video-watch-btn" type="button" data-yt-trigger>Play in page <span>▶</span></button>
-              <a class="video-ext" href="https://youtu.be/gmwePbfmaU0" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="web">
+            <div><small>VERCEL &amp; GITHUB PROFILE</small><h3>Vibe-Coding Platform &amp; Profile README</h3></div>
+            <div class="ledger-metric">TypeScript Vercel · Custom SVG Banner</div>
+            <p>Interactive TypeScript platform deployed on Vercel alongside custom isometric voxel SVG GitHub profile showcase.</p>
+            <div class="rka-links">
+              <a class="text-act" href="https://vibe-coding-platform-kappa-tawny-38.vercel.app" target="_blank" rel="noopener noreferrer">Live ↗</a>
+              <a class="text-act" href="https://github.com/ALFANHANIF23115804/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="ledger-row" data-gh-cat="systems">
+            <div><small>WEB BACKEND · PHP</small><h3>pemweb9</h3></div>
+            <div class="ledger-metric">Server-Side PHP Coursework</div>
+            <p>Dynamic server-side web programming implementation built with PHP and structured form/database workflows.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/pemweb9" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="systems">
+            <div><small>DATABASE · PHP + SQL</small><h3>latihan-sql10</h3></div>
+            <div class="ledger-metric">Relational SQL Queries &amp; CRUD</div>
+            <p>Relational SQL database integration exercises connecting PHP backend logic to structured database tables.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/latihan-sql10" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+          <div class="ledger-row" data-gh-cat="systems">
+            <div><small>DESKTOP / C# · JUPYTER</small><h3>Calcualtor-App</h3></div>
+            <div class="ledger-metric">C# Arithmetic Application</div>
+            <p>Foundational C# calculator application project demonstrating structured OOP arithmetic operations.</p>
+            <a class="text-act" href="https://github.com/ALFANHANIF23115804/Calcualtor-App" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02.5 / VIDEO PROJECTS (Matches Classic) -->
+      <section class="section shell reveal" id="videos" aria-labelledby="videos-title">
+        <div class="sec-head">
+          <div>
+            <p class="sec-label">02.5 // VIDEO PROJECT</p>
+            <h2 id="videos-title">Explaining AI,<br /><em>data &amp; systems.</em></h2>
+          </div>
+          <p class="sec-desc">YouTube presentations where I walk through Convolutional Neural Networks (CNN), hybrid machine learning pipelines, and IoT data analysis.</p>
+        </div>
+
+        <div class="editorial-grid">
+          <article class="work-card">
+            <div class="media-box" data-yt="gmwePbfmaU0" data-title="Klasifikasi Motif Batik Menggunakan CNN" role="button" tabindex="0">
+              <img src="https://i.ytimg.com/vi/gmwePbfmaU0/hqdefault.jpg" loading="lazy" alt="Thumbnail: Klasifikasi Motif Batik Menggunakan CNN" />
+              <span class="media-tag">DEEP LEARNING / CNN</span>
+              <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
+            </div>
+            <div class="work-body">
+              <div class="work-meta"><span>01 — Computer Vision</span><span>CNN Architecture</span></div>
+              <h3>Klasifikasi Motif Batik <em>(CNN)</em></h3>
+              <p>Walkthrough of classifying Indonesian Batik motifs using Convolutional Neural Networks — architecture, feature extraction, and evaluation.</p>
+              <div class="work-foot">
+                <button class="text-act" type="button" data-yt-trigger>Play in page ▶</button>
+                <a class="text-act" href="https://youtu.be/gmwePbfmaU0" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              </div>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-stage" data-yt-id="ERaFpnF5Z5I" data-yt-title="Prediksi Churn Pelanggan Telekomunikasi Hybrid K-Means Clustering dan Random Forest">
-              <img class="video-thumb" src="https://i.ytimg.com/vi/ERaFpnF5Z5I/hqdefault.jpg" loading="lazy" alt="Thumbnail: Prediksi Churn Pelanggan Telco Hybrid K-Means dan Random Forest" />
-              <span class="video-badge">BIG DATA MINING / ML</span>
-              <button class="video-play" type="button" aria-label="Play video: Prediksi Churn Pelanggan Telco">
-                <span class="video-play-icon" aria-hidden="true">▶</span>
-              </button>
-              <span class="video-tag">YOUTUBE · WATCH HERE</span>
+          <article class="work-card">
+            <div class="media-box" data-yt="ERaFpnF5Z5I" data-title="Prediksi Churn Pelanggan Telco Hybrid K-Means dan Random Forest" role="button" tabindex="0">
+              <img src="https://i.ytimg.com/vi/ERaFpnF5Z5I/hqdefault.jpg" loading="lazy" alt="Thumbnail: Prediksi Churn Pelanggan Telco" />
+              <span class="media-tag">BIG DATA MINING / ML</span>
+              <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
             </div>
-            <div class="video-meta"><span>02 — Machine Learning</span><span>K-Means + Random Forest</span></div>
-            <h3>Telco Churn <em>Prediction</em></h3>
-            <p>Explaining a hybrid K-Means Clustering and Random Forest pipeline for predicting telecom customer churn in Big Data &amp; Data Mining.</p>
-            <div class="video-footer">
-              <button class="text-link video-watch-btn" type="button" data-yt-trigger>Play in page <span>▶</span></button>
-              <a class="video-ext" href="https://youtu.be/ERaFpnF5Z5I" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            <div class="work-body">
+              <div class="work-meta"><span>02 — Machine Learning</span><span>K-Means + Random Forest</span></div>
+              <h3>Telco Churn <em>Prediction</em></h3>
+              <p>Explaining a hybrid K-Means Clustering and Random Forest pipeline for predicting telecom customer churn (78.61% acc, 7,032 customers).</p>
+              <div class="work-foot">
+                <button class="text-act" type="button" data-yt-trigger>Play in page ▶</button>
+                <a class="text-act" href="https://youtu.be/ERaFpnF5Z5I" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              </div>
             </div>
           </article>
 
-          <article class="video-card">
-            <div class="video-stage" data-yt-id="98flvIQzLcI" data-yt-title="Analisa Data Smart Office IoT Universitas Amikom Yogyakarta">
-              <img class="video-thumb" src="https://i.ytimg.com/vi/98flvIQzLcI/hqdefault.jpg" loading="lazy" alt="Thumbnail: Analisa Data Smart Office IoT" />
-              <span class="video-badge">IOT / DATA ANALYTICS</span>
-              <button class="video-play" type="button" aria-label="Play video: Analisa Data Smart Office IoT">
-                <span class="video-play-icon" aria-hidden="true">▶</span>
-              </button>
-              <span class="video-tag">YOUTUBE · WATCH HERE</span>
+          <article class="work-card">
+            <div class="media-box" data-yt="98flvIQzLcI" data-title="Analisa Data Smart Office IoT Universitas Amikom Yogyakarta" role="button" tabindex="0">
+              <img src="https://i.ytimg.com/vi/98flvIQzLcI/hqdefault.jpg" loading="lazy" alt="Thumbnail: Analisa Data Smart Office IoT" />
+              <span class="media-tag">IOT / DATA ANALYTICS</span>
+              <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
             </div>
-            <div class="video-meta"><span>03 — Data Science</span><span>Smart Office IoT</span></div>
-            <h3>Smart Office IoT <em>Analysis</em></h3>
-            <p>Data analysis presentation examining Smart Office IoT sensor data, operational patterns, and insights at Universitas Amikom Yogyakarta.</p>
-            <div class="video-footer">
-              <button class="text-link video-watch-btn" type="button" data-yt-trigger>Play in page <span>▶</span></button>
-              <a class="video-ext" href="https://youtu.be/98flvIQzLcI" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            <div class="work-body">
+              <div class="work-meta"><span>03 — Data Science</span><span>Smart Office IoT</span></div>
+              <h3>Smart Office IoT <em>Analysis</em></h3>
+              <p>Data analysis presentation examining Smart Office IoT sensor data (Pearson 0.604, 30 Room-A records) at Universitas Amikom Yogyakarta.</p>
+              <div class="work-foot">
+                <button class="text-act" type="button" data-yt-trigger>Play in page ▶</button>
+                <a class="text-act" href="https://youtu.be/98flvIQzLcI" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              </div>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- 02.8 / INTERNSHIP PROJECT (Bappeda Kabupaten Sleman) -->
-      <section class="internship shell section-pad" id="internship" aria-labelledby="internship-title">
-        <div class="section-heading reveal" data-anim="up">
+      <!-- 02.8 / INTERNSHIP PROJECT (Matches Classic Bappeda Sleman Showcase) -->
+      <section class="section shell reveal" id="internship" aria-labelledby="internship-title">
+        <div class="sec-head">
           <div>
-            <p class="section-number">02.8 / Internship Project · Bappeda Kab. Sleman</p>
-            <h2 id="internship-title" class="reveal-title">Public-sector work at<br /><span>Bappeda Sleman.</span></h2>
+            <p class="sec-label">02.8 // INTERNSHIP PROJECT · BAPPEDA KAB. SLEMAN</p>
+            <h2 id="internship-title">Public-sector work at<br /><em>Bappeda Sleman.</em></h2>
           </div>
-          <p class="section-aside">Real deliverables from my two-month internship (Aug–Sep 2026) at Badan Perencanaan Pembangunan Daerah Kabupaten Sleman — innovation videos, Kreanova Sembada banners, and Excel/RKA-SKPD budget recaps.</p>
+          <p class="sec-desc">Real deliverables from my two-month internship (Aug–Sep 2026) at Badan Perencanaan Pembangunan Daerah Kabupaten Sleman — innovation videos, Kreanova Sembada banners, and Excel/RKA-SKPD budget recaps.</p>
         </div>
 
-        <div class="intern-stats reveal stagger" data-anim="up" aria-label="Bappeda Sleman internship summary">
+        <div class="intern-stats" aria-label="Bappeda Sleman internship summary">
           <div class="intern-stat"><strong>22+</strong><span>Innovation videos produced</span></div>
           <div class="intern-stat"><strong>09</strong><span>Kreanova &amp; announcement banners</span></div>
           <div class="intern-stat"><strong>04</strong><span>RKA-SKPD Excel budget recaps</span></div>
           <div class="intern-stat intern-stat-accent"><strong>Rp 81,03 jt</strong><span>2026 innovation program scope</span></div>
         </div>
 
-        <div class="filter-row intern-filter-row reveal" data-anim="up" role="tablist" aria-label="Filter internship deliverables">
-          <button class="filter-button is-active" type="button" data-intern-filter="all" role="tab" aria-selected="true">All deliverables <span>16</span></button>
-          <button class="filter-button" type="button" data-intern-filter="video" role="tab" aria-selected="false">Innovation Videos <span>03+</span></button>
-          <button class="filter-button" type="button" data-intern-filter="banner" role="tab" aria-selected="false">Banner Design <span>09</span></button>
-          <button class="filter-button" type="button" data-intern-filter="excel" role="tab" aria-selected="false">Excel &amp; RKA Reports <span>04</span></button>
+        <div class="tab-bar" role="tablist" aria-label="Filter internship deliverables">
+          <button class="pill is-active" type="button" data-intern-filter="all" role="tab" aria-selected="true">All deliverables <span>16</span></button>
+          <button class="pill" type="button" data-intern-filter="video" role="tab" aria-selected="false">Innovation Videos <span>03+</span></button>
+          <button class="pill" type="button" data-intern-filter="banner" role="tab" aria-selected="false">Banner Design <span>09</span></button>
+          <button class="pill" type="button" data-intern-filter="excel" role="tab" aria-selected="false">Excel &amp; RKA Reports <span>04</span></button>
         </div>
 
         <!-- A. INNOVATION VIDEOS -->
-        <div class="intern-group reveal" data-anim="up" data-intern-group="video">
-          <div class="intern-group-head">
-            <h3 class="intern-sub">01 / Innovation Documentation &amp; Promotional Videos</h3>
-            <a class="video-ext" href="https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2" target="_blank" rel="noopener noreferrer">All 22+ Videos on Drive ↗</a>
+        <div class="intern-block" data-intern-group="video">
+          <div class="sub-head">
+            <span>01 // INNOVATION DOCUMENTATION &amp; PROMOTIONAL VIDEOS</span>
+            <a class="text-act" href="https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2" target="_blank" rel="noopener noreferrer">All 22+ Videos on Drive ↗</a>
           </div>
-          <div class="intern-video-grid">
-            <article class="intern-video-card">
-              <div class="intern-video-wrap" data-mp4-src="internship/videos/smart-wheelchair.mp4" data-mp4-poster="internship/videos/smart-wheelchair-poster.webp" data-mp4-title="Smart Wheelchair — Bappeda Sleman">
-                <img class="video-thumb" src="internship/videos/smart-wheelchair-poster.webp" loading="lazy" decoding="async" alt="Preview video Smart Wheelchair — Bappeda Sleman" />
-                <span class="video-badge">INOVASI #085</span>
-                <button class="video-play" type="button" aria-label="Play video: Smart Wheelchair">
-                  <span class="video-play-icon" aria-hidden="true">▶</span>
-                </button>
-                <span class="video-tag">MP4 · TAP TO PLAY</span>
+          <div class="editorial-grid">
+            <article class="work-card">
+              <div class="media-box" data-mp4="internship/videos/smart-wheelchair.mp4" data-poster="internship/videos/smart-wheelchair-poster.webp" role="button" tabindex="0">
+                <img src="internship/videos/smart-wheelchair-poster.webp" loading="lazy" alt="Smart Wheelchair — Bappeda Sleman" />
+                <span class="media-tag">INOVASI #085 · TAP TO PLAY</span>
+                <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
               </div>
-              <div class="video-meta"><span>Bappeda Sleman</span><span>Video Production</span></div>
-              <h4>Smart <em>Wheelchair</em></h4>
-              <p>Assistive mobility innovation showcase produced and edited for Sleman Regency's regional innovation documentation.</p>
+              <div class="work-body">
+                <div class="work-meta"><span>Bappeda Sleman</span><span>Video Production</span></div>
+                <h3>Smart <em>Wheelchair</em></h3>
+                <p>Assistive mobility innovation showcase produced and edited for Sleman Regency's regional innovation documentation.</p>
+              </div>
             </article>
-
-            <article class="intern-video-card">
-              <div class="intern-video-wrap" data-mp4-src="internship/videos/sleman-sat-set.mp4" data-mp4-poster="internship/videos/sleman-sat-set-poster.webp" data-mp4-title="Sleman Sat Set — Bappeda Sleman">
-                <img class="video-thumb" src="internship/videos/sleman-sat-set-poster.webp" loading="lazy" decoding="async" alt="Preview video Sleman Sat Set — Bappeda Sleman" />
-                <span class="video-badge">INOVASI #046</span>
-                <button class="video-play" type="button" aria-label="Play video: Sleman Sat Set">
-                  <span class="video-play-icon" aria-hidden="true">▶</span>
-                </button>
-                <span class="video-tag">MP4 · TAP TO PLAY</span>
+            <article class="work-card">
+              <div class="media-box" data-mp4="internship/videos/sleman-sat-set.mp4" data-poster="internship/videos/sleman-sat-set-poster.webp" role="button" tabindex="0">
+                <img src="internship/videos/sleman-sat-set-poster.webp" loading="lazy" alt="Sleman Sat Set — Bappeda Sleman" />
+                <span class="media-tag">INOVASI #046 · TAP TO PLAY</span>
+                <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
               </div>
-              <div class="video-meta"><span>Bappeda Sleman</span><span>Public Service</span></div>
-              <h4>Sleman <em>Sat Set</em></h4>
-              <p>Promotional video highlighting fast, responsive regional public-service innovation initiatives in Sleman Regency.</p>
+              <div class="work-body">
+                <div class="work-meta"><span>Bappeda Sleman</span><span>Public Service</span></div>
+                <h3>Sleman <em>Sat Set</em></h3>
+                <p>Promotional video highlighting fast, responsive regional public-service innovation initiatives in Sleman Regency.</p>
+              </div>
             </article>
-
-            <article class="intern-video-card">
-              <div class="intern-video-wrap" data-mp4-src="internship/videos/sleman-pintar.mp4" data-mp4-poster="internship/videos/sleman-pintar-poster.webp" data-mp4-title="Sleman Pintar — Bappeda Sleman">
-                <img class="video-thumb" src="internship/videos/sleman-pintar-poster.webp" loading="lazy" decoding="async" alt="Preview video Sleman Pintar — Bappeda Sleman" />
-                <span class="video-badge">INOVASI #114</span>
-                <button class="video-play" type="button" aria-label="Play video: Sleman Pintar">
-                  <span class="video-play-icon" aria-hidden="true">▶</span>
-                </button>
-                <span class="video-tag">MP4 · TAP TO PLAY</span>
+            <article class="work-card">
+              <div class="media-box" data-mp4="internship/videos/sleman-pintar.mp4" data-poster="internship/videos/sleman-pintar-poster.webp" role="button" tabindex="0">
+                <img src="internship/videos/sleman-pintar-poster.webp" loading="lazy" alt="Sleman Pintar — Bappeda Sleman" />
+                <span class="media-tag">INOVASI #114 · TAP TO PLAY</span>
+                <span class="play-trigger" aria-hidden="true"><span class="play-reticle">▶</span></span>
               </div>
-              <div class="video-meta"><span>Bappeda Sleman</span><span>Smart Education</span></div>
-              <h4>Sleman <em>Pintar</em></h4>
-              <p>Storytelling &amp; motion-edited video presenting digital learning and regional innovation programs across Sleman.</p>
+              <div class="work-body">
+                <div class="work-meta"><span>Bappeda Sleman</span><span>Smart Education</span></div>
+                <h3>Sleman <em>Pintar</em></h3>
+                <p>Storytelling &amp; motion-edited video presenting digital learning and regional innovation programs across Sleman.</p>
+              </div>
             </article>
           </div>
           <p class="intern-archive-note">Also produced: <em>Angkringan Non Subsidi, Pak Sangaji, Insektisida Alami, Klinik Numerasi, Si Penerang, Siwar Snebel, SPTL, Jarik Kawung, Alis Dawa (SMPN 1 Pakem), Peri Gigi Beraksi (Puskesmas Pakem), Retribusi Sampah Online, SIPtoMAS, Si Hilab, Bu Carik Pantau Merak Kritis, Si Apel Manis, Si Laku Catur, &amp; Sinergi</em> — <a href="https://drive.google.com/drive/folders/1WdChqT5TLv59hNEipws6oB3WuiMDE6E2" target="_blank" rel="noopener noreferrer">Browse full Drive archive ↗</a></p>
         </div>
 
-        <!-- B. BANNER DESIGN SHOWCASE -->
-        <div class="intern-group reveal" data-anim="up" data-intern-group="banner">
-          <div class="intern-group-head">
-            <h3 class="intern-sub">02 / Kreanova Sembada &amp; Official Banner Designs</h3>
-            <span class="intern-hint">Tap any banner to inspect full-size</span>
+        <!-- B. ALL 09 BANNER DESIGNS -->
+        <div class="intern-block" data-intern-group="banner">
+          <div class="sub-head">
+            <span>02 // KREANOVA SEMBADA &amp; OFFICIAL BANNER DESIGNS</span>
+            <span>TAP ANY BANNER TO INSPECT FULL-SIZE</span>
           </div>
-          <div class="intern-banner-grid">
-            <button class="intern-banner-card" type="button" data-open-intern-banner="0" aria-label="Inspect Lomba Kreanova Sembada 2026 Futuristic Banner">
-              <img src="internship/banners/banner-kreanova-sembada.webp" loading="lazy" alt="Banner Lomba Kreanova Sembada Tahun 2026 — Futuristic Edition" />
-              <span class="intern-banner-cap"><strong>Kreanova Sembada 2026</strong><span>Futuristic Edition</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="1" aria-label="Inspect Lomba Kreanova Sembada 2026 Natural Banner">
-              <img src="internship/banners/banner-kreanova-2026-natural.webp" loading="lazy" alt="Banner Lomba Kreanova Sembada Tahun 2026 — Natural Edition" />
-              <span class="intern-banner-cap"><strong>Kreanova Sembada 2026</strong><span>Natural Botanical Edition</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="2" aria-label="Inspect Pengumuman Seleksi Administrasi 2026 Natural Banner">
-              <img src="internship/banners/banner-seleksi-2026-natural.webp" loading="lazy" alt="Banner Pengumuman Seleksi Administrasi 2026 — Natural" />
-              <span class="intern-banner-cap"><strong>Seleksi Administrasi 2026</strong><span>Natural Banner</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="3" aria-label="Inspect Pengumuman Seleksi Administrasi Variant 1">
-              <img src="internship/banners/pengumuman-seleksi-1.webp" loading="lazy" alt="Pengumuman Seleksi Administrasi Variant 1" />
-              <span class="intern-banner-cap"><strong>Seleksi Administrasi</strong><span>Design Concept 01</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="4" aria-label="Inspect Pengumuman Seleksi Administrasi Variant 2">
-              <img src="internship/banners/pengumuman-seleksi-2.webp" loading="lazy" alt="Pengumuman Seleksi Administrasi Variant 2" />
-              <span class="intern-banner-cap"><strong>Seleksi Administrasi</strong><span>Design Concept 02</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="5" aria-label="Inspect Lomba Kreanova Sembada 2025 Banner">
-              <img src="internship/banners/banner-kreanova-2025.webp" loading="lazy" alt="Banner Pengumuman Lomba Kreanova Sembada 2025" />
-              <span class="intern-banner-cap"><strong>Kreanova Sembada 2025</strong><span>Announcement Banner</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="6" aria-label="Inspect Banner Pengumuman Seleksi Administrasi">
-              <img src="internship/banners/banner-seleksi-admin.webp" loading="lazy" alt="Banner Pengumuman Seleksi Administrasi" />
-              <span class="intern-banner-cap"><strong>Seleksi Administrasi</strong><span>Official Header Banner</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="7" aria-label="Inspect Icon Seleksi Administrasi 2026 Natural">
-              <img src="internship/banners/icon-seleksi-2026-natural.webp" loading="lazy" alt="Icon Pengumuman Seleksi Administrasi 2026 — Natural" />
-              <span class="intern-banner-cap"><strong>Seleksi Administrasi 2026</strong><span>Square Icon — Natural</span></span>
-            </button>
-            <button class="intern-banner-card" type="button" data-open-intern-banner="8" aria-label="Inspect Icon Pengumuman Seleksi Administrasi">
-              <img src="internship/banners/icon-seleksi-admin.webp" loading="lazy" alt="Icon Pengumuman Seleksi Administrasi" />
-              <span class="intern-banner-cap"><strong>Seleksi Administrasi</strong><span>Square Announcement Icon</span></span>
-            </button>
+          <div class="banner-grid">
+            <button class="banner-tile" type="button" data-open-intern-banner="0"><img src="internship/banners/banner-kreanova-sembada.webp" loading="lazy" alt="Kreanova 2026 Futuristic" /><span><strong>Kreanova Sembada 2026</strong>Futuristic Edition</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="1"><img src="internship/banners/banner-kreanova-2026-natural.webp" loading="lazy" alt="Kreanova 2026 Natural" /><span><strong>Kreanova Sembada 2026</strong>Natural Botanical Edition</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="2"><img src="internship/banners/banner-seleksi-2026-natural.webp" loading="lazy" alt="Seleksi Administrasi 2026" /><span><strong>Seleksi Administrasi 2026</strong>Natural Banner</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="3"><img src="internship/banners/pengumuman-seleksi-1.webp" loading="lazy" alt="Seleksi Concept 1" /><span><strong>Seleksi Administrasi</strong>Design Concept 01</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="4"><img src="internship/banners/pengumuman-seleksi-2.webp" loading="lazy" alt="Seleksi Concept 2" /><span><strong>Seleksi Administrasi</strong>Design Concept 02</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="5"><img src="internship/banners/banner-kreanova-2025.webp" loading="lazy" alt="Kreanova 2025 Banner" /><span><strong>Kreanova Sembada 2025</strong>Announcement Banner</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="6"><img src="internship/banners/banner-seleksi-admin.webp" loading="lazy" alt="Seleksi Official Header" /><span><strong>Seleksi Administrasi</strong>Official Header Banner</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="7"><img src="internship/banners/icon-seleksi-2026-natural.webp" loading="lazy" alt="Icon Seleksi 2026 Natural" /><span><strong>Seleksi Administrasi 2026</strong>Square Icon — Natural</span></button>
+            <button class="banner-tile" type="button" data-open-intern-banner="8"><img src="internship/banners/icon-seleksi-admin.webp" loading="lazy" alt="Icon Seleksi Admin" /><span><strong>Seleksi Administrasi</strong>Square Announcement Icon</span></button>
           </div>
         </div>
 
-        <!-- C. EXCEL & RKA-SKPD DATA RECAPS -->
-        <div class="intern-group reveal" data-anim="up" data-intern-group="excel">
-          <div class="intern-group-head">
-            <h3 class="intern-sub">03 / Excel &amp; RKA-SKPD 2026 Budget Recaps (Program Riset &amp; Inovasi Daerah)</h3>
-            <span class="intern-hint">Structured SIPD-RI &amp; Excel reporting</span>
+        <!-- C. EXCEL & RKA-SKPD RECAPS -->
+        <div class="intern-block" data-intern-group="excel">
+          <div class="sub-head">
+            <span>03 // EXCEL &amp; RKA-SKPD 2026 BUDGET RECAPS (PROGRAM RISET &amp; INOVASI DAERAH)</span>
+            <span>STRUCTURED SIPD-RI &amp; EXCEL REPORTING</span>
           </div>
-          <div class="intern-excel-grid">
-            <article class="intern-excel-card">
+          <div class="excel-grid">
+            <article class="excel-card">
               <div class="cert-top"><span class="cert-badge">RKA · HKI</span><span class="cert-year">TA 2026</span></div>
               <h4>Fasilitasi Kekayaan <em>Intelektual (KI)</em></h4>
-              <p class="intern-excel-metric">Rp 1,94 jt → <strong>Rp 5,14 jt</strong> <span>(+Rp 3,20 jt)</span></p>
+              <p class="excel-metric">Rp 1,94 jt → <strong>Rp 5,14 jt</strong> <span>(+Rp 3,20 jt)</span></p>
               <p>Budget recap &amp; revision covering UMKM copyright certification (10 certificates), HKI socialization, and technical guidance (Bimtek).</p>
-              <div class="video-footer">
-                <a class="text-link" href="internship/excel/KI.pdf" target="_blank" rel="noopener">View PDF <span>↗</span></a>
-                <a class="video-ext" href="internship/excel/KI.pdf" download>Download ↓</a>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/KI.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/KI.pdf" download>Download ↓</a>
               </div>
             </article>
-
-            <article class="intern-excel-card">
+            <article class="excel-card">
               <div class="cert-top"><span class="cert-badge">RKA · RIPJ-PID</span><span class="cert-year">TA 2026</span></div>
               <h4>Koordinasi Sistem <em>IPTEK Daerah</em></h4>
-              <p class="intern-excel-metric">Allocation: <strong>Rp 2,84 jt</strong> <span>(1 Master Doc)</span></p>
+              <p class="excel-metric">Allocation: <strong>Rp 2,84 jt</strong> <span>(1 Master Doc)</span></p>
               <p>Structured expenditure breakdown for Sleman's regional science &amp; technology roadmap document (RIPJ-PID), printing, and coordination meetings.</p>
-              <div class="video-footer">
-                <a class="text-link" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" target="_blank" rel="noopener">View PDF <span>↗</span></a>
-                <a class="video-ext" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" download>Download ↓</a>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/Koordinasi-IPTEK-Daerah.pdf" download>Download ↓</a>
               </div>
             </article>
-
-            <article class="intern-excel-card">
+            <article class="excel-card">
               <div class="cert-top"><span class="cert-badge">RKA · IID / IDSD</span><span class="cert-year">TA 2026</span></div>
               <h4>Praktik Baik &amp; <em>Diseminasi Inovasi</em></h4>
-              <p class="intern-excel-metric">Rp 43,73 jt → <strong>Rp 43,75 jt</strong> <span>(+Rp 25 rb)</span></p>
+              <p class="excel-metric">Rp 43,73 jt → <strong>Rp 43,75 jt</strong> <span>(+Rp 25 rb)</span></p>
               <p>Program recap for Regional Competitiveness Index (IDSD), Regional Innovation Index (IID), secretariat team, and innovation dissemination.</p>
-              <div class="video-footer">
-                <a class="text-link" href="internship/excel/Praktik-Baik.pdf" target="_blank" rel="noopener">View PDF <span>↗</span></a>
-                <a class="video-ext" href="internship/excel/Praktik-Baik.pdf" download>Download ↓</a>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/Praktik-Baik.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/Praktik-Baik.pdf" download>Download ↓</a>
               </div>
             </article>
-
-            <article class="intern-excel-card">
+            <article class="excel-card">
               <div class="cert-top"><span class="cert-badge">RKA · Kreanova</span><span class="cert-year">Sep 2026</span></div>
               <h4>Apresiasi Prestasi <em>Inovasi</em></h4>
-              <p class="intern-excel-metric">Rp 23,45 jt → <strong>Rp 29,30 jt</strong> <span>(+Rp 5,85 jt)</span></p>
+              <p class="excel-metric">Rp 23,45 jt → <strong>Rp 29,30 jt</strong> <span>(+Rp 5,85 jt)</span></p>
               <p>Budget &amp; award distribution recap for Kreanova Sembada: 215 certificates, 50 booklets, trophies, and Rp 10,5 jt competition prizes (72% coverage target).</p>
-              <div class="video-footer">
-                <a class="text-link" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" target="_blank" rel="noopener">View PDF <span>↗</span></a>
-                <a class="video-ext" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" download>Download ↓</a>
+              <div class="work-foot">
+                <a class="text-act" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+                <a class="text-act" href="internship/excel/Prestasi-Inovasi-Perubahan-Sep-2026.pdf" download>Download ↓</a>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- 03 / CERTIFICATES -->
-      <section class="certificates shell section-pad" id="certificates" aria-labelledby="certificates-title">
-        <div class="section-heading reveal" data-anim="up">
+      <!-- 03 / CERTIFICATES (Matches Classic Grid & Filters) -->
+      <section class="section shell reveal" id="certificates" aria-labelledby="certificates-title">
+        <div class="sec-head">
           <div>
-            <p class="section-number">03 / Credentials</p>
-            <h2 id="certificates-title" class="reveal-title">Licenses &amp;<br /><span>certificates.</span></h2>
+            <p class="sec-label">03 // CREDENTIALS</p>
+            <h2 id="certificates-title">Licenses &amp;<br /><em>certificates.</em></h2>
           </div>
-          <p class="section-aside">A public-sector internship, training in web development, software engineering, and databases, plus workshops and competitions.</p>
+          <p class="sec-desc">A public-sector internship, training in web development, software engineering, and databases, plus workshops and competitions.</p>
         </div>
 
-        <div class="cert-filter-row reveal" data-anim="up" role="tablist" aria-label="Filter certificates">
-          <button class="cert-filter-button is-active" type="button" data-cert-filter="all" role="tab" aria-selected="true">All <span>09</span></button>
-          <button class="cert-filter-button" type="button" data-cert-filter="intern" role="tab" aria-selected="false">Internship <span>01</span></button>
-          <button class="cert-filter-button" type="button" data-cert-filter="dev" role="tab" aria-selected="false">Web &amp; Software <span>03</span></button>
-          <button class="cert-filter-button" type="button" data-cert-filter="data" role="tab" aria-selected="false">Data &amp; Systems <span>01</span></button>
-          <button class="cert-filter-button" type="button" data-cert-filter="event" role="tab" aria-selected="false">Events &amp; Workshops <span>04</span></button>
+        <div class="tab-bar" role="tablist" aria-label="Filter certificates">
+          <button class="pill is-active" type="button" data-cert-filter="all" role="tab" aria-selected="true">All <span>09</span></button>
+          <button class="pill" type="button" data-cert-filter="intern" role="tab" aria-selected="false">Internship <span>01</span></button>
+          <button class="pill" type="button" data-cert-filter="dev" role="tab" aria-selected="false">Web &amp; Software <span>03</span></button>
+          <button class="pill" type="button" data-cert-filter="data" role="tab" aria-selected="false">Data &amp; Systems <span>01</span></button>
+          <button class="pill" type="button" data-cert-filter="event" role="tab" aria-selected="false">Events &amp; Workshops <span>04</span></button>
         </div>
 
-        <div class="cert-grid reveal stagger" data-anim="up">
-          <article class="cert-card cert-card-featured" data-cert-category="intern" data-open-cert="cert0" tabindex="0" role="button" aria-label="View Bappeda Sleman internship certificate" style="--cert-tint: #bc9645; --cert-tint-2: #4287a5">
-            <span class="cert-preview">
-              <img src="sertifikat-magang-bappeda-sleman.jpg" loading="lazy" alt="Internship certificate of Alfan Hanif Dwi Putra at Bappeda Kabupaten Sleman" />
-              <span class="cert-zoom" aria-hidden="true">⤢</span>
-            </span>
-            <div class="cert-top">
-              <span class="cert-badge">Internship</span>
-              <span class="cert-year">Aug–Sep 2026</span>
-            </div>
+        <div class="cert-grid">
+          <article class="cert-card cert-card-featured" data-cert-category="intern" data-open-cert="cert0" tabindex="0" role="button" aria-label="View Bappeda Sleman internship certificate">
+            <span class="cert-preview"><img src="sertifikat-magang-bappeda-sleman.jpg" loading="lazy" alt="Bappeda Sleman Internship Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Internship</span><span class="cert-year">Aug–Sep 2026</span></div>
             <h3>Internship at <em>Bappeda Sleman</em></h3>
             <p class="cert-issuer">Badan Perencanaan Pembangunan Daerah Kab. Sleman</p>
             <p class="cert-desc">Internship from 1 August to 30 September 2026, confirmed by an electronically signed certificate (BSrE, BSSN) No. 400.14.5.4/029/2026.</p>
-            <div class="cert-footer">
-              <span class="text-link">View certificate <span>↗</span></span>
-            </div>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
           </article>
 
-          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert4" data-mark="Hacktiv8" tabindex="0" role="button" aria-label="View Hacktiv8 technical workshop certificate" style="--cert-tint: #dc3d23; --cert-tint-2: #c31c20">
-            <span class="cert-preview">
-              <img src="certificates/hacktiv8-technical-workshop-2025-thumb.webp" srcset="certificates/hacktiv8-technical-workshop-2025-thumb.webp 640w, certificates/hacktiv8-technical-workshop-2025.webp 1600w" sizes="(max-width: 860px) 92vw, 620px" loading="lazy" decoding="async" width="640" height="455" alt="Hacktiv8 certificate of training awarded to Alfan for a technical workshop and a digital marketing session, 12 September 2025" />
-              <span class="cert-zoom" aria-hidden="true">⤢</span>
-            </span>
-            <div class="cert-top">
-              <span class="cert-badge">Workshop</span>
-              <span class="cert-year">Sep 2025</span>
-            </div>
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert4" tabindex="0" role="button" aria-label="View Hacktiv8 technical workshop certificate">
+            <span class="cert-preview"><img src="certificates/hacktiv8-technical-workshop-2025-thumb.webp" loading="lazy" alt="Hacktiv8 Technical Workshop Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Workshop</span><span class="cert-year">Sep 2025</span></div>
             <h3>Technical <em>Workshop</em></h3>
             <p class="cert-issuer">Hacktiv8</p>
             <p class="cert-desc">Training in a Hacktiv8 technical workshop, plus a talkshow and workshop session on digital marketing. Issued 12 September 2025.</p>
-            <div class="cert-footer">
-              <span class="text-link">View certificate <span>↗</span></span>
-            </div>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
           </article>
 
-          <article class="cert-card cert-card-featured" data-cert-category="dev" data-open-cert="cert5" data-mark="Dicoding" tabindex="0" role="button" aria-label="View Dicoding DevCoach 197 Back-End Python certificate" style="--cert-tint: #3f618c; --cert-tint-2: #3f798c">
-            <span class="cert-preview">
-              <img src="certificates/dicoding-devcoach-197-back-end-python-thumb.webp" srcset="certificates/dicoding-devcoach-197-back-end-python-thumb.webp 640w, certificates/dicoding-devcoach-197-back-end-python.webp 1600w" sizes="(max-width: 860px) 92vw, 620px" loading="lazy" decoding="async" width="640" height="462" alt="Dicoding training certificate for Alfan Hanif Dwi Putra, DevCoach 197: Back-End Python, 4 June 2025" />
-              <span class="cert-zoom" aria-hidden="true">⤢</span>
-            </span>
-            <div class="cert-top">
-              <span class="cert-badge">Back-End</span>
-              <span class="cert-year">Jun 2025</span>
-            </div>
+          <article class="cert-card cert-card-featured" data-cert-category="dev" data-open-cert="cert5" tabindex="0" role="button" aria-label="View Dicoding DevCoach 197 Back-End Python certificate">
+            <span class="cert-preview"><img src="certificates/dicoding-devcoach-197-back-end-python-thumb.webp" loading="lazy" alt="Dicoding DevCoach 197 Back-End Python Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Back-End</span><span class="cert-year">Jun 2025</span></div>
             <h3>DevCoach 197: <em>Back-End Python</em></h3>
             <p class="cert-issuer">Dicoding Event · Dicoding Indonesia</p>
             <p class="cert-desc">Training certificate for taking part in DevCoach 197: Back-End Python, held by Dicoding Event on 4 June 2025.</p>
             <div class="cert-footer">
-              <span class="text-link">View certificate <span>↗</span></span>
-              <span class="cert-langs" role="img" aria-label="Languages: Python"><svg class="cert-lang" aria-hidden="true"><use href="#i-python"/></svg></span>
+              <span class="card-action">View certificate <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-python"/></svg></span>
             </div>
           </article>
 
-          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert6" data-mark="ITB" tabindex="0" role="button" aria-label="View STEI ITB Humanizing Artificial Intelligence competition certificate" style="--cert-tint: #4b9ace; --cert-tint-2: #3764a8">
-            <span class="cert-preview">
-              <img src="certificates/stei-itb-humanizing-ai-2025-thumb.webp" srcset="certificates/stei-itb-humanizing-ai-2025-thumb.webp 640w, certificates/stei-itb-humanizing-ai-2025.webp 1600w" sizes="(max-width: 860px) 92vw, 620px" loading="lazy" decoding="async" width="640" height="456" alt="STEI ITB competition participant certificate for Alfan Hanif Dwi Putra, Humanizing Artificial Intelligence, 31 May 2025" />
-              <span class="cert-zoom" aria-hidden="true">⤢</span>
-            </span>
-            <div class="cert-top">
-              <span class="cert-badge">Competition</span>
-              <span class="cert-year">May 2025</span>
-            </div>
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert6" tabindex="0" role="button" aria-label="View STEI ITB Humanizing AI certificate">
+            <span class="cert-preview"><img src="certificates/stei-itb-humanizing-ai-2025-thumb.webp" loading="lazy" alt="STEI ITB Humanizing Artificial Intelligence Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Competition</span><span class="cert-year">May 2025</span></div>
             <h3>Humanizing <em>Artificial Intelligence</em></h3>
             <p class="cert-issuer">STEI · Institut Teknologi Bandung</p>
-            <p class="cert-desc">Competition participant in “Humanizing Artificial Intelligence: Peta dan Masa Depan Ekosistem Kecerdasan Buatan Indonesia”, held on 31 May 2025.</p>
-            <div class="cert-footer">
-              <span class="text-link">View certificate <span>↗</span></span>
-            </div>
+            <p class="cert-desc">Competition participant in “Humanizing Artificial Intelligence: Peta dan Masa Depan Ekosistem Kecerdasan Buatan Indonesia”, 31 May 2025.</p>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
           </article>
 
-          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert7" data-mark="Kominfo" tabindex="0" role="button" aria-label="View Kominfo Literasi Digital competition certificate" style="--cert-tint: #d1ad51; --cert-tint-2: #163e8c">
-            <span class="cert-preview">
-              <img src="certificates/kominfo-literasi-digital-2023-thumb.webp" srcset="certificates/kominfo-literasi-digital-2023-thumb.webp 640w, certificates/kominfo-literasi-digital-2023.webp 1600w" sizes="(max-width: 860px) 92vw, 620px" loading="lazy" decoding="async" width="640" height="480" alt="Kominfo certificate for Alfan Hanif Dwi Putra as a competition participant at Literasi Digital Perguruan Tinggi with Amikom Yogyakarta, 28 August 2023" />
-              <span class="cert-zoom" aria-hidden="true">⤢</span>
-            </span>
-            <div class="cert-top">
-              <span class="cert-badge">Competition</span>
-              <span class="cert-year">Aug 2023</span>
-            </div>
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert7" tabindex="0" role="button" aria-label="View Kominfo Literasi Digital certificate">
+            <span class="cert-preview"><img src="certificates/kominfo-literasi-digital-2023-thumb.webp" loading="lazy" alt="Kominfo Literasi Digital Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Competition</span><span class="cert-year">Aug 2023</span></div>
             <h3>Literasi Digital <em>Perguruan Tinggi</em></h3>
             <p class="cert-issuer">Kominfo · Direktorat Pemberdayaan Informatika</p>
-            <p class="cert-desc">Competition participant at Literasi Digital Perguruan Tinggi with Amikom Yogyakarta, on supporting students’ digital literacy through effective apps. 28 August 2023.</p>
-            <div class="cert-footer">
-              <span class="text-link">View certificate <span>↗</span></span>
-            </div>
+            <p class="cert-desc">Competition participant at Literasi Digital Perguruan Tinggi with Amikom Yogyakarta, 28 August 2023.</p>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
           </article>
 
-          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert8" data-mark="Amikom" tabindex="0" role="button" aria-label="View Amikom Show Your Creative Innovation certificate" style="--cert-tint: #673f8c; --cert-tint-2: #e6c54f">
-            <span class="cert-preview">
-              <img src="certificates/amikom-show-your-creative-innovation-thumb.webp" srcset="certificates/amikom-show-your-creative-innovation-thumb.webp 640w, certificates/amikom-show-your-creative-innovation.webp 1600w" sizes="(max-width: 860px) 92vw, 620px" class="is-portrait" loading="lazy" decoding="async" width="640" height="911" alt="Universitas Amikom Yogyakarta certificate for Alfan Hanif Dwi Putra as a participant in Show Your Creative Innovation, rated Sangat Baik" />
-              <span class="cert-zoom" aria-hidden="true">⤢</span>
-            </span>
-            <div class="cert-top">
-              <span class="cert-badge">Creative event</span>
-              <span class="cert-year">Participant</span>
-            </div>
+          <article class="cert-card cert-card-featured" data-cert-category="event" data-open-cert="cert8" tabindex="0" role="button" aria-label="View Amikom Show Your Creative Innovation certificate">
+            <span class="cert-preview"><img src="certificates/amikom-show-your-creative-innovation-thumb.webp" loading="lazy" alt="Amikom Creative Innovation Certificate" /><span class="cert-zoom" aria-hidden="true">⤢</span></span>
+            <div class="cert-top"><span class="cert-badge">Creative event</span><span class="cert-year">Participant</span></div>
             <h3>Show Your <em>Creative Innovation</em></h3>
             <p class="cert-issuer">Universitas Amikom Yogyakarta</p>
             <p class="cert-desc">Participant in “Show Your Creative Innovation” at Universitas Amikom Yogyakarta, rated Sangat Baik (very good).</p>
-            <div class="cert-footer">
-              <span class="text-link">View certificate <span>↗</span></span>
-            </div>
+            <div class="cert-footer"><span class="card-action">View certificate <span>↗</span></span></div>
           </article>
 
-          <article class="cert-card" data-cert-category="dev" data-open-cert="cert1" data-mark="Dicoding" tabindex="0" role="button" aria-label="Front-End Web Development credential notes">
-            <div class="cert-top">
-              <span class="cert-badge">Front-End</span>
-              <span class="cert-year">Oct 2025</span>
-            </div>
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert1" tabindex="0" role="button" aria-label="Front-End Web Development credential notes">
+            <div class="cert-top"><span class="cert-badge">Front-End</span><span class="cert-year">Oct 2025</span></div>
             <h3>Front-End Web <em>Development</em></h3>
             <p class="cert-issuer">Dicoding Indonesia · RevoU</p>
             <p class="cert-desc">Responsive web interfaces, modern DOM manipulation, component architecture, and web accessibility.</p>
             <div class="cert-footer">
-              <span class="text-link">View credential notes <span>↗</span></span>
-              <span class="cert-langs" role="img" aria-label="Languages: HTML, CSS, JavaScript"><svg class="cert-lang" aria-hidden="true"><use href="#i-html"/></svg><svg class="cert-lang" aria-hidden="true"><use href="#i-css"/></svg><svg class="cert-lang" aria-hidden="true"><use href="#i-js"/></svg></span>
+              <span class="card-action">View credential notes <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-html"/></svg><svg class="cert-lang" aria-hidden="true"><use href="#i-css"/></svg><svg class="cert-lang" aria-hidden="true"><use href="#i-js"/></svg></span>
             </div>
           </article>
 
-          <article class="cert-card" data-cert-category="data" data-open-cert="cert2" data-mark="Hacktiv8" tabindex="0" role="button" aria-label="SQL and Relational Database Design credential notes">
-            <div class="cert-top">
-              <span class="cert-badge">Database &amp; SQL</span>
-              <span class="cert-year">Sep 2025</span>
-            </div>
+          <article class="cert-card" data-cert-category="data" data-open-cert="cert2" tabindex="0" role="button" aria-label="SQL and Relational Database Design credential notes">
+            <div class="cert-top"><span class="cert-badge">Database &amp; SQL</span><span class="cert-year">Sep 2025</span></div>
             <h3>SQL &amp; Relational <em>Database Design</em></h3>
             <p class="cert-issuer">Hacktiv8 Indonesia · Coursera</p>
             <p class="cert-desc">Relational schema design, database normalization, real-time inventory query optimization, and data modeling.</p>
             <div class="cert-footer">
-              <span class="text-link">View credential notes <span>↗</span></span>
-              <span class="cert-langs" role="img" aria-label="Languages: SQL"><svg class="cert-lang" aria-hidden="true"><use href="#i-sql"/></svg></span>
+              <span class="card-action">View credential notes <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-sql"/></svg></span>
             </div>
           </article>
 
-          <article class="cert-card" data-cert-category="dev" data-open-cert="cert3" data-mark="RevoU" tabindex="0" role="button" aria-label="Full-Stack JavaScript and Web Systems credential notes">
-            <div class="cert-top">
-              <span class="cert-badge">Software Engineering</span>
-              <span class="cert-year">Aug 2025</span>
-            </div>
+          <article class="cert-card" data-cert-category="dev" data-open-cert="cert3" tabindex="0" role="button" aria-label="Full-Stack JavaScript and Web Systems credential notes">
+            <div class="cert-top"><span class="cert-badge">Software Engineering</span><span class="cert-year">Aug 2025</span></div>
             <h3>Full-Stack JavaScript <em>&amp; Web Systems</em></h3>
             <p class="cert-issuer">RevoU Masterclass</p>
             <p class="cert-desc">End-to-end web system architecture, payment flow integration, state management, and deployment workflows.</p>
             <div class="cert-footer">
-              <span class="text-link">View credential notes <span>↗</span></span>
-              <span class="cert-langs" role="img" aria-label="Languages: JavaScript"><svg class="cert-lang" aria-hidden="true"><use href="#i-js"/></svg></span>
+              <span class="card-action">View credential notes <span>↗</span></span>
+              <span class="cert-langs"><svg class="cert-lang" aria-hidden="true"><use href="#i-js"/></svg></span>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- 04 / EXPERIENCE -->
-      <section class="experience shell section-pad" id="experience" aria-labelledby="experience-title">
-        <div class="section-intro reveal" data-anim="left">
-          <p class="section-number">04 / Experience &amp; training</p>
-          <h2 id="experience-title" class="reveal-title">Built between<br /><span>code &amp; care.</span></h2>
-        </div>
-        <div class="experience-content">
-          <div class="timeline reveal stagger" data-anim="right">
-            <button class="timeline-item" type="button" data-open-cert="cert0"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BS</span><span><strong class="timeline-title">Bappeda Sleman</strong><span class="timeline-role">Intern · Regional Development Planning Agency</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
-            <button class="timeline-item" type="button" data-open-project="bengkel"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BG</span><span><strong class="timeline-title">Bengkel Gamer</strong><span class="timeline-role">Full-Stack Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
-            <button class="timeline-item" type="button" data-open-project="getuk"><span class="timeline-date">Jun–Jul 2026</span><span class="timeline-details"><img class="timeline-logo" src="getuk-gondok.jpg" loading="lazy" alt="" /><span><strong class="timeline-title">Getuk Gondok</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
-            <button class="timeline-item" type="button" data-open-project="risol"><span class="timeline-date">May–Jun 2025</span><span class="timeline-details"><img class="timeline-logo" src="risol-primadona.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Risol Primadona</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
-            <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early–late 2022</span><span class="timeline-details"><img class="timeline-logo" src="aadk-logo.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Coffeeshop AADK</strong><span class="timeline-role">Barista · service, inventory, and cashier operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
-            <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early 2021–early 2022</span><span class="timeline-details"><img class="timeline-logo" src="garasi-kopi.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Garasi Kopi</strong><span class="timeline-role">Barista · prep, calibration, service, and daily operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+      <!-- 04 / EXPERIENCE, LANGUAGES & SKILLS (Matches Classic Timeline & Logos) -->
+      <section class="section shell reveal" id="experience" aria-labelledby="experience-title">
+        <div class="sec-head">
+          <div>
+            <p class="sec-label">04 // EXPERIENCE &amp; TRAINING</p>
+            <h2 id="experience-title">Built between<br /><em>code &amp; care.</em></h2>
           </div>
-          <aside class="training-card reveal stagger" data-anim="up">
-            <p class="training-kicker">Education &amp; training</p>
-            <button class="training-item" type="button" data-open-cert="cert1"><strong>Dicoding Indonesia</strong><span>Front-End Web Developer Training · Oct 2025</span></button>
-            <button class="training-item" type="button" data-open-cert="cert2"><strong>Hacktiv8 Indonesia</strong><span>Onsite Learning Session · Jakarta · Sep 2025</span></button>
-            <button class="training-item" type="button" data-open-cert="cert3"><strong>RevoU</strong><span>Software Engineering Masterclass · Aug 2025</span></button>
-          </aside>
+          <p class="sec-desc">Six roles across public sector, full-stack client builds, and hospitality — grounded by an Informatics degree at Universitas AMIKOM Yogyakarta.</p>
         </div>
-        <div class="tech-stack reveal stagger" data-anim="up" aria-labelledby="tech-title">
+
+        <div class="timeline reveal stagger">
+          <button class="timeline-item" type="button" data-open-cert="cert0"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BS</span><span><strong class="timeline-title">Bappeda Sleman</strong><span class="timeline-role">Intern · Regional Development Planning Agency</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="bengkel"><span class="timeline-date">Aug–Sep 2026</span><span class="timeline-details"><span class="timeline-logo timeline-logo-text" aria-hidden="true">BG</span><span><strong class="timeline-title">Bengkel Gamer</strong><span class="timeline-role">Full-Stack Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="getuk"><span class="timeline-date">Jun–Jul 2026</span><span class="timeline-details"><img class="timeline-logo" src="getuk-gondok.jpg" loading="lazy" alt="" /><span><strong class="timeline-title">Getuk Gondok</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="risol"><span class="timeline-date">May–Jun 2025</span><span class="timeline-details"><img class="timeline-logo" src="risol-primadona.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Risol Primadona</strong><span class="timeline-role">Front-End Developer · freelance / project-based</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early–late 2022</span><span class="timeline-details"><img class="timeline-logo" src="aadk-logo.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Coffeeshop AADK</strong><span class="timeline-role">Barista · service, inventory, and cashier operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+          <button class="timeline-item" type="button" data-open-project="coffee"><span class="timeline-date">Early 2021–early 2022</span><span class="timeline-details"><img class="timeline-logo" src="garasi-kopi.jpeg" loading="lazy" alt="" /><span><strong class="timeline-title">Garasi Kopi</strong><span class="timeline-role">Barista · prep, calibration, service, and daily operations</span></span></span><span class="timeline-arrow" aria-hidden="true">↗</span></button>
+        </div>
+
+        <aside class="training-card">
+          <p class="training-kicker">Education &amp; training</p>
+          <a class="training-item" href="https://github.com/ALFANHANIF23115804/Final_skripsi" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><strong>Universitas AMIKOM Yogyakarta</strong><span>S.Kom. Informatics · EdgeNeXt MRI Thesis · 2023–2026</span></a>
+          <button class="training-item" type="button" data-open-cert="cert1"><strong>Dicoding Indonesia</strong><span>Front-End Web Developer Training · Oct 2025</span></button>
+          <button class="training-item" type="button" data-open-cert="cert2"><strong>Hacktiv8 Indonesia</strong><span>Onsite Learning Session · Jakarta · Sep 2025</span></button>
+          <button class="training-item" type="button" data-open-cert="cert3"><strong>RevoU</strong><span>Software Engineering Masterclass · Aug 2025</span></button>
+        </aside>
+
+        <div class="tech-stack" aria-labelledby="tech-title">
           <p class="tech-kicker" id="tech-title">Languages I work with <span>· tap one to see where I used it</span></p>
           <div class="tech-row">
-            <button class="tech-tile" type="button" style="--i: 0" data-open-lang="html" aria-label="HTML: see what I built with it"><svg class="tech-logo" aria-hidden="true"><use href="#i-html"/></svg><span class="tech-name">HTML</span></button>
-            <button class="tech-tile" type="button" style="--i: 1" data-open-lang="css" aria-label="CSS: see what I built with it"><svg class="tech-logo" aria-hidden="true"><use href="#i-css"/></svg><span class="tech-name">CSS</span></button>
-            <button class="tech-tile" type="button" style="--i: 2" data-open-lang="js" aria-label="JavaScript: see what I built with it"><svg class="tech-logo" aria-hidden="true"><use href="#i-js"/></svg><span class="tech-name">JavaScript</span></button>
-            <button class="tech-tile" type="button" style="--i: 3" data-open-lang="ts" aria-label="TypeScript: see what I built with it"><svg class="tech-logo" aria-hidden="true"><use href="#i-ts"/></svg><span class="tech-name">TypeScript</span></button>
-            <button class="tech-tile" type="button" style="--i: 4" data-open-lang="php" aria-label="PHP: see what I built with it"><svg class="tech-logo" aria-hidden="true"><use href="#i-php"/></svg><span class="tech-name">PHP</span></button>
-            <button class="tech-tile" type="button" style="--i: 5" data-open-lang="sql" aria-label="SQL: see what I built with it"><svg class="tech-logo" aria-hidden="true"><use href="#i-sql"/></svg><span class="tech-name">SQL</span></button>
-            <button class="tech-tile" type="button" style="--i: 6" data-open-lang="python" aria-label="Python: see what I built with it"><svg class="tech-logo" aria-hidden="true"><use href="#i-python"/></svg><span class="tech-name">Python</span></button>
+            <button class="tech-tile" type="button" data-open-lang="html"><svg class="tech-logo" aria-hidden="true"><use href="#i-html"/></svg><span class="tech-name">HTML</span></button>
+            <button class="tech-tile" type="button" data-open-lang="css"><svg class="tech-logo" aria-hidden="true"><use href="#i-css"/></svg><span class="tech-name">CSS</span></button>
+            <button class="tech-tile" type="button" data-open-lang="js"><svg class="tech-logo" aria-hidden="true"><use href="#i-js"/></svg><span class="tech-name">JavaScript</span></button>
+            <button class="tech-tile" type="button" data-open-lang="ts"><svg class="tech-logo" aria-hidden="true"><use href="#i-ts"/></svg><span class="tech-name">TypeScript</span></button>
+            <button class="tech-tile" type="button" data-open-lang="php"><svg class="tech-logo" aria-hidden="true"><use href="#i-php"/></svg><span class="tech-name">PHP</span></button>
+            <button class="tech-tile" type="button" data-open-lang="sql"><svg class="tech-logo" aria-hidden="true"><use href="#i-sql"/></svg><span class="tech-name">SQL</span></button>
+            <button class="tech-tile" type="button" data-open-lang="python"><svg class="tech-logo" aria-hidden="true"><use href="#i-python"/></svg><span class="tech-name">Python</span></button>
           </div>
         </div>
-        <div class="skill-cloud reveal stagger" data-anim="up" id="skills" aria-label="Skills, each opens related work">
+
+        <div class="skill-cloud" id="skills" aria-label="Skills, each opens related work">
           <button type="button" data-filter-link="web">Front-end development</button>
           <button type="button" data-open-project="bengkel">Full-stack development</button>
           <button type="button" data-filter-link="web">UI/UX design</button>
@@ -709,17 +765,17 @@
         </div>
       </section>
 
-      <!-- 05 / PLAY -->
-      <section class="play shell section-pad" id="play" aria-labelledby="play-title">
-        <div class="section-heading">
-          <div class="section-intro reveal" data-anim="left">
-            <p class="section-number">05 / Play</p>
-            <h2 id="play-title" class="reveal-title">Trade my<br /><span>work.</span></h2>
+      <!-- 05 / PLAY — STIPPLED DARKNESS AWX TRADING TERMINAL (Matches Uploaded Reference Design!) -->
+      <section class="section shell reveal" id="play" aria-labelledby="play-title">
+        <div class="sec-head">
+          <div>
+            <p class="sec-label">05 // PLAY · STIPPLED MARKET TERMINAL</p>
+            <h2 id="play-title">Trade my<br /><em>work.</em></h2>
           </div>
-          <p class="play-lede reveal" data-anim="right">A trading terminal where every symbol is one of my works. Read the candles, mark your levels, go long or short with play money, and open any work to see the real thing behind the ticker.</p>
+          <p class="sec-desc">A live trading terminal where every symbol is one of my works — rendered in 1-bit cosmic stipple candlesticks, liquidity structure zones, and ember swing markers. Go long or short with play money and open any work behind the ticker.</p>
         </div>
 
-        <div class="term reveal" data-anim="scale" id="game" data-state="idle">
+        <div class="term term-stipple" id="game" data-state="idle" data-chart-style="stipple">
           <div class="term-top" role="toolbar" aria-label="Chart controls">
             <span class="term-brand" aria-hidden="true"><b>AWX</b><i>Alfan Works Exchange</i></span>
             <button class="term-symbol" type="button" id="term-symbol-btn" aria-label="Current symbol, go to the watchlist"><svg class="term-symbol-icon" id="term-symbol-icon" aria-hidden="true"><use href="#i-js"></use></svg><b id="term-symbol">JS</b><span id="term-symbol-name">JavaScript feature</span></button>
@@ -750,13 +806,13 @@
               <button class="term-tool" type="button" data-tool="arrow" aria-pressed="false" title="Arrow: drag to point at a move"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5L13 3M13 3H7.5M13 3v5.5"/></svg><span class="sr-only">Arrow</span></button>
               <button class="term-tool" type="button" data-tool="hline" aria-pressed="false" title="Price line: tap a price"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h14"/><circle cx="8" cy="8" r="1.6"/></svg><span class="sr-only">Price line</span></button>
               <button class="term-tool" type="button" data-tool="vline" aria-pressed="false" title="Time line: tap a moment"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14"/><circle cx="8" cy="8" r="1.6"/></svg><span class="sr-only">Time line</span></button>
-              <button class="term-tool" type="button" data-tool="fib" aria-pressed="false" title="Fibonacci retracement: drag from one swing to the other"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13M1.5 6h13M1.5 9.5h13M1.5 13.5h13"/></svg><span class="sr-only">Fibonacci retracement</span></button>
-              <button class="term-tool" type="button" data-tool="zone" aria-pressed="false" title="Zone: drag a box on the chart"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8"/></svg><span class="sr-only">Zone</span></button>
-              <button class="term-tool" type="button" data-tool="measure" aria-pressed="false" title="Measure: drag to see the change in price and time"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3"/></svg><span class="sr-only">Measure</span></button>
+              <button class="term-tool" type="button" data-tool="fib" aria-pressed="false" title="Fibonacci retracement"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 2.5h13M1.5 6h13M1.5 9.5h13M1.5 13.5h13"/></svg><span class="sr-only">Fibonacci retracement</span></button>
+              <button class="term-tool" type="button" data-tool="zone" aria-pressed="false" title="Stippled Liquidity Zone: drag a box on the chart"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8"/></svg><span class="sr-only">Zone</span></button>
+              <button class="term-tool" type="button" data-tool="measure" aria-pressed="false" title="Measure: drag to see price and time change"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3"/></svg><span class="sr-only">Measure</span></button>
               <span class="term-tools-sep" aria-hidden="true"></span>
-              <button class="term-tool term-tool-undo" type="button" id="term-undo" title="Undo the last drawing change"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3L2 6l3 3"/><path d="M2.5 6H10a4 4 0 010 8H6"/></svg><span class="sr-only">Undo drawing</span></button>
-              <button class="term-tool term-tool-delete" type="button" id="term-delete" title="Delete the selected drawing"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2M5 4l1 10h4l1-10M7 7v4M9 7v4"/></svg><span class="sr-only">Delete selected drawing</span></button>
-              <button class="term-tool term-tool-clear" type="button" id="term-clear" title="Clear all drawings on this symbol"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 7h7M2 10.5h5"/><path d="M10 9.5l4 4M14 9.5l-4 4"/></svg><span class="sr-only">Clear all drawings</span></button>
+              <button class="term-tool term-tool-undo" type="button" id="term-undo" title="Undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3L2 6l3 3"/><path d="M2.5 6H10a4 4 0 010 8H6"/></svg><span class="sr-only">Undo</span></button>
+              <button class="term-tool term-tool-delete" type="button" id="term-delete" title="Delete selected drawing"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2M5 4l1 10h4l1-10M7 7v4M9 7v4"/></svg><span class="sr-only">Delete</span></button>
+              <button class="term-tool term-tool-clear" type="button" id="term-clear" title="Clear all drawings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 7h7M2 10.5h5"/><path d="M10 9.5l4 4M14 9.5l-4 4"/></svg><span class="sr-only">Clear all</span></button>
             </div>
 
             <div class="term-chart" id="term-chart-wrap">
@@ -769,7 +825,7 @@
                 <label class="order-qty"><span>Qty</span><input type="number" id="term-qty" min="1" max="999" step="1" value="5" inputmode="numeric" /></label>
                 <button class="order-side order-buy" type="button" id="term-buy" disabled><span>Buy</span><b id="term-ask">-</b></button>
               </div>
-              <canvas class="term-canvas" id="term-canvas" role="img" aria-label="Candlestick chart of the selected work"></canvas>
+              <canvas class="term-canvas" id="term-canvas" role="img" aria-label="Stippled darkness candlestick chart of the selected work"></canvas>
               <div class="term-chart-foot">
                 <div class="term-group" role="group" aria-label="Candles on screen">
                   <button class="term-range" type="button" data-range="40" aria-pressed="false">40</button>
@@ -810,6 +866,16 @@
             </aside>
           </div>
 
+          <!-- Editorial Stipple Footer Plate (Inspired by Uploaded Chart Reference) -->
+          <div class="term-manifesto">
+            <div class="term-manifesto-left">
+              <strong>A W X</strong>
+              <i aria-hidden="true"></i>
+              <span>TRADING &amp; CRAFT</span>
+            </div>
+            <p class="term-manifesto-quote">“DISCIPLINE · PATIENCE · PRECISION” — ALFAN WORKS EXCHANGE</p>
+          </div>
+
           <div class="term-account" aria-label="Your account">
             <div class="acct-stats">
               <div><span>Balance</span><strong id="term-cash">Rp 1.000.000</strong></div>
@@ -842,46 +908,51 @@
         </div>
       </section>
 
-      <!-- 06 / CONTACT -->
-      <section class="contact shell section-pad" id="contact" aria-labelledby="contact-title">
-        <div class="contact-panel reveal" data-anim="scale">
-          <div class="contact-copy">
-            <p class="section-number">06 / Say hello</p>
-            <h2 id="contact-title">Have a good<br /><em>question?</em></h2>
+      <!-- 06 / SAY HELLO (Matches Classic Contact) -->
+      <section class="section shell reveal" id="contact" aria-labelledby="contact-title">
+        <div class="contact-band">
+          <div>
+            <p class="sec-label">06 // SAY HELLO</p>
+            <h3 id="contact-title">Have a good <em>question?</em></h3>
             <p>For a project, a collaboration, or a conversation about the space between design and technology — I’d love to hear from you.</p>
           </div>
-          <div class="contact-actions">
-            <a class="contact-email magnetic" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com <span>↗</span></a>
-            <div class="social-row">
-              <a href="https://instagram.com/svndarux" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-              <a href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-              <a href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-              <button class="copy-email" type="button" data-email="alfanhanifff@gmail.com">Copy email</button>
+          <div class="contact-right">
+            <a class="cta cta-solid" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com <span>↗</span></a>
+            <div class="btn-row">
+              <a class="cta" href="https://instagram.com/svndarux" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+              <a class="cta" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+              <a class="cta" href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <button class="cta" type="button" id="copy-email" data-email="alfanhanifff@gmail.com">Copy email</button>
             </div>
           </div>
-          <button class="contact-orbit copy-email" type="button" aria-label="Copy email address" data-email="alfanhanifff@gmail.com">✳</button>
         </div>
       </section>
     </main>
 
-    <footer class="footer shell reveal" data-anim="up">
-      <a href="#top">© <span id="year">2026</span> Alfan Hanif Dwi Putra</a>
-      <span class="footer-note">Made with curiosity, not templates.</span>
-      <a class="footer-credit" href="https://pixabay.com/music/beats-no-copyright-music-211881/" target="_blank" rel="noopener">Music by Loksii from Pixabay</a>
-      <nav class="footer-links" aria-label="Footer"><a href="profile.html">Profile</a><a href="realm.html">Darkness ✦</a><a href="#work">Work</a><a href="#videos">Video Project</a><a href="#internship">Internship Project</a><a href="#play">Play</a></nav>
-      <a href="#top">Back to top ↑</a>
+    <footer class="foot">
+      <div class="shell foot-row">
+        <span>© <span id="year">2026</span> Alfan Hanif Dwi Putra — Darkness Theme</span>
+        <span>Made with curiosity, not templates.</span>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <a href="realm-profile.html">Profile</a>
+          <a href="classic.html">Classic Theme ↗</a>
+          <a href="#work">Work</a>
+          <a href="#github">GitHub</a>
+          <a href="#internship">Internship</a>
+          <a href="#play">Play</a>
+          <a href="#top">Top ↑</a>
+        </div>
+      </div>
     </footer>
 
-    <a class="to-top" href="#top" aria-label="Back to top">↑</a>
-
-    <!-- MODAL WITH PHOTO GALLERY -->
+    <!-- DETAIL MODAL WITH GALLERY / VIDEO (Matches Classic Modal System!) -->
     <div class="project-modal" id="project-modal" aria-hidden="true">
       <div class="modal-backdrop" data-close-modal></div>
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <button class="modal-close" type="button" aria-label="Close details" data-close-modal>×</button>
-        <p class="section-number" id="modal-kicker">Project notes</p>
+        <p class="sec-label" id="modal-kicker">Project notes</p>
         <h2 id="modal-title">Project title</h2>
-        <p id="modal-description"></p>
+        <p class="modal-desc" id="modal-description"></p>
 
         <div class="modal-gallery" id="modal-gallery" hidden>
           <div class="modal-gallery-main">
@@ -912,13 +983,13 @@
       </div>
     </div>
 
-    <!-- CV VIEWER (opens in place so the music keeps playing) -->
+    <!-- CV VIEWER MODAL -->
     <div class="cv-modal" id="cv-modal" aria-hidden="true">
       <div class="modal-backdrop" data-close-cv></div>
       <div class="cv-card" role="dialog" aria-modal="true" aria-labelledby="cv-title">
         <header class="cv-head">
           <div>
-            <p class="section-number">Curriculum vitae</p>
+            <p class="sec-label" style="margin-bottom:6px;">CURRICULUM VITAE</p>
             <h2 id="cv-title">Alfan Hanif Dwi Putra</h2>
             <p class="cv-sub">Front-End / Full-Stack Web Developer · 2 pages</p>
           </div>
@@ -929,35 +1000,42 @@
         </div>
         <p class="cv-phone-note">Open the PDF to read the full CV on your phone, or download it.</p>
         <div class="cv-actions">
-          <a class="button button-primary" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
-          <a class="button button-quiet" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" download>Download PDF <span aria-hidden="true">↓</span></a>
-          <a class="button button-quiet" href="cv/CV-Alfan-Hanif-Dwi-Putra.docx?v=10" download>Word (.docx) <span aria-hidden="true">↓</span></a>
-          <a class="button button-quiet" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a class="cta cta-solid" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" target="_blank" rel="noopener">Open PDF ↗</a>
+          <a class="cta" href="cv/CV-Alfan-Hanif-Dwi-Putra.pdf?v=10" download>Download PDF ↓</a>
+          <a class="cta" href="cv/CV-Alfan-Hanif-Dwi-Putra.docx?v=10" download>Word (.docx) ↓</a>
+          <a class="cta" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         </div>
       </div>
     </div>
 
-    <!-- MUSIC PLAYER ("No Copyright Music" by Loksii, from Pixabay, hosted with the site) -->
-    <aside class="music-dock" id="music-dock" aria-label="Background music">
-      <div class="music-head">
-        <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="music-status">Loading</span>
+    <!-- DARKNESS AUDIO DOCK (Ambient Backsound "Eclipse Nocturne" + UI Sound Effects) -->
+    <aside class="dark-audio-dock" id="dark-audio-dock" aria-label="Darkness theme audio player">
+      <div class="dark-audio-head">
+        <span class="dark-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="dark-audio-status" id="dark-audio-status">READY</span>
       </div>
-      <div class="music-track"><strong>No Copyright Music</strong><span>Loksii · Pixabay</span></div>
-      <div class="music-progress" aria-hidden="true"><i></i></div>
-      <div class="music-controls">
-        <button type="button" data-music="play" aria-label="Play music"><span class="music-icon" aria-hidden="true">▶</span></button>
-        <button type="button" data-music="mute" aria-label="Mute music" aria-pressed="false"><span class="music-icon" aria-hidden="true">🔊</span></button>
-        <button type="button" data-music="close" aria-label="Stop music and close the player"><span class="music-icon" aria-hidden="true">×</span></button>
+      <div class="dark-audio-track">
+        <strong>Eclipse Nocturne</strong>
+        <span>Darkness OST · 48s Loop</span>
+      </div>
+      <div class="dark-audio-progress" aria-hidden="true"><i id="dark-audio-bar"></i></div>
+      <div class="dark-audio-controls">
+        <button type="button" id="dark-play" aria-label="Play Darkness backsound">▶</button>
+        <button type="button" id="dark-mute" aria-label="Mute backsound" aria-pressed="false">VOL</button>
+        <button type="button" id="dark-sfx" aria-label="Toggle UI sound effects" aria-pressed="true" title="Toggle UI sound effects">SFX</button>
+        <button type="button" id="dark-close" aria-label="Minimize audio player">×</button>
       </div>
     </aside>
-    <button class="music-pill" id="music-pill" type="button" aria-label="Play background music" hidden><span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music</button>
+    <button class="dark-audio-pill" id="dark-audio-pill" type="button" aria-label="Open Darkness audio player" hidden>
+      <span class="dark-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sound
+    </button>
 
-    <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
-    <script src="nav.js?v=1" defer></script>
-    <script src="script.js?v=30" defer></script>
-    <script src="intro.js?v=3" defer></script>
-    <script src="music.js?v=9" defer></script>
+    <a class="to-top" id="to-top" href="#top" aria-label="Back to top">↑</a>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="realm-nav.js?v=2" defer></script>
+    <script src="realm-audio.js?v=2" defer></script>
+    <script src="realm.js?v=10" defer></script>
     <script src="game.js?v=12" defer></script>
   </body>
 </html>

@@ -1343,8 +1343,8 @@
   $$('[data-filter-link]').forEach((el) => el.addEventListener('click', (e) => {
     e.preventDefault();
     if (!$('#work')) {
-      if (window.RealmNav) window.RealmNav.navigate('realm.html?skip=1#work');
-      else window.location.href = 'realm.html?skip=1#work';
+      if (window.RealmNav) window.RealmNav.navigate('index.html?skip=1#work');
+      else window.location.href = 'index.html?skip=1#work';
       return;
     }
     setProjectFilter(el.dataset.filterLink);

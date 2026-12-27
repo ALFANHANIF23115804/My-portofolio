@@ -376,7 +376,7 @@ $$('[data-filter-link]').forEach((el) => {
     event.preventDefault();
     // On the profile page there is no work grid, so go to it on the home page
     if (!document.getElementById('work')) {
-      window.location.href = 'index.html#work';
+      window.location.href = 'classic.html#work';
       return;
     }
     setProjectFilter(el.dataset.filterLink);

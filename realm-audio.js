@@ -264,7 +264,7 @@
     if (event && event.type === 'keydown' && QUIET_KEYS.has(event.key)) return;
     const target = event && event.target instanceof Element ? event.target : null;
     // Ignore clicking Classic exit links so audio does not flash before leaving Darkness
-    if (target && target.closest('a[href*="index.html"], a[href*="profile.html"]:not([href*="realm-profile.html"])')) return;
+    if (target && target.closest('a[href*="classic.html"], a[href*="profile.html"]:not([href*="realm-profile.html"])')) return;
     // Let the dock's own controls handle themselves
     if (target && (darkDock?.contains(target) || darkPill?.contains(target))) {
       unlocked = true;
