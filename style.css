@@ -2498,12 +2498,21 @@ body.light-theme .button-darkness {
 }
 @media (max-height: 780px) and (min-width: 861px) {
   .hero {
-    min-height: calc(100dvh - 12px);
-    padding-top: clamp(100px, 13vh, 132px);
+    min-height: 0;
+    padding-top: 84px;
+    padding-bottom: 24px;
+    gap: clamp(24px, 3.4vw, 44px);
   }
-  .hero-stage { min-height: 460px; }
-  .hero-footnote { margin-top: 24px; }
-  .section-pad { padding-top: 92px; padding-bottom: 92px; }
+  .eyebrow { margin-bottom: 14px; padding: 6px 12px; }
+  h1 { font-size: clamp(40px, 4.9vw, 66px); margin-bottom: 14px; }
+  .hero-lede { font-size: 15px; line-height: 1.58; margin-bottom: 18px; }
+  .hero-actions .button { padding: 13px 20px; font-size: 13.5px; }
+  .hero-footnote { margin-top: 18px; }
+  .hero-stage { min-height: 410px; }
+  .float-card { padding: 12px 14px; }
+  .float-card-bottom { bottom: 2%; }
+  .stage-stamp { width: 58px; height: 58px; bottom: 2%; }
+  .section-pad { padding-top: 88px; padding-bottom: 88px; }
 }
 
 /* Compact Phone Polish & Safe-Area Support (<= 560px) */

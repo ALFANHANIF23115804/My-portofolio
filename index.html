@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};try{var r=localStorage.getItem('alfan-dark-realm');if(r==='crimson'||r==='mono'||r==='phosphor')d.dataset.realm=r;}catch(x){}var q=new URLSearchParams(location.search);if(q.get('skip')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="realm.css?v=12" />
+    <link rel="stylesheet" href="realm.css?v=13" />
   </head>
   <body>
     <a class="skip-link" href="#about">Skip to content</a>
@@ -1069,8 +1069,8 @@
       </div>
     </div>
 
-    <!-- DARKNESS AUDIO DOCK (Ambient Backsound "Eclipse Nocturne" + UI Sound Effects) -->
-    <aside class="dark-audio-dock" id="dark-audio-dock" aria-label="Darkness theme audio player">
+    <!-- DARKNESS AUDIO DOCK (Starts minimized as compact corner pill so Hero CTAs stay 100% unobstructed) -->
+    <aside class="dark-audio-dock" id="dark-audio-dock" aria-label="Darkness theme audio player" hidden>
       <div class="dark-audio-head">
         <span class="dark-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="dark-audio-status" id="dark-audio-status">READY</span>
@@ -1087,7 +1087,7 @@
         <button type="button" id="dark-close" aria-label="Minimize audio player">×</button>
       </div>
     </aside>
-    <button class="dark-audio-pill" id="dark-audio-pill" type="button" aria-label="Open Darkness audio player" hidden>
+    <button class="dark-audio-pill" id="dark-audio-pill" type="button" aria-label="Open Darkness audio player">
       <span class="dark-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sound
     </button>
 
@@ -1097,7 +1097,7 @@
     <script src="realm-nav.js?v=3" defer></script>
     <script src="realm-audio.js?v=2" defer></script>
     <script src="telemetry.js?v=4" defer></script>
-    <script src="realm.js?v=11" defer></script>
+    <script src="realm.js?v=12" defer></script>
     <script src="game.js?v=12" defer></script>
   </body>
 </html>

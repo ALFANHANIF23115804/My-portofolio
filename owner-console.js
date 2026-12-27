@@ -1221,6 +1221,10 @@
     }
 
     // Stippled monochrome bars with crisp top cap + ember message marker
+    const lastCx = padL + slot * (days.length - 1) + slot * 0.5;
+    const minLabelGap = W < 440 ? 44 : 38;
+    let lastDrawnLabelX = -999;
+
     days.forEach((d, idx) => {
       const cx = padL + slot * idx + slot * 0.5;
       d.cx = cx;
@@ -1260,10 +1264,13 @@
         ctx.fill();
       }
 
-      if (idx % 2 === 0 || idx === days.length - 1) {
+      const isLast = idx === days.length - 1;
+      const canDrawMid = (cx - lastDrawnLabelX >= minLabelGap) && (lastCx - cx >= minLabelGap);
+      if (idx === 0 || isLast || canDrawMid) {
         ctx.fillStyle = isHover ? '#f4f3f0' : '#73717f';
-        ctx.textAlign = 'center';
-        ctx.fillText(d.label, cx, H - 9);
+        ctx.textAlign = isLast ? 'right' : (idx === 0 ? 'left' : 'center');
+        ctx.fillText(d.label, isLast ? W - padR : (idx === 0 ? padL : cx), H - 9);
+        lastDrawnLabelX = cx;
       }
     });
     ctx.textAlign = 'left';
