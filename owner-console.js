@@ -215,69 +215,251 @@
     booting: false,
   };
 
-  /* ---------- Subtle Editorial Dot-Matrix Canvas (Zero Lag, Static on Mobile) ---------- */
+  /* ---------- Live 18fps 1-Bit Monochrome Dither-Shard Canvas Engine ---------- */
+  const MOTION_KEY = 'alfan-console-bg-motion';
+  let setBgMotionEnabled = () => {};
+
   (() => {
     const cv = $('#ambient-matrix');
     if (!cv) return;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    let w = 0, h = 0, base = null, mx = -999, my = -999, raf = 0;
 
-    function buildBase() {
+    let w = 0, h = 0, dpr = 1;
+    let drawX = 0, drawY = 0, drawW = 1600, drawH = 900;
+    let mx = -999, my = -999;
+    let rafId = 0, lastFrameTs = 0;
+    let motionOn = !reduceMotion;
+    try {
+      const saved = localStorage.getItem(MOTION_KEY);
+      if (saved === '0') motionOn = false;
+      else if (saved === '1') motionOn = true;
+    } catch { /* ignore */ }
+
+    const bustImg = new Image();
+    let imgReady = false;
+    bustImg.onload = () => { imgReady = true; computeLayout(); drawFrame(performance.now()); };
+    bustImg.src = 'assets/console-dither-bg.png';
+
+    // Convert normalized image coords (0..1) on assets/console-dither-bg.png into live viewport pixels
+    const imgPt = (nx, ny) => ({ x: drawX + nx * drawW, y: drawY + ny * drawH });
+
+    const SHARD_COUNT = isTouch ? 150 : 280;
+    const DUST_COUNT = isTouch ? 36 : 72;
+    const shards = [];
+    const dust = [];
+
+    function spawnShard(seedRandomT = false) {
+      const goingUp = Math.random() < 0.42;
+      return {
+        t: seedRandomT ? Math.random() : (goingUp ? Math.random() * 0.14 : Math.random() * 0.14),
+        dir: goingUp ? -1 : 1,
+        speed: 0.011 + Math.random() * 0.024,
+        lane: (Math.random() - 0.5) * 2.0,
+        curve: (Math.random() - 0.5) * 0.09,
+        wobblePhase: Math.random() * Math.PI * 2,
+        wobbleFreq: 3.5 + Math.random() * 5.0,
+        size: Math.random() < 0.62 ? 2 : (Math.random() < 0.78 ? 4 : 6),
+        shape: Math.floor(Math.random() * 3), // 0 = jagged sliver, 1 = square pixel, 2 = angular shard
+        tone: Math.random() < 0.56 ? 1 : (Math.random() < 0.94 ? 0 : 2), // 1 = stark white, 0 = pitch black, 2 = rare crimson micro-spark
+        jitter: 0.5 + Math.random() * 1.4,
+      };
+    }
+
+    function spawnDust() {
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        vx: -0.00025 - Math.random() * 0.00045,
+        vy: (Math.random() - 0.5) * 0.00025,
+        size: Math.random() < 0.75 ? 2 : 3,
+        alpha: 0.10 + Math.random() * 0.24,
+      };
+    }
+
+    for (let i = 0; i < SHARD_COUNT; i += 1) shards.push(spawnShard(true));
+    for (let i = 0; i < DUST_COUNT; i += 1) dust.push(spawnDust());
+
+    function computeLayout() {
       w = window.innerWidth;
       h = window.innerHeight;
-      cv.width = w;
-      cv.height = h;
-      base = document.createElement('canvas');
-      base.width = w;
-      base.height = h;
-      const g = base.getContext('2d');
-      g.fillStyle = '#070708';
-      g.fillRect(0, 0, w, h);
-      const step = isTouch ? 28 : 26;
-      g.fillStyle = 'rgba(255, 255, 255, 0.065)';
-      for (let y = step >> 1; y < h; y += step) {
-        for (let x = step >> 1; x < w; x += step) {
-          g.fillRect(x, y, 1, 1);
-        }
-      }
-      ctx.drawImage(base, 0, 0);
-    }
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
 
-    function drawPointerHalo() {
-      raf = 0;
-      if (!base) return;
-      ctx.drawImage(base, 0, 0);
-      if (mx < 0 || my < 0 || isTouch || reduceMotion) return;
-      const step = 26;
-      const r = 135;
-      const x0 = Math.max(step >> 1, Math.floor((mx - r) / step) * step + (step >> 1));
-      const x1 = Math.min(w, mx + r);
-      const y0 = Math.max(step >> 1, Math.floor((my - r) / step) * step + (step >> 1));
-      const y1 = Math.min(h, my + r);
-      for (let y = y0; y <= y1; y += step) {
-        for (let x = x0; x <= x1; x += step) {
-          const d = Math.hypot(x - mx, y - my);
-          if (d >= r) continue;
-          const a = (1 - d / r) * 0.28;
-          ctx.fillStyle = `rgba(244, 243, 240, ${a.toFixed(3)})`;
-          ctx.fillRect(x - 0.5, y - 0.5, 2, 2);
-        }
+      const aspect = 1600 / 900;
+      if (w / h >= aspect) {
+        drawW = w;
+        drawH = w / aspect;
+        drawX = 0;
+        drawY = h - drawH;
+      } else {
+        // Portrait mobile / narrow tablet: anchor the fractured bust & white tablet visibly on right-bottom
+        drawH = h * (w < 640 ? 0.86 : 1.0);
+        drawW = drawH * aspect;
+        drawX = w - drawW * (w < 640 ? 0.96 : 0.98);
+        drawY = h - drawH;
       }
     }
 
-    buildBase();
-    window.addEventListener('resize', buildBase, { passive: true });
-    if (!isTouch && !reduceMotion) {
-      window.addEventListener('pointermove', (e) => {
-        mx = e.clientX;
-        my = e.clientY;
-        if (!raf) raf = requestAnimationFrame(drawPointerHalo);
-      }, { passive: true });
-      window.addEventListener('pointerleave', () => {
-        mx = -999; my = -999;
-        if (!raf) raf = requestAnimationFrame(drawPointerHalo);
-      });
+    function snap2(v) { return Math.round(v * 0.5) * 2; }
+
+    function drawFrame(nowTs) {
+      ctx.fillStyle = '#050507';
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. Subtle 1-bit monochrome ambient void dust across left/center darkroom
+      for (let i = 0; i < dust.length; i += 1) {
+        const d = dust[i];
+        if (motionOn) {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < -0.02) { d.x = 1.02; d.y = Math.random(); }
+          if (d.y < -0.02) d.y = 1.02;
+          if (d.y > 1.02) d.y = -0.02;
+        }
+        let px = d.x * w;
+        let py = d.y * h;
+        if (!isTouch && mx > 0) {
+          const dx = px - mx;
+          const dy = py - my;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130 && dist > 1) {
+            const push = (1 - dist / 130) * 14;
+            px += (dx / dist) * push;
+            py += (dy / dist) * push;
+          }
+        }
+        ctx.fillStyle = `rgba(244, 243, 240, ${d.alpha.toFixed(2)})`;
+        ctx.fillRect(snap2(px), snap2(py), d.size, d.size);
+      }
+
+      // 2. Anchored 1-bit Bayer-dithered fractured bust + angled glowing white tablet
+      if (imgReady) {
+        ctx.save();
+        ctx.globalAlpha = w < 640 ? 0.42 : 0.62;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bustImg, Math.round(drawX), Math.round(drawY), Math.round(drawW), Math.round(drawH));
+        ctx.restore();
+      }
+
+      // 3. Hypnotic 18fps pixel-art churning shard plume between hollowed face cavity & glowing white screen
+      const cav = imgPt(0.742, 0.435);
+      const scrA = imgPt(0.628, 0.682);
+      const scrB = imgPt(0.790, 0.798);
+      const timeSec = nowTs * 0.001;
+      const spreadScale = Math.max(drawW, 900) * 0.048;
+
+      for (let i = 0; i < shards.length; i += 1) {
+        const s = shards[i];
+        if (motionOn) {
+          s.t += s.speed;
+          if (s.t >= 1) {
+            shards[i] = spawnShard(false);
+            continue;
+          }
+        }
+        // Parameter u runs from face cavity (0) -> white tablet screen (1)
+        const u = s.dir === 1 ? s.t : (1 - s.t);
+        const scrFrac = 0.14 + ((s.lane + 1) * 0.38);
+        const tx = scrA.x + (scrB.x - scrA.x) * scrFrac;
+        const ty = scrA.y + (scrB.y - scrA.y) * scrFrac;
+
+        // Swirl plume expands dramatically in mid-air like "Endless Mindless"
+        const envelope = Math.sin(u * Math.PI);
+        const swirl = Math.sin(timeSec * s.wobbleFreq + s.wobblePhase + u * 6.0) * spreadScale * envelope;
+        const spreadX = s.lane * spreadScale * (0.35 + envelope * 1.18) + swirl * 0.55;
+        const spreadY = s.curve * drawH * envelope + Math.cos(timeSec * 4.2 + s.wobblePhase) * 3.5;
+
+        let sx = cav.x + (tx - cav.x) * u + spreadX;
+        let sy = cav.y + (ty - cav.y) * u + spreadY;
+
+        if (!isTouch && mx > 0) {
+          const dx = sx - mx;
+          const dy = sy - my;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 140 && dist > 1) {
+            const f = (1 - dist / 140) * 20;
+            sx += (dx / dist) * f;
+            sy += (dy / dist) * f;
+          }
+        }
+
+        const ix = snap2(sx);
+        const iy = snap2(sy);
+
+        if (s.tone === 1) ctx.fillStyle = '#f4f3f0';
+        else if (s.tone === 0) ctx.fillStyle = '#050507';
+        else ctx.fillStyle = '#e11d48';
+
+        if (s.shape === 0) {
+          ctx.fillRect(ix, iy, s.size + 2, Math.max(2, s.size - 2));
+        } else if (s.shape === 1) {
+          ctx.fillRect(ix, iy, s.size, s.size);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(ix, iy);
+          ctx.lineTo(ix + s.size + 1, iy + 2);
+          ctx.lineTo(ix + 1, iy + s.size + 1);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // 4. Rapid 1-bit pixel flecks shimmering along the glowing white tablet screen edge
+      if (imgReady) {
+        const fleckCount = isTouch ? 14 : 26;
+        for (let f = 0; f < fleckCount; f += 1) {
+          const k = ((f * 0.371 + Math.floor(timeSec * 14) * 0.137) % 1);
+          const fx = snap2(scrA.x + (scrB.x - scrA.x) * k + (Math.random() - 0.5) * 6);
+          const fy = snap2(scrA.y + (scrB.y - scrA.y) * k - 2 - Math.random() * 12);
+          ctx.fillStyle = f % 3 === 0 ? '#050507' : '#ffffff';
+          ctx.fillRect(fx, fy, f % 2 === 0 ? 4 : 2, 2);
+        }
+      }
+
+      // Soft left-side darkroom readability vignette so text/cards on left remain ultra-crisp
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, 'rgba(5, 5, 7, 0.72)');
+      grad.addColorStop(0.55, 'rgba(5, 5, 7, 0.28)');
+      grad.addColorStop(1, 'rgba(5, 5, 7, 0.08)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function loop(ts) {
+      rafId = requestAnimationFrame(loop);
+      if (document.hidden) return;
+      // Authentic 18fps pixel-art GIF cadence (~55ms/frame) — razor crisp & ultra-low CPU
+      if (ts - lastFrameTs < 55) return;
+      lastFrameTs = ts;
+      drawFrame(ts);
+    }
+
+    function startLoop() {
+      if (!rafId && motionOn) rafId = requestAnimationFrame(loop);
+      else if (!motionOn) drawFrame(performance.now());
+    }
+
+    function stopLoop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    }
+
+    setBgMotionEnabled = (enabled) => {
+      motionOn = Boolean(enabled);
+      try { localStorage.setItem(MOTION_KEY, motionOn ? '1' : '0'); } catch { /* ignore */ }
+      if (motionOn) startLoop();
+      else { stopLoop(); drawFrame(performance.now()); }
+    };
+
+    computeLayout();
+    startLoop();
+    window.addEventListener('resize', () => { computeLayout(); drawFrame(performance.now()); }, { passive: true });
+    if (!isTouch) {
+      window.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      window.addEventListener('pointerleave', () => { mx = -999; my = -999; });
     }
   })();
 
@@ -505,6 +687,13 @@
       const tog = $('#toggle-ignore-self');
       if (tog) {
         try { tog.checked = localStorage.getItem(IGNORE_KEY) === '1'; } catch { /* ignore */ }
+      }
+      const mTog = $('#toggle-bg-motion');
+      if (mTog) {
+        try {
+          const savedM = localStorage.getItem(MOTION_KEY);
+          mTog.checked = savedM === null ? !reduceMotion : savedM === '1';
+        } catch { mTog.checked = !reduceMotion; }
       }
 
       await Promise.all([loadAllData(), checkEmailEngineStatus()]);
@@ -2078,6 +2267,32 @@
     $('#new-pass-2').value = '';
     setP('Password owner berhasil diperbarui.', 'success');
     showToast('Owner password updated');
+  });
+
+  // Live Password Strength Meter in 06 Settings
+  $('#new-pass-1')?.addEventListener('input', (e) => {
+    const val = e.target.value || '';
+    const rules = {
+      len: val.length >= 8,
+      upper: /[A-Z]/.test(val),
+      num: /[0-9]/.test(val),
+      sym: /[^A-Za-z0-9]/.test(val),
+    };
+    let score = 0;
+    Object.entries(rules).forEach(([k, ok]) => {
+      if (ok) score += 1;
+      const chip = $(`[data-pw-rule="${k}"]`);
+      if (chip) chip.classList.toggle('is-met', ok);
+    });
+    const bars = $('#pw-meter-bars');
+    const lbl = $('#pw-strength-lbl');
+    if (bars) bars.dataset.score = val ? String(score) : '0';
+    if (lbl) lbl.textContent = !val ? 'ENTER PASSWORD' : (['WEAK', 'WEAK', 'FAIR', 'STRONG', 'FORTRESS'][score] || 'WEAK');
+  });
+
+  $('#toggle-bg-motion')?.addEventListener('change', (e) => {
+    setBgMotionEnabled(e.target.checked);
+    showToast(e.target.checked ? 'Animated dither background ON' : 'Animated background paused (static)');
   });
 
   $('#toggle-ignore-self')?.addEventListener('change', (e) => {

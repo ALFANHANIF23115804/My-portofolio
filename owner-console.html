@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="owner-console.css?v=11" />
+    <link rel="stylesheet" href="owner-console.css?v=12" />
   </head>
   <body>
     <!-- ================================================================
@@ -510,6 +510,18 @@
                     <span>New Password (min. 8 chars)</span>
                     <input type="password" id="new-pass-1" minlength="8" placeholder="At least 8 characters" required autocomplete="new-password" />
                   </label>
+                  <div class="pw-meter-wrap" id="pw-meter-wrap">
+                    <div class="pw-meter-bars" id="pw-meter-bars"><i></i><i></i><i></i><i></i></div>
+                    <div class="pw-meter-head">
+                      <span class="pw-checks" id="pw-checks">
+                        <em data-pw-rule="len">8+ chars</em>
+                        <em data-pw-rule="upper">A-Z</em>
+                        <em data-pw-rule="num">0-9</em>
+                        <em data-pw-rule="sym">Symbol</em>
+                      </span>
+                      <strong id="pw-strength-lbl">ENTER PASSWORD</strong>
+                    </div>
+                  </div>
                   <label class="field">
                     <span>Confirm New Password</span>
                     <input type="password" id="new-pass-2" minlength="8" placeholder="Repeat new password" required autocomplete="new-password" />
@@ -525,7 +537,7 @@
                 <ul class="audit-list">
                   <li>
                     <span class="tag tag-ok">ACTIVE</span>
-                    <div><strong>PostgreSQL Forced RLS</strong><span>Server-verified JWT email lock on all 4 tables</span></div>
+                    <div><strong>PostgreSQL Forced RLS</strong><span>Server-verified JWT email lock on all 6 tables (visits, inbox, replies, probes, blocklist, spam)</span></div>
                   </li>
                   <li>
                     <span class="tag tag-ok">ACTIVE</span>
@@ -550,10 +562,18 @@
                   <p>Domain <code>alfanhanif.my.id</code> sudah terverifikasi di Resend. Simpan secret <code>RESEND_API_KEY</code> di <a href="https://supabase.com/dashboard/project/cyqvzlkavryvhaleptdf/functions/secrets" target="_blank" rel="noopener">Supabase Edge Function Secrets ↗</a> agar balasan langsung terkirim dari <code>Alfan Hanif &lt;hello@alfanhanif.my.id&gt;</code>.</p>
                 </div>
 
-                <label class="pref-toggle">
-                  <input type="checkbox" id="toggle-ignore-self" />
-                  <span>Ignore my own visits on this browser (exclude from visitor counts)</span>
-                </label>
+                <div class="pref-stack">
+                  <label class="pref-toggle">
+                    <input type="checkbox" id="toggle-bg-motion" checked />
+                    <span class="pref-switch" aria-hidden="true"></span>
+                    <span><strong>Animated Dither Background</strong><em>Live 18fps 1-bit pixel shard stream behind console</em></span>
+                  </label>
+                  <label class="pref-toggle">
+                    <input type="checkbox" id="toggle-ignore-self" />
+                    <span class="pref-switch" aria-hidden="true"></span>
+                    <span><strong>Ignore My Own Visits</strong><em>Exclude this browser from visitor counts</em></span>
+                  </label>
+                </div>
               </article>
             </div>
           </section>
@@ -564,6 +584,6 @@
     <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
-    <script src="owner-console.js?v=11" defer></script>
+    <script src="owner-console.js?v=12" defer></script>
   </body>
 </html>
