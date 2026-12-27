@@ -13,7 +13,7 @@
   const IGNORE_KEY = 'alfan-owner-ignore-tracking';
   const COOLDOWN_KEY = 'alfan-msg-last-sent';
   const MSG_COOLDOWN_MS = 30000;
-  let formReadyAt = Date.now();
+  let formReadyMono = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
   function getSessionId() {
     try {
@@ -209,7 +209,7 @@
           subject,
           message,
           website,
-          form_ts: formReadyAt,
+          fill_ms: Math.max(0, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - formReadyMono)),
           source_page: form.dataset.sourcePage || `${detectTheme()} (${location.pathname || '/'})`,
           session_id: getSessionId(),
           referrer: getReferrer(),
@@ -222,7 +222,7 @@
         setStatus(json.error || 'Gagal mengirim pesan. Coba lagi beberapa saat.', 'error');
       } else {
         form.reset();
-        formReadyAt = Date.now();
+        formReadyMono = typeof performance !== 'undefined' ? performance.now() : Date.now();
         try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch { /* ignore */ }
         if (json.thread_token && statusEl) {
           const curTheme = detectTheme();
