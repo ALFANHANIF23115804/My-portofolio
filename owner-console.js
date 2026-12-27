@@ -5,8 +5,8 @@
    - Pure Canvas 14-day traffic chart, inbox management & CSV export
    ================================================================== */
 (() => {
-  const SUPABASE_URL = 'https://cuszgeiycbksofxbjxci.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_nhIX9A27Io97vZzugsQhQg_2Jf8Ai7i';
+  const SUPABASE_URL = 'https://cyqvzlkavryvhaleptdf.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_krG9Zct7QWnFfP5qUuiWNA_u1sHbQ2w';
   const INGEST_URL = `${SUPABASE_URL}/functions/v1/ingest`;
   const OWNER_EMAIL = 'alfanhanifdwiputra@students.amikom.ac.id';
   const IGNORE_KEY = 'alfan-owner-ignore-tracking';

@@ -8,7 +8,7 @@
   if (window.__ALFAN_TELEMETRY_INIT) return;
   window.__ALFAN_TELEMETRY_INIT = true;
 
-  const INGEST_URL = 'https://cuszgeiycbksofxbjxci.supabase.co/functions/v1/ingest';
+  const INGEST_URL = 'https://cyqvzlkavryvhaleptdf.supabase.co/functions/v1/ingest';
   const SESS_KEY = 'alfan-visit-sid';
   const IGNORE_KEY = 'alfan-owner-ignore-tracking';
 
