@@ -479,34 +479,63 @@ html[data-theme="classic"] .theme-opt[aria-pressed="true"] {
   gap: 10px;
 }
 .theme-card {
+  width: 100%;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 12px 14px;
-  border-radius: 2px;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 3px;
   text-decoration: none;
-  transition: transform .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+  cursor: pointer;
+  transition: transform .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease), opacity .2s ease;
 }
 .theme-card:hover { transform: translateY(-2px); }
+.theme-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .theme-card strong {
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.theme-card span { font-size: 12px; opacity: .82; }
+.theme-card > span { font-size: 12px; opacity: .82; }
+.theme-active-badge {
+  display: none;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.theme-card[aria-pressed="true"] .theme-active-badge { display: inline-block; }
+.theme-card[aria-pressed="false"] { opacity: .78; }
+.theme-card[aria-pressed="false"]:hover { opacity: 1; }
 .theme-card-dark {
   background: #08080c;
   color: #f4f3f0;
-  border: 1px solid rgba(225, 29, 72, 0.55);
+  border: 1px solid rgba(225, 29, 72, 0.45);
 }
-.theme-card-dark:hover { border-color: #fb7185; box-shadow: 0 8px 24px rgba(225, 29, 72, 0.16); }
+.theme-card-dark[aria-pressed="true"] {
+  border-color: #e11d48;
+  box-shadow: 0 0 0 1px #e11d48, 0 10px 26px rgba(225, 29, 72, 0.22);
+}
+.theme-card-dark .theme-active-badge { background: #e11d48; color: #ffffff; }
 .theme-card-classic {
   background: #f5f3ec;
   color: #121216;
   border: 1px solid rgba(18, 18, 22, 0.22);
 }
-.theme-card-classic:hover { border-color: #121216; box-shadow: 0 8px 24px rgba(18, 18, 22, 0.12); }
+.theme-card-classic[aria-pressed="true"] {
+  border-color: #121216;
+  box-shadow: 0 0 0 1px #121216, 0 10px 26px rgba(18, 18, 22, 0.14);
+}
+.theme-card-classic .theme-active-badge { background: #121216; color: #ffffff; }
 
 @media (max-width: 640px) {
   .chat-hero-banner { height: 118px; }

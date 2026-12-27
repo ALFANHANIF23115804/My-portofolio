@@ -39,7 +39,7 @@
   let threadLocked = false;
 
   /* ---------- Live Theme Switcher (Darkness <-> Classic) ---------- */
-  function applyTheme(theme) {
+  function applyTheme(theme, syncUrl = false) {
     const next = theme === 'classic' ? 'classic' : 'darkness';
     document.documentElement.dataset.theme = next;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -48,12 +48,19 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.setTheme === next));
     });
     try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+    if (syncUrl) {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('theme', next);
+        history.replaceState(null, '', u.href);
+      } catch { /* ignore */ }
+    }
   }
 
   $$('[data-set-theme]').forEach((btn) => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme, true));
   });
-  applyTheme(document.documentElement.dataset.theme || 'darkness');
+  applyTheme(document.documentElement.dataset.theme || 'darkness', false);
 
   /* ---------- Helpers ---------- */
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({

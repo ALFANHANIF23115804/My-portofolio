@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="thread.css?v=4" />
+    <link rel="stylesheet" href="thread.css?v=5" />
     <script>
       (() => {
         try {
@@ -39,6 +39,7 @@
           </div>
           <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-link" hidden>Copy Link</button>
           <button class="btn btn-ghost btn-sm" type="button" id="btn-refresh" hidden>↻ Refresh</button>
+          <a class="btn btn-ghost btn-sm" href="./?skip=1">Portfolio ↗</a>
         </div>
       </div>
     </header>
@@ -105,23 +106,29 @@
           </div>
         </form>
 
-        <!-- Portfolio Theme Explorer Bar -->
+        <!-- Instant Direct Message Theme Switcher Bar -->
         <footer class="portfolio-switch-bar">
-          <span class="switch-bar-label">JELAJAHI PORTFOLIO ALFAN // PILIH TEMA</span>
-          <div class="switch-bar-links">
-            <a class="theme-card theme-card-dark" href="./?skip=1">
-              <strong>☾ Darkness Theme ↗</strong>
-              <span>Dark Fantasy · Pixel &amp; CRT Audio</span>
-            </a>
-            <a class="theme-card theme-card-classic" href="./classic.html">
-              <strong>☀ Classic Theme ↗</strong>
-              <span>Clean Editorial · Swiss Minimalist</span>
-            </a>
+          <span class="switch-bar-label">TEMA WARNA DIRECT MESSAGE // GANTI LANGSUNG DI SINI</span>
+          <div class="switch-bar-links" role="group" aria-label="Ubah warna tampilan Direct Message">
+            <button class="theme-card theme-card-dark" type="button" data-set-theme="darkness" aria-pressed="true">
+              <div class="theme-card-top">
+                <strong>☾ Darkness Style</strong>
+                <span class="theme-active-badge">AKTIF ✓</span>
+              </div>
+              <span>Tampilan gelap dengan background artwork &amp; aksen crimson</span>
+            </button>
+            <button class="theme-card theme-card-classic" type="button" data-set-theme="classic" aria-pressed="false">
+              <div class="theme-card-top">
+                <strong>☀ Classic Style</strong>
+                <span class="theme-active-badge">AKTIF ✓</span>
+              </div>
+              <span>Tampilan terang editorial bersih &amp; nyaman dibaca</span>
+            </button>
           </div>
         </footer>
       </section>
     </main>
 
-    <script src="thread.js?v=4" defer></script>
+    <script src="thread.js?v=5" defer></script>
   </body>
 </html>
