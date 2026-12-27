@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="owner-console.css?v=1" />
+    <link rel="stylesheet" href="owner-console.css?v=2" />
   </head>
   <body>
     <!-- 1. OWNER-ONLY AUTHENTICATION GATE (Always shown until Supabase verifies owner JWT) -->
@@ -276,7 +276,13 @@
                 <li><span class="chk-ok">ACTIVE</span> <strong>Anon Table Privileges Revoked</strong> — Direct PostgREST reads return HTTP 404</li>
                 <li><span class="chk-ok">ACTIVE</span> <strong>/admin &amp; /admin.html Hard Trap</strong> — Permanently returns 403 &amp; logs intruder IP/UA</li>
                 <li><span class="chk-ok">ACTIVE</span> <strong>Rate-Limited Edge Ingest</strong> — Honeypot + max 5 messages/10 min per IP</li>
+                <li id="email-engine-item"><span class="chk-warn" id="email-engine-badge">CHECKING</span> <strong>Auto-Email Reply Engine</strong> — <span id="email-engine-text">Checking Supabase Edge Function email provider...</span></li>
               </ul>
+
+              <div class="email-setup-note" id="email-setup-note" hidden>
+                <strong>Aktifkan Notifikasi Email Otomatis (Gratis):</strong>
+                <p>Balasan Anda tetap tersimpan di dashboard, dan agar otomatis masuk ke kotak masuk email pengirim, tambahkan <code>BREVO_API_KEY</code> (300 email/hari gratis, langsung bisa kirim ke semua email) atau <code>RESEND_API_KEY</code> di <a href="https://supabase.com/dashboard/project/cyqvzlkavryvhaleptdf/settings/functions" target="_blank" rel="noopener">Supabase Edge Function Secrets ↗</a>.</p>
+              </div>
 
               <label class="toggle-row">
                 <input type="checkbox" id="toggle-ignore-self" />
@@ -291,6 +297,6 @@
     <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
-    <script src="owner-console.js?v=3" defer></script>
+    <script src="owner-console.js?v=4" defer></script>
   </body>
 </html>

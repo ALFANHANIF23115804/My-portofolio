@@ -327,3 +327,109 @@ code { font-family: var(--mono); font-size: .88em; color: #c8d8ff; }
   .toolbar-right { width: 100%; }
   .owner-email-tag { display: none; }
 }
+
+
+/* ---------- INLINE REPLY COMPOSER & THREAD HISTORY ---------- */
+.msg-reply-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--green);
+  background: rgba(34, 197, 94, 0.05);
+}
+.reply-thread-title {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.reply-bubble {
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  background: rgba(2, 3, 8, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.reply-bubble-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+}
+.reply-bubble-body {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.delivery-pill {
+  padding: 1px 7px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  border: 1px solid var(--hairline);
+}
+.delivery-sent { border-color: rgba(34, 197, 94, 0.55); color: var(--green); background: rgba(34, 197, 94, 0.12); }
+.delivery-saved_only { border-color: rgba(245, 158, 11, 0.55); color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+.delivery-failed { border-color: rgba(225, 29, 72, 0.55); color: #fb7185; background: rgba(225, 29, 72, 0.12); }
+
+.reply-composer {
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(2, 3, 8, 0.94);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.reply-composer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.reply-composer input, .reply-composer textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  background: #000;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 13.5px;
+  line-height: 1.55;
+  outline: none;
+}
+.reply-composer textarea { resize: vertical; min-height: 92px; }
+.reply-composer input:focus, .reply-composer textarea:focus { border-color: var(--accent); }
+.reply-composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.reply-status { margin: 0; font-family: var(--mono); font-size: 11px; line-height: 1.5; }
+.reply-status[data-state="success"] { color: var(--green); }
+.reply-status[data-state="warn"] { color: var(--amber); }
+.reply-status[data-state="error"] { color: #fb7185; }
+.reply-status[data-state="info"] { color: #93c5fd; }
+
+.chk-warn { display: inline-block; margin-right: 8px; padding: 1px 6px; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }
+.email-setup-note { padding: 14px; border: 1px solid rgba(245, 158, 11, 0.42); background: rgba(245, 158, 11, 0.08); font-size: 12.5px; color: #e8dec5; }
+.email-setup-note p { margin: 6px 0 0; line-height: 1.6; }
+.email-setup-note a { color: #fbbf24; text-decoration: underline; }

@@ -1,13 +1,15 @@
 /* ==================================================================
-   ALFAN HANIF — OWNER COMMAND CENTER LOGIC (owner-console.js)
+   ALFAN HANIF — OWNER COMMAND CENTER LOGIC (owner-console.js v4)
    - Enforces owner-only authentication (Supabase Auth + Postgres RLS)
-   - Live Supabase Realtime feed for visits, messages & /admin probes
-   - Pure Canvas 14-day traffic chart, inbox management & CSV export
+   - Live Supabase Realtime feed for visits, messages, replies & /admin probes
+   - Inline Reply Composer with automatic HTML email notification (Resend/Brevo)
+   - WIB-aligned 14-day traffic chart, inbox management & CSV export
    ================================================================== */
 (() => {
   const SUPABASE_URL = 'https://cyqvzlkavryvhaleptdf.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_krG9Zct7QWnFfP5qUuiWNA_u1sHbQ2w';
   const INGEST_URL = `${SUPABASE_URL}/functions/v1/ingest`;
+  const REPLY_URL = `${SUPABASE_URL}/functions/v1/reply-message`;
   const OWNER_EMAIL = 'alfanhanifdwiputra@students.amikom.ac.id';
   const IGNORE_KEY = 'alfan-owner-ignore-tracking';
 
@@ -31,12 +33,17 @@
   const state = {
     visits: [],
     messages: [],
+    repliesByMsg: new Map(),
     probes: [],
     msgFilter: 'all',
     msgQuery: '',
     actFilter: 'all',
     actQuery: '',
+    openReplyIds: new Set(),
+    emailEngine: { configured: false, provider: 'none', from: null },
     rtChannel: null,
+    bootedUserId: null,
+    booting: false,
   };
 
   /* ---------- Utilities ---------- */
@@ -59,6 +66,16 @@
     }
   };
 
+  const wibDayFmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const toWibDay = (dateOrIso) => {
+    try { return wibDayFmt.format(new Date(dateOrIso)); } catch { return ''; }
+  };
+
   let toastTimer = 0;
   function showToast(msg) {
     const el = $('#console-toast');
@@ -66,7 +83,7 @@
     el.textContent = msg;
     el.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('is-visible'), 3000);
+    toastTimer = setTimeout(() => el.classList.remove('is-visible'), 3400);
   }
 
   function setAuthStatus(msg, kind) {
@@ -75,6 +92,12 @@
     el.textContent = msg;
     el.dataset.state = kind || '';
     el.hidden = !msg;
+  }
+
+  function setRealtimePill(label, ok) {
+    const el = $('#rt-status');
+    if (!el) return;
+    el.innerHTML = `<i class="dot ${ok ? 'dot-green' : 'dot-red'}" aria-hidden="true"></i>${esc(label)}`;
   }
 
   function logUnauthorizedEmail(emailTried) {
@@ -93,6 +116,11 @@
         }),
       }).catch(() => {});
     } catch { /* ignore */ }
+  }
+
+  async function getAccessToken() {
+    const { data } = await sb.auth.getSession();
+    return data?.session?.access_token || null;
   }
 
   /* ---------- Auth UI Tabs ---------- */
@@ -130,7 +158,7 @@
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     btn.disabled = false;
     if (error || !data?.user) {
-      setAuthStatus(error?.message || 'Login gagal. Jika belum pernah membuat password, gunakan tab "Email OTP / First Login".', 'error');
+      setAuthStatus(error?.message || 'Login gagal. Periksa kembali email & password owner Anda.', 'error');
       return;
     }
     await handleVerifiedSession(data.session);
@@ -147,7 +175,7 @@
     }
     const btn = $('#otp-send-btn');
     btn.disabled = true;
-    setAuthStatus('Mengirim kode verifikasi (OTP) & Magic Link ke Gmail owner...', 'info');
+    setAuthStatus('Mengirim kode verifikasi (OTP) & Magic Link ke email owner...', 'info');
     const redirectTo = `${location.origin}${location.pathname}`;
     const { error } = await sb.auth.signInWithOtp({
       email,
@@ -189,32 +217,39 @@
     await handleVerifiedSession(data.session);
   });
 
-  /* ---------- Session Verification & Gate Unlock ---------- */
+  /* ---------- Session Verification & Gate Unlock (Single-Boot Guarded) ---------- */
   async function handleVerifiedSession(session) {
     if (!session?.user) {
       lockConsole();
       return;
     }
-    // Always re-verify with Supabase Auth server via getUser()
-    const { data: userRes, error: userErr } = await sb.auth.getUser();
-    const user = userRes?.user;
-    if (userErr || !user || (user.email || '').toLowerCase() !== OWNER_EMAIL) {
-      if (user?.email) logUnauthorizedEmail(user.email);
-      await sb.auth.signOut();
-      lockConsole('Access Denied — Session rejected by owner policy.');
-      return;
-    }
+    if (state.bootedUserId === session.user.id || state.booting) return;
+    state.booting = true;
 
-    $('#auth-gate').hidden = true;
-    $('#dashboard-app').hidden = false;
-    $('#owner-email-label').textContent = user.email;
-    const tog = $('#toggle-ignore-self');
-    if (tog) {
-      try { tog.checked = localStorage.getItem(IGNORE_KEY) === '1'; } catch { /* ignore */ }
-    }
+    try {
+      const { data: userRes, error: userErr } = await sb.auth.getUser();
+      const user = userRes?.user;
+      if (userErr || !user || (user.email || '').toLowerCase() !== OWNER_EMAIL) {
+        if (user?.email) logUnauthorizedEmail(user.email);
+        await sb.auth.signOut();
+        lockConsole('Access Denied — Session rejected by owner policy.');
+        return;
+      }
 
-    await loadAllData();
-    subscribeRealtime();
+      state.bootedUserId = user.id;
+      $('#auth-gate').hidden = true;
+      $('#dashboard-app').hidden = false;
+      $('#owner-email-label').textContent = user.email;
+      const tog = $('#toggle-ignore-self');
+      if (tog) {
+        try { tog.checked = localStorage.getItem(IGNORE_KEY) === '1'; } catch { /* ignore */ }
+      }
+
+      await Promise.all([loadAllData(), checkEmailEngineStatus()]);
+      subscribeRealtime();
+    } finally {
+      state.booting = false;
+    }
   }
 
   function lockConsole(errMsg) {
@@ -222,57 +257,136 @@
       sb.removeChannel(state.rtChannel);
       state.rtChannel = null;
     }
+    state.bootedUserId = null;
+    state.booting = false;
     state.visits = [];
     state.messages = [];
+    state.repliesByMsg.clear();
     state.probes = [];
+    state.openReplyIds.clear();
     $('#dashboard-app').hidden = true;
     $('#auth-gate').hidden = false;
     if (errMsg) setAuthStatus(errMsg, 'error');
   }
 
   /* ---------- Data Fetching (RLS-Protected Owner Queries) ---------- */
+  function indexReplies(rows) {
+    const map = new Map();
+    (rows || []).forEach((r) => {
+      if (!map.has(r.message_id)) map.set(r.message_id, []);
+      map.get(r.message_id).push(r);
+    });
+    state.repliesByMsg = map;
+  }
+
   async function loadAllData() {
-    const [vRes, mRes, pRes] = await Promise.all([
+    const [vRes, mRes, rRes, pRes] = await Promise.all([
       sb.from('site_visits').select('*').order('created_at', { ascending: false }).limit(500),
       sb.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(200),
+      sb.from('message_replies').select('*').order('created_at', { ascending: true }).limit(500),
       sb.from('admin_probes').select('*').order('created_at', { ascending: false }).limit(200),
     ]);
 
-    if (vRes.error || mRes.error || pRes.error) {
-      showToast(`Load error: ${(vRes.error || mRes.error || pRes.error).message}`);
+    const err = vRes.error || mRes.error || rRes.error || pRes.error;
+    if (err) {
+      showToast(`Load error: ${err.message}`);
       return;
     }
 
     state.visits = vRes.data || [];
     state.messages = mRes.data || [];
+    indexReplies(rRes.data || []);
     state.probes = pRes.data || [];
     renderAll();
   }
 
+  async function checkEmailEngineStatus() {
+    const badge = $('#email-engine-badge');
+    const txt = $('#email-engine-text');
+    const note = $('#email-setup-note');
+    try {
+      const token = await getAccessToken();
+      if (!token) return;
+      const res = await fetch(REPLY_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ mode: 'status' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      state.emailEngine = {
+        configured: Boolean(data.email_configured),
+        provider: data.provider || 'none',
+        from: data.from || null,
+      };
+      if (badge && txt) {
+        if (state.emailEngine.configured) {
+          badge.className = 'chk-ok';
+          badge.textContent = 'ACTIVE';
+          txt.textContent = `Auto-email aktif via ${String(state.emailEngine.provider).toUpperCase()} (${state.emailEngine.from || 'configured'}). Balasan langsung masuk ke email pengirim.`;
+          if (note) note.hidden = true;
+        } else {
+          badge.className = 'chk-warn';
+          badge.textContent = 'SETUP NEEDED';
+          txt.textContent = 'Balasan tersimpan di database, tetapi BREVO_API_KEY / RESEND_API_KEY belum dipasang untuk pengiriman email otomatis.';
+          if (note) note.hidden = false;
+        }
+      }
+    } catch {
+      if (badge && txt) {
+        badge.className = 'chk-warn';
+        badge.textContent = 'OFFLINE';
+        txt.textContent = 'Could not check reply-message Edge Function status.';
+      }
+    }
+  }
+
   function subscribeRealtime() {
     if (state.rtChannel) return;
+    setRealtimePill('CONNECTING', false);
     state.rtChannel = sb
       .channel('owner-live-feed')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'site_visits' }, (payload) => {
-        if (!payload.new) return;
+        if (!payload.new || state.visits.some((v) => v.id === payload.new.id)) return;
         state.visits.unshift(payload.new);
         if (state.visits.length > 500) state.visits.pop();
-        renderAll();
+        renderKPIs();
+        renderTrafficChart();
+        renderBreakdowns();
+        renderActivity();
         showToast(`New visitor: ${payload.new.page_path} (${payload.new.country || 'Unknown'})`);
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'contact_messages' }, (payload) => {
-        if (!payload.new) return;
+        if (!payload.new || state.messages.some((m) => m.id === payload.new.id)) return;
         state.messages.unshift(payload.new);
-        renderAll();
+        renderKPIs();
+        renderTrafficChart();
+        renderMessages();
         showToast(`New message from ${payload.new.sender_name}!`);
       })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'message_replies' }, (payload) => {
+        const rep = payload.new;
+        if (!rep) return;
+        const list = state.repliesByMsg.get(rep.message_id) || [];
+        if (!list.some((x) => x.id === rep.id)) {
+          list.push(rep);
+          state.repliesByMsg.set(rep.message_id, list);
+          renderMessages();
+        }
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'admin_probes' }, (payload) => {
-        if (!payload.new) return;
+        if (!payload.new || state.probes.some((p) => p.id === payload.new.id)) return;
         state.probes.unshift(payload.new);
-        renderAll();
+        renderKPIs();
+        renderProbes();
         showToast(`Blocked /admin probe from ${payload.new.ip_address || 'unknown'}`);
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') setRealtimePill('LIVE', true);
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setRealtimePill('RECONNECTING', false);
+      });
   }
 
   /* ---------- Rendering ---------- */
@@ -331,22 +445,23 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // Build 14-day buckets in WIB
+    // Exact 14-day WIB (Asia/Jakarta) buckets
     const days = [];
-    const now = new Date();
+    const now = Date.now();
     for (let i = 13; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 86_400_000);
-      const key = d.toISOString().slice(0, 10);
-      const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const ts = now - i * 86_400_000;
+      const key = toWibDay(ts);
+      const parts = key.split('-');
+      const label = parts.length === 3 ? `${parts[2]}/${parts[1]}` : key;
       days.push({ key, label, visits: 0, msgs: 0 });
     }
     const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
     state.visits.forEach((v) => {
-      const k = (v.created_at || '').slice(0, 10);
+      const k = toWibDay(v.created_at);
       if (byKey[k]) byKey[k].visits += 1;
     });
     state.messages.forEach((m) => {
-      const k = (m.created_at || '').slice(0, 10);
+      const k = toWibDay(m.created_at);
       if (byKey[k]) byKey[k].msgs += 1;
     });
 
@@ -358,7 +473,6 @@
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
-    // Grid lines
     ctx.strokeStyle = 'rgba(242, 242, 242, 0.08)';
     ctx.lineWidth = 1;
     ctx.font = '10px "JetBrains Mono", monospace';
@@ -438,6 +552,30 @@
     renderBarList($('#top-events-list'), interactions);
   }
 
+  function renderRepliesHtml(messageId) {
+    const replies = state.repliesByMsg.get(messageId) || [];
+    if (!replies.length) return '';
+    return `
+      <div class="msg-reply-thread">
+        <div class="reply-thread-title">Reply History (${replies.length})</div>
+        ${replies.map((r) => {
+          const badgeLabel = r.delivery_status === 'sent'
+            ? `EMAIL SENT ✓ (${(r.provider || 'email').toUpperCase()})`
+            : (r.delivery_status === 'saved_only' ? 'SAVED ONLY · ADD EMAIL KEY' : 'EMAIL FAILED');
+          return `
+            <div class="reply-bubble">
+              <div class="reply-bubble-head">
+                <span><strong>${esc(r.subject)}</strong> · ${esc(fmtTime(r.created_at))}</span>
+                <span class="delivery-pill delivery-${esc(r.delivery_status)}" title="${esc(r.delivery_error || '')}">${esc(badgeLabel)}</span>
+              </div>
+              <p class="reply-bubble-body">${esc(r.reply_body)}</p>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
   function renderMessages() {
     const box = $('#msg-list');
     if (!box) return;
@@ -457,13 +595,15 @@
     }
 
     box.innerHTML = list.map((m) => {
-      const replyHref = `mailto:${encodeURIComponent(m.sender_email)}?subject=${encodeURIComponent(`Re: ${m.subject || 'Portfolio Inquiry'}`)}`;
+      const defSubject = `Re: ${m.subject || 'Portfolio Inquiry'}`;
+      const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.sender_email)}&su=${encodeURIComponent(defSubject)}`;
+      const isOpen = state.openReplyIds.has(m.id);
       return `
         <article class="msg-item ${m.is_read ? '' : 'is-unread'}" data-msg-id="${m.id}">
           <div class="msg-item-head">
             <div class="msg-sender">
               <strong>${esc(m.sender_name)}</strong>
-              <a href="${replyHref}">${esc(m.sender_email)}</a>
+              <a href="${gmailHref}" target="_blank" rel="noopener">${esc(m.sender_email)}</a>
               <span class="status-chip ${m.status === 'replied' ? 'is-replied' : (!m.is_read ? 'is-new' : '')}">${esc(!m.is_read ? 'UNREAD' : m.status.toUpperCase())}</span>
             </div>
             <div class="msg-meta">
@@ -474,16 +614,34 @@
           </div>
           <h3 class="msg-subject">${esc(m.subject || 'Portfolio Inquiry')}</h3>
           <p class="msg-body">${esc(m.message)}</p>
+
+          ${renderRepliesHtml(m.id)}
+
           <div class="msg-actions">
+            <button class="btn btn-sm btn-primary" type="button" data-msg-act="toggle-reply" data-id="${m.id}">${isOpen ? 'Close Reply ×' : 'Reply & Notify Email ✉'}</button>
             <button class="btn btn-sm" type="button" data-msg-act="toggle-read" data-id="${m.id}">${m.is_read ? 'Mark Unread' : 'Mark Read ✓'}</button>
             <button class="btn btn-sm" type="button" data-msg-act="toggle-star" data-id="${m.id}">${m.is_starred ? '★ Starred' : '☆ Star'}</button>
-            <a class="btn btn-sm btn-primary" href="${replyHref}" data-msg-act="reply" data-id="${m.id}">Reply via Email ↗</a>
+            <a class="btn btn-sm" href="${gmailHref}" target="_blank" rel="noopener">Gmail Web ↗</a>
             <button class="btn btn-sm btn-danger" type="button" data-msg-act="delete" data-id="${m.id}">Delete</button>
             <div class="msg-note-row">
               <input type="text" placeholder="Private owner note..." value="${esc(m.owner_note || '')}" data-note-input="${m.id}" />
               <button class="btn btn-sm" type="button" data-msg-act="save-note" data-id="${m.id}">Save Note</button>
             </div>
           </div>
+
+          <form class="reply-composer" data-reply-form="${m.id}" ${isOpen ? '' : 'hidden'} novalidate>
+            <div class="reply-composer-head">
+              <span>DIRECT EMAIL REPLY → ${esc(m.sender_name)} &lt;${esc(m.sender_email)}&gt;</span>
+              <span>AUTO-NOTIF TO SENDER INBOX</span>
+            </div>
+            <input type="text" name="subject" value="${esc(defSubject)}" maxlength="200" placeholder="Email subject" required />
+            <textarea name="reply_body" rows="4" maxlength="5000" placeholder="Tulis balasan Anda untuk ${esc(m.sender_name)} — akan langsung dikirim sebagai notifikasi email ke ${esc(m.sender_email)}..." required></textarea>
+            <div class="reply-composer-foot">
+              <button class="btn btn-sm btn-accent" type="submit">Send Reply &amp; Email Now →</button>
+              <a class="btn btn-sm" href="${gmailHref}" target="_blank" rel="noopener" data-gmail-fallback="${m.id}" hidden>Send via Gmail Web ↗</a>
+              <p class="reply-status" data-reply-status="${m.id}" role="status" aria-live="polite" hidden></p>
+            </div>
+          </form>
         </article>
       `;
     }).join('');
@@ -568,7 +726,7 @@
   }));
   $('#act-search')?.addEventListener('input', (e) => { state.actQuery = e.target.value || ''; renderActivity(); });
 
-  // Message actions (read/unread, star, reply, save note, delete)
+  // Message actions (toggle reply composer, read/unread, star, save note, delete)
   $('#msg-list')?.addEventListener('click', async (e) => {
     const el = e.target instanceof Element ? e.target.closest('[data-msg-act]') : null;
     if (!el) return;
@@ -576,6 +734,17 @@
     const act = el.dataset.msgAct;
     const msg = state.messages.find((m) => m.id === id);
     if (!msg) return;
+
+    if (act === 'toggle-reply') {
+      if (state.openReplyIds.has(id)) state.openReplyIds.delete(id);
+      else state.openReplyIds.add(id);
+      renderMessages();
+      if (state.openReplyIds.has(id)) {
+        const ta = $(`[data-reply-form="${id}"] textarea`);
+        ta?.focus();
+      }
+      return;
+    }
 
     if (act === 'toggle-read') {
       const nextRead = !msg.is_read;
@@ -591,9 +760,6 @@
       if (error) { showToast(error.message); return; }
       msg.is_starred = nextStar;
       renderMessages();
-    } else if (act === 'reply') {
-      const { error } = await sb.from('contact_messages').update({ is_read: true, status: 'replied' }).eq('id', id);
-      if (!error) { msg.is_read = true; msg.status = 'replied'; renderKPIs(); renderMessages(); }
     } else if (act === 'save-note') {
       const inp = $(`[data-note-input="${id}"]`);
       const note = inp ? inp.value.trim() : '';
@@ -606,8 +772,103 @@
       const { error } = await sb.from('contact_messages').delete().eq('id', id);
       if (error) { showToast(error.message); return; }
       state.messages = state.messages.filter((m) => m.id !== id);
+      state.repliesByMsg.delete(id);
+      state.openReplyIds.delete(id);
       renderKPIs(); renderMessages();
       showToast('Message deleted.');
+    }
+  });
+
+  // Inline Reply Form Submit -> Owner-verified reply-message Edge Function (auto email notif!)
+  $('#msg-list')?.addEventListener('submit', async (e) => {
+    const form = e.target instanceof HTMLFormElement && e.target.matches('[data-reply-form]') ? e.target : null;
+    if (!form) return;
+    e.preventDefault();
+
+    const id = Number(form.dataset.replyForm);
+    const msg = state.messages.find((m) => m.id === id);
+    if (!msg) return;
+
+    const fd = new FormData(form);
+    const subject = String(fd.get('subject') || '').trim() || `Re: ${msg.subject || 'Portfolio Inquiry'}`;
+    const replyBody = String(fd.get('reply_body') || '').trim();
+    const submitBtn = form.querySelector('[type="submit"]');
+    const st = $(`[data-reply-status="${id}"]`);
+    const gmLink = $(`[data-gmail-fallback="${id}"]`);
+    const setSt = (text, kind) => {
+      if (!st) return;
+      st.textContent = text;
+      st.dataset.state = kind || '';
+      st.hidden = !text;
+    };
+
+    if (replyBody.length < 2) {
+      setSt('Tulis isi balasan terlebih dahulu.', 'error');
+      return;
+    }
+
+    const token = await getAccessToken();
+    if (!token) {
+      setSt('Sesi login kedaluwarsa. Silakan sign in ulang.', 'error');
+      return;
+    }
+
+    const origText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending Email...';
+    setSt(`Mengirim balasan & notifikasi email ke ${msg.sender_email}...`, 'info');
+
+    try {
+      const res = await fetch(REPLY_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          message_id: id,
+          subject,
+          reply_body: replyBody,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        setSt(json.error || `Gagal mengirim balasan (HTTP ${res.status}).`, 'error');
+        return;
+      }
+
+      // Update local state immediately
+      msg.is_read = true;
+      msg.status = 'replied';
+      if (json.reply) {
+        const list = state.repliesByMsg.get(id) || [];
+        if (!list.some((x) => x.id === json.reply.id)) list.push(json.reply);
+        state.repliesByMsg.set(id, list);
+      }
+
+      if (json.email_sent) {
+        state.openReplyIds.delete(id);
+        renderKPIs();
+        renderMessages();
+        showToast(`Balasan & notifikasi email terkirim ke ${msg.sender_email}!`);
+      } else {
+        // Reply was saved to DB, but provider key is missing or returned an error
+        renderKPIs();
+        if (gmLink) {
+          gmLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(msg.sender_email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(replyBody)}`;
+          gmLink.hidden = false;
+        }
+        const warnMsg = json.needs_email_secret
+          ? 'Balasan tersimpan di riwayat dashboard! Untuk kirim notifikasi email otomatis, pasang BREVO_API_KEY atau RESEND_API_KEY di Supabase Edge Function Secrets (tab Settings), atau klik "Send via Gmail Web ↗".'
+          : `Balasan tersimpan di dashboard, tapi email gagal terkirim: ${json.delivery_error || 'Provider error'}.`;
+        setSt(warnMsg, 'warn');
+        showToast('Balasan tersimpan (pasang email API key untuk auto-email).');
+      }
+    } catch {
+      setSt('Koneksi gagal saat menghubungi server balasan.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
     }
   });
 
@@ -643,7 +904,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `alfanhanif-visitor-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `alfanhanif-visitor-activity-${toWibDay(Date.now())}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Exported CSV.');
@@ -676,7 +937,7 @@
   });
 
   $('#btn-refresh')?.addEventListener('click', async () => {
-    await loadAllData();
+    await Promise.all([loadAllData(), checkEmailEngineStatus()]);
     showToast('Dashboard refreshed.');
   });
 
@@ -690,8 +951,9 @@
   }, { passive: true });
 
   /* ---------- Bootstrap Existing Session ---------- */
-  sb.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) handleVerifiedSession(session);
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') lockConsole();
+    else if (session?.user) handleVerifiedSession(session);
   });
   sb.auth.getSession().then(({ data }) => {
     if (data?.session?.user) handleVerifiedSession(data.session);
