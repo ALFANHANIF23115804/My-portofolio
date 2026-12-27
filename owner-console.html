@@ -4,12 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta name="theme-color" content="#070708" />
     <title>Owner Console · Alfan Hanif</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="owner-console.css?v=6" />
+    <link rel="stylesheet" href="owner-console.css?v=10" />
   </head>
   <body>
     <!-- Subtle tactile dot-matrix background canvas (zero lag, monochrome editorial) -->
@@ -124,18 +125,23 @@
             <span class="rail-label">Inbox</span>
             <span class="rail-badge" id="nav-badge-msg">0</span>
           </button>
-          <button class="rail-link" type="button" role="tab" data-view="activity" aria-selected="false">
+          <button class="rail-link" type="button" role="tab" data-view="chat" aria-selected="false">
             <span class="rail-num">03</span>
+            <span class="rail-label">Live Chat</span>
+            <span class="rail-badge" id="nav-badge-chat">0</span>
+          </button>
+          <button class="rail-link" type="button" role="tab" data-view="activity" aria-selected="false">
+            <span class="rail-num">04</span>
             <span class="rail-label">Visitors</span>
             <span class="rail-badge" id="nav-badge-act">0</span>
           </button>
           <button class="rail-link" type="button" role="tab" data-view="security" aria-selected="false">
-            <span class="rail-num">04</span>
+            <span class="rail-num">05</span>
             <span class="rail-label">Security</span>
             <span class="rail-badge rail-badge-warn" id="nav-badge-sec">0</span>
           </button>
           <button class="rail-link" type="button" role="tab" data-view="account" aria-selected="false">
-            <span class="rail-num">05</span>
+            <span class="rail-num">06</span>
             <span class="rail-label">Settings</span>
           </button>
         </nav>
@@ -258,14 +264,13 @@
           </section>
 
           <!-- ============================================================
-               VIEW 02: SPLIT MASTER-DETAIL INBOX + INLINE AUTO-EMAIL REPLY
+               VIEW 02: INBOX OVERVIEW (Click user -> Jump to WA Live Chat)
                ============================================================ -->
           <section class="view" id="view-messages" role="tabpanel" hidden>
-            <div class="inbox-shell" id="inbox-shell">
-              <!-- Left Message List -->
+            <div class="inbox-overview-shell" id="inbox-shell">
               <div class="inbox-list-pane">
                 <div class="inbox-controls">
-                  <input class="input-search" type="search" id="msg-search" placeholder="Cari chat, nama, email, topik..." />
+                  <input class="input-search" type="search" id="msg-search" placeholder="Cari pengirim, email, topik..." />
                   <div class="filter-pills" role="group" aria-label="Filter messages">
                     <button class="fpill is-active" type="button" data-msg-filter="all">All</button>
                     <button class="fpill" type="button" data-msg-filter="unread">Unread</button>
@@ -276,12 +281,42 @@
                 <div class="inbox-threads" id="msg-list"></div>
               </div>
 
-              <!-- Right Focused WhatsApp-Style Live Chat -->
-              <div class="inbox-detail-pane" id="msg-detail-pane">
+              <div class="inbox-inspector-pane" id="msg-detail-pane">
+                <div class="empty-detail">
+                  <span class="empty-glyph" aria-hidden="true">✉</span>
+                  <h3>Pilih pesan masuk</h3>
+                  <p>Klik pengirim di sebelah kiri untuk melihat detailnya lalu tekan <strong>Chat Pribadi (WA)</strong> untuk ngobrol berkelanjutan.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               VIEW 03: DEDICATED WHATSAPP-STYLE PRIVATE LIVE CHAT ROOM
+               ============================================================ -->
+          <section class="view" id="view-chat" role="tabpanel" hidden>
+            <div class="wa-app-shell" id="wa-app-shell">
+              <!-- Contact List Pane -->
+              <div class="wa-contacts-pane">
+                <div class="wa-contacts-head">
+                  <div>
+                    <p class="surface-kicker">DIRECT CHATS · REALTIME</p>
+                    <h2 style="margin:0;font-size:22px;">Kontak Chat</h2>
+                  </div>
+                  <span class="live-chip is-live"><i class="status-dot dot-ok" aria-hidden="true"></i>LIVE</span>
+                </div>
+                <div class="wa-contacts-search">
+                  <input class="input-search" type="search" id="chat-search" placeholder="Cari nama atau topik chat..." />
+                </div>
+                <div class="wa-contacts-list" id="wa-contact-list"></div>
+              </div>
+
+              <!-- Immersive Artwork-Backed Private WA Chat Room -->
+              <div class="wa-room-pane" id="wa-room-pane">
                 <div class="empty-detail">
                   <span class="empty-glyph" aria-hidden="true">💬</span>
-                  <h3>Pilih percakapan</h3>
-                  <p>Klik pesan di sebelah kiri untuk mulai chat berkelanjutan secara live (seperti WhatsApp) sekaligus mengirim notifikasi email otomatis.</p>
+                  <h3>Pilih kontak untuk mulai chat</h3>
+                  <p>Klik nama siapa saja di daftar sebelah kiri untuk membuka ruang chat pribadi bergaya WhatsApp secara live.</p>
                 </div>
               </div>
             </div>
@@ -484,6 +519,6 @@
     <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
-    <script src="owner-console.js?v=9" defer></script>
+    <script src="owner-console.js?v=10" defer></script>
   </body>
 </html>

@@ -7,9 +7,9 @@
 (() => {
   const THREAD_API = 'https://cyqvzlkavryvhaleptdf.supabase.co/functions/v1/thread';
   const THEME_KEY = 'alfan-thread-theme';
-  const COOLDOWN_MS = 4000;
-  const POLL_MS = 4000;
-  const MAX_POLL_MS = 30 * 60_000;
+  const COOLDOWN_MS = 3500;
+  const POLL_MS = 2500;
+  const MAX_POLL_MS = 60 * 60_000;
   const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 760px)').matches;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
@@ -198,6 +198,19 @@
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !threadLocked && lastRenderSig) {
+      pollStartedAt = Date.now();
+      loadThread(true);
+      startPolling();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (!threadLocked && lastRenderSig) {
+      pollStartedAt = Date.now();
+      loadThread(true);
+    }
+  });
+  window.addEventListener('online', () => {
+    if (!threadLocked && lastRenderSig) {
       pollStartedAt = Date.now();
       loadThread(true);
       startPolling();
