@@ -507,6 +507,13 @@
         renderInbox();
         showToast(`New message from ${payload.new.sender_name}`);
       })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'contact_messages' }, (payload) => {
+        if (!payload.new) return;
+        const idx = state.messages.findIndex((m) => m.id === payload.new.id);
+        if (idx > -1) state.messages[idx] = payload.new;
+        renderOverview();
+        renderInbox();
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'message_replies' }, (payload) => {
         const rep = payload.new;
         if (!rep) return;
@@ -514,7 +521,8 @@
         if (!list.some((x) => x.id === rep.id)) {
           list.push(rep);
           state.repliesByMsg.set(rep.message_id, list);
-          if (state.selectedMsgId === rep.message_id) renderMessageDetail();
+          renderInbox();
+          if (rep.sender_role === 'visitor') showToast(`New reply from ${rep.sender_name || 'visitor'}!`);
         }
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'admin_probes' }, (payload) => {
@@ -796,18 +804,20 @@
 
     listBox.innerHTML = list.map((m) => {
       const sel = m.id === state.selectedMsgId;
-      const repCount = (state.repliesByMsg.get(m.id) || []).length;
+      const reps = state.repliesByMsg.get(m.id) || [];
+      const repCount = reps.length;
+      const latestText = repCount ? reps[repCount - 1].reply_body : m.message;
       return `
         <button class="thread-row ${m.is_read ? '' : 'is-unread'} ${sel ? 'is-selected' : ''}" type="button" data-select-msg="${m.id}">
           <div class="thread-top">
             <span class="thread-sender">${m.is_starred ? '★ ' : ''}${esc(m.sender_name)}</span>
-            <span class="thread-time">${esc(fmtTimeShort(m.created_at))}</span>
+            <span class="thread-time">${esc(fmtTimeShort(repCount ? reps[repCount - 1].created_at : m.created_at))}</span>
           </div>
           <span class="thread-subject">${esc(m.subject || 'Portfolio Inquiry')}</span>
-          <span class="thread-snippet">${esc(m.message)}</span>
+          <span class="thread-snippet">${esc(latestText)}</span>
           <div class="thread-tags">
             ${!m.is_read ? '<span class="tag tag-new">Unread</span>' : ''}
-            ${m.status === 'replied' ? `<span class="tag tag-ok">Replied${repCount ? ` (${repCount})` : ''}</span>` : ''}
+            ${m.status === 'replied' ? `<span class="tag tag-ok">Replied${repCount ? ` (${repCount})` : ''}</span>` : (repCount ? `<span class="tag">${repCount + 1} msgs</span>` : '')}
             <span class="tag">${esc(m.country || 'ID')}</span>
           </div>
         </button>
@@ -835,6 +845,15 @@
     const replies = state.repliesByMsg.get(m.id) || [];
     const defSubject = `Re: ${m.subject || 'Portfolio Inquiry'}`;
     const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.sender_email)}&su=${encodeURIComponent(defSubject)}`;
+    const threadHref = m.thread_token ? `${location.origin}/thread.html?t=${encodeURIComponent(m.thread_token)}` : '';
+
+    // Preserve any in-progress reply or note draft if Realtime refreshes the same thread
+    const existingForm = pane.querySelector(`[data-reply-form="${m.id}"]`);
+    const draftBody = existingForm?.querySelector('textarea[name="reply_body"]')?.value || '';
+    const draftSubj = existingForm?.querySelector('input[name="subject"]')?.value || '';
+    const existingNote = pane.querySelector(`[data-note-input="${m.id}"]`);
+    const draftNote = existingNote ? existingNote.value : null;
+    const focusedReply = document.activeElement === existingForm?.querySelector('textarea[name="reply_body"]');
 
     pane.innerHTML = `
       <div class="detail-wrap">
@@ -855,25 +874,35 @@
           <div class="detail-toolbar">
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-read" data-id="${m.id}">${m.is_read ? 'Mark Unread' : 'Mark Read ✓'}</button>
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-star" data-id="${m.id}">${m.is_starred ? '★ Starred' : '☆ Star'}</button>
+            ${threadHref ? `<button class="btn btn-ghost btn-sm" type="button" data-msg-act="copy-thread" data-id="${m.id}">Copy Chat Link</button><a class="btn btn-ghost btn-sm" href="${threadHref}" target="_blank" rel="noopener">Open Chat ↗</a>` : ''}
             <a class="btn btn-ghost btn-sm" href="${gmailHref}" target="_blank" rel="noopener">Gmail ↗</a>
             <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="delete" data-id="${m.id}">Delete</button>
           </div>
         </header>
 
-        <div class="msg-original-box">${esc(m.message)}</div>
+        <div class="msg-original-box">
+          <div class="msg-orig-label"><span>${esc(m.sender_name)} · INITIAL MESSAGE</span><span>${esc(fmtTime(m.created_at))} WIB</span></div>
+          <div>${esc(m.message)}</div>
+        </div>
 
         ${replies.length ? `
           <div class="reply-thread">
-            <span class="reply-thread-lbl">Sent Replies (${replies.length})</span>
+            <span class="reply-thread-lbl">Conversation Thread (${replies.length + 1} messages)</span>
             ${replies.map((r) => {
-              const tagCls = r.delivery_status === 'sent' ? 'tag-ok' : (r.delivery_status === 'saved_only' ? 'tag-warn' : 'tag-new');
-              const tagTxt = r.delivery_status === 'sent'
-                ? `EMAIL SENT ✓ (${(r.provider || 'resend').toUpperCase()})`
-                : (r.delivery_status === 'saved_only' ? 'SAVED ONLY · NEEDS API KEY' : 'DELIVERY FAILED');
+              const isVisitor = r.sender_role === 'visitor';
+              const tagCls = isVisitor
+                ? 'tag-new'
+                : (r.delivery_status === 'sent' ? 'tag-ok' : (r.delivery_status === 'saved_only' ? 'tag-warn' : 'tag-new'));
+              const tagTxt = isVisitor
+                ? 'VISITOR REPLY'
+                : (r.delivery_status === 'sent'
+                  ? `EMAIL SENT ✓ (${(r.provider || 'resend').toUpperCase()})`
+                  : (r.delivery_status === 'saved_only' ? 'SAVED ONLY · NEEDS API KEY' : 'DELIVERY FAILED'));
+              const who = isVisitor ? (r.sender_name || m.sender_name) : 'Alfan Hanif (You)';
               return `
-                <article class="reply-bubble">
+                <article class="reply-bubble ${isVisitor ? 'reply-bubble-visitor' : 'reply-bubble-owner'}">
                   <div class="reply-bubble-head">
-                    <span><strong>${esc(r.subject)}</strong> · ${esc(fmtTime(r.created_at))} WIB</span>
+                    <span><strong>${esc(who)}</strong> · ${esc(fmtTime(r.created_at))} WIB</span>
                     <span class="tag ${tagCls}" title="${esc(r.delivery_error || '')}">${esc(tagTxt)}</span>
                   </div>
                   <p class="reply-bubble-body">${esc(r.reply_body)}</p>
@@ -906,6 +935,17 @@
         </div>
       </div>
     `;
+
+    if (existingForm) {
+      const nextForm = pane.querySelector(`[data-reply-form="${m.id}"]`);
+      const nextBody = nextForm?.querySelector('textarea[name="reply_body"]');
+      const nextSubj = nextForm?.querySelector('input[name="subject"]');
+      if (nextBody && draftBody) nextBody.value = draftBody;
+      if (nextSubj && draftSubj) nextSubj.value = draftSubj;
+      if (focusedReply && nextBody) nextBody.focus();
+      const nextNote = pane.querySelector(`[data-note-input="${m.id}"]`);
+      if (nextNote && draftNote !== null) nextNote.value = draftNote;
+    }
   }
 
   /* ---------- Tables ---------- */
@@ -1000,6 +1040,13 @@
       if (error) { showToast(error.message); return; }
       msg.is_starred = nextStar;
       renderInbox();
+    } else if (act === 'copy-thread') {
+      if (!msg.thread_token) return;
+      const link = `${location.origin}/thread.html?t=${encodeURIComponent(msg.thread_token)}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast('Chat thread link copied!');
+      } catch { showToast(link); }
     } else if (act === 'save-note') {
       const inp = $(`[data-note-input="${id}"]`);
       const note = inp ? inp.value.trim() : '';

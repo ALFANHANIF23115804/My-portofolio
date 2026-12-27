@@ -714,3 +714,24 @@ code { font-family: var(--mono); font-size: .88em; color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Two-way visitor vs owner thread bubbles inside Owner Console */
+.msg-orig-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .09em;
+  color: var(--muted);
+}
+.reply-bubble-visitor {
+  border-left: 2px solid var(--ember);
+  background: rgba(225, 29, 72, 0.06);
+}
+.reply-bubble-owner {
+  border-left: 2px solid var(--emerald);
+  background: rgba(34, 197, 94, 0.04);
+}

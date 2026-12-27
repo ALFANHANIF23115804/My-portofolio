@@ -208,7 +208,14 @@
         setStatus(json.error || 'Gagal mengirim pesan. Coba lagi beberapa saat.', 'error');
       } else {
         form.reset();
-        setStatus('Pesan berhasil terkirim langsung ke dashboard Alfan! Terima kasih sudah menghubungi.', 'success');
+        if (json.thread_token && statusEl) {
+          const tUrl = `thread.html?t=${encodeURIComponent(json.thread_token)}`;
+          statusEl.dataset.state = 'success';
+          statusEl.hidden = false;
+          statusEl.innerHTML = `Pesan terkirim! <a href="${tUrl}" style="color:inherit;text-decoration:underline;font-weight:700;">Buka Ruang Chat &amp; Lanjutkan Balasan →</a>`;
+        } else {
+          setStatus('Pesan berhasil terkirim langsung ke dashboard Alfan! Terima kasih sudah menghubungi.', 'success');
+        }
         window.darkSFX?.enter();
       }
     } catch {

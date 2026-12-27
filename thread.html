@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#070708" />
+    <title>Conversation · Alfan Hanif</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="thread.css?v=2" />
+  </head>
+  <body>
+    <header class="thread-bar">
+      <div class="thread-shell bar-row">
+        <a class="brand" href="./">
+          <span class="monogram" aria-hidden="true">AH</span>
+          <span><strong>Alfan Hanif</strong><em>DIRECT THREAD</em></span>
+        </a>
+        <div class="bar-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-link" hidden>Copy Link</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-refresh" hidden>↻ Refresh</button>
+          <a class="btn btn-ghost btn-sm" href="./">Portfolio ↗</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="thread-shell thread-main">
+      <!-- Loading / Error State -->
+      <section class="state-card" id="thread-state">
+        <span class="state-kicker">DIRECT CONVERSATION</span>
+        <h1 id="state-title">Memuat <em>percakapan…</em></h1>
+        <p id="state-desc">Mengambil riwayat chat aman Anda dengan Alfan Hanif.</p>
+        <a class="btn btn-solid" id="state-back" href="./#contact" hidden>Kirim Pesan Baru →</a>
+      </section>
+
+      <!-- Active Conversation -->
+      <section class="chat-panel" id="chat-panel" hidden>
+        <header class="chat-head">
+          <div>
+            <p class="chat-kicker">PERCAKAPAN BERLANJUT // TANPA ULANG DARI AWAL</p>
+            <h1 id="chat-subject">Portfolio Inquiry</h1>
+            <p class="chat-meta" id="chat-meta"></p>
+          </div>
+          <span class="status-pill" id="chat-status-pill">ACTIVE THREAD</span>
+        </header>
+
+        <div class="chat-stream" id="chat-stream" aria-live="polite"></div>
+
+        <form class="composer" id="thread-reply-form" novalidate>
+          <div class="hp-field" aria-hidden="true">
+            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="composer-top">
+            <span>BALAS LANGSUNG KE ALFAN HANIF</span>
+            <span>NOTIFIKASI OTOMATIS KE OWNER</span>
+          </div>
+          <textarea name="reply_body" id="reply-input" rows="3" maxlength="4000" placeholder="Tulis balasan lanjutan Anda di sini… (Ctrl+Enter untuk kirim)" required></textarea>
+          <div class="composer-foot">
+            <button class="btn btn-solid" type="submit" id="reply-submit">
+              <span>Kirim Balasan</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+            <p class="composer-status" id="composer-status" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="thread.js?v=2" defer></script>
+  </body>
+</html>
