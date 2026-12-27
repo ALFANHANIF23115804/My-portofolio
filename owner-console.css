@@ -735,3 +735,36 @@ code { font-family: var(--mono); font-size: .88em; color: var(--ink-2); }
   border-left: 2px solid var(--emerald);
   background: rgba(34, 197, 94, 0.04);
 }
+
+/* Security Stack & Anti-Spam Blocklist Controls */
+.security-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.block-form-row {
+  display: grid;
+  grid-template-columns: 145px minmax(180px, 1.4fr) minmax(140px, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.block-form-row select,
+.block-form-row input {
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #09090c;
+  color: var(--ink);
+  font-size: 12.5px;
+  outline: none;
+}
+.block-form-row select:focus,
+.block-form-row input:focus {
+  border-color: var(--line-strong);
+}
+@media (max-width: 780px) {
+  .block-form-row {
+    grid-template-columns: 1fr;
+  }
+}

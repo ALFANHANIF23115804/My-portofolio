@@ -46,6 +46,8 @@
     messages: [],
     repliesByMsg: new Map(),
     probes: [],
+    blocklist: [],
+    spamEvents: [],
     selectedMsgId: null,
     msgFilter: 'all',
     msgQuery: '',
@@ -432,11 +434,13 @@
   }
 
   async function loadAllData() {
-    const [vRes, mRes, rRes, pRes] = await Promise.all([
+    const [vRes, mRes, rRes, pRes, bRes, sRes] = await Promise.all([
       sb.from('site_visits').select('*').order('created_at', { ascending: false }).limit(500),
       sb.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(200),
       sb.from('message_replies').select('*').order('created_at', { ascending: true }).limit(500),
       sb.from('admin_probes').select('*').order('created_at', { ascending: false }).limit(200),
+      sb.from('spam_blocklist').select('*').order('created_at', { ascending: false }).limit(200),
+      sb.from('spam_events').select('*').order('created_at', { ascending: false }).limit(200),
     ]);
 
     const err = vRes.error || mRes.error || rRes.error || pRes.error;
@@ -446,6 +450,8 @@
     state.messages = mRes.data || [];
     indexReplies(rRes.data || []);
     state.probes = pRes.data || [];
+    state.blocklist = bRes.data || [];
+    state.spamEvents = sRes.data || [];
 
     if (!state.selectedMsgId && state.messages.length) state.selectedMsgId = state.messages[0].id;
     renderAll();
@@ -544,6 +550,7 @@
     renderInbox();
     renderActivity();
     renderProbes();
+    renderSpamShield();
   }
 
   function renderOverview() {
@@ -588,7 +595,7 @@
       msgBadge.classList.toggle('has-alert', unread > 0);
     }
     $('#nav-badge-act').textContent = String(state.visits.length);
-    $('#nav-badge-sec').textContent = String(state.probes.length);
+    $('#nav-badge-sec').textContent = String(state.probes.length + state.spamEvents.length);
   }
 
   /* ---------- Interactive Stipple Editorial 14-Day WIB Chart ---------- */
@@ -817,6 +824,7 @@
           <span class="thread-snippet">${esc(latestText)}</span>
           <div class="thread-tags">
             ${!m.is_read ? '<span class="tag tag-new">Unread</span>' : ''}
+            ${m.is_locked ? '<span class="tag tag-warn">Locked</span>' : ''}
             ${m.status === 'replied' ? `<span class="tag tag-ok">Replied${repCount ? ` (${repCount})` : ''}</span>` : (repCount ? `<span class="tag">${repCount + 1} msgs</span>` : '')}
             <span class="tag">${esc(m.country || 'ID')}</span>
           </div>
@@ -864,6 +872,7 @@
               <strong>${esc(m.sender_name)}</strong>
               <a href="${gmailHref}" target="_blank" rel="noopener">${esc(m.sender_email)}</a>
               <span class="tag ${m.status === 'replied' ? 'tag-ok' : (!m.is_read ? 'tag-new' : '')}">${esc(!m.is_read ? 'UNREAD' : m.status.toUpperCase())}</span>
+              ${m.is_locked ? '<span class="tag tag-warn">LOCKED</span>' : ''}
             </div>
             <div class="detail-meta">
               <span>${esc(fmtTime(m.created_at))} WIB</span>
@@ -874,8 +883,10 @@
           <div class="detail-toolbar">
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-read" data-id="${m.id}">${m.is_read ? 'Mark Unread' : 'Mark Read ✓'}</button>
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-star" data-id="${m.id}">${m.is_starred ? '★ Starred' : '☆ Star'}</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-lock" data-id="${m.id}">${m.is_locked ? 'Unlock Thread' : 'Lock Thread'}</button>
             ${threadHref ? `<button class="btn btn-ghost btn-sm" type="button" data-msg-act="copy-thread" data-id="${m.id}">Copy Chat Link</button><a class="btn btn-ghost btn-sm" href="${threadHref}" target="_blank" rel="noopener">Open Chat ↗</a>` : ''}
             <a class="btn btn-ghost btn-sm" href="${gmailHref}" target="_blank" rel="noopener">Gmail ↗</a>
+            <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="block-sender" data-id="${m.id}">Block Sender</button>
             <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="delete" data-id="${m.id}">Delete</button>
           </div>
         </header>
@@ -996,6 +1007,45 @@
     `).join('');
   }
 
+  function renderSpamShield() {
+    const badge = $('#spam-shield-count');
+    if (badge) badge.textContent = `${state.blocklist.length} blocked`;
+
+    const blBody = $('#blocklist-tbody');
+    if (blBody) {
+      if (!state.blocklist.length) {
+        blBody.innerHTML = '<tr><td colspan="5"><div class="empty-state">No senders blocked yet. Use "Block Sender" inside Inbox or add an IP/email/domain above.</div></td></tr>';
+      } else {
+        blBody.innerHTML = state.blocklist.map((b) => `
+          <tr>
+            <td>${esc(fmtTime(b.created_at))}</td>
+            <td><span class="tag tag-warn">${esc(String(b.kind || '').toUpperCase())}</span></td>
+            <td><code>${esc(b.value)}</code></td>
+            <td>${esc(b.reason || 'Manual block')}</td>
+            <td><button class="btn btn-ghost btn-sm" type="button" data-unblock="${b.id}">Unblock</button></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    const spBody = $('#spam-tbody');
+    if (spBody) {
+      if (!state.spamEvents.length) {
+        spBody.innerHTML = '<tr><td colspan="5"><div class="empty-state">Zero spam attempts intercepted so far. All 6 anti-spam layers are armed and active.</div></td></tr>';
+      } else {
+        spBody.innerHTML = state.spamEvents.map((s) => `
+          <tr>
+            <td>${esc(fmtTime(s.created_at))}</td>
+            <td><span class="tag">${esc(s.source)}</span></td>
+            <td><span class="tag tag-new">${esc(s.reason)}</span></td>
+            <td><strong>${esc(s.ip_address || '-')}</strong>${s.sender_email ? `<span class="cell-sub">${esc(s.sender_email)}</span>` : ''}</td>
+            <td>${esc(s.snippet || '—')}</td>
+          </tr>
+        `).join('');
+      }
+    }
+  }
+
   /* ---------- Interactive Event Handlers ---------- */
   $$('[data-msg-filter]').forEach((btn) => btn.addEventListener('click', () => {
     state.msgFilter = btn.dataset.msgFilter;
@@ -1040,6 +1090,28 @@
       if (error) { showToast(error.message); return; }
       msg.is_starred = nextStar;
       renderInbox();
+    } else if (act === 'toggle-lock') {
+      const nextLocked = !msg.is_locked;
+      const { error } = await sb.from('contact_messages').update({ is_locked: nextLocked }).eq('id', id);
+      if (error) { showToast(error.message); return; }
+      msg.is_locked = nextLocked;
+      renderInbox();
+      showToast(nextLocked ? 'Thread locked (visitor cannot reply)' : 'Thread unlocked');
+    } else if (act === 'block-sender') {
+      if (!confirm(`Block ${msg.sender_email}${msg.ip_address && msg.ip_address !== 'unknown' ? ` + IP ${msg.ip_address}` : ''} and lock this thread?`)) return;
+      const rows = [];
+      if (msg.sender_email) rows.push({ kind: 'email', value: msg.sender_email.toLowerCase().trim(), reason: `Blocked from inbox (#${msg.id})` });
+      if (msg.ip_address && msg.ip_address !== 'unknown') rows.push({ kind: 'ip', value: msg.ip_address.toLowerCase().trim(), reason: `Blocked from inbox (#${msg.id})` });
+      if (rows.length) {
+        const { error: blErr } = await sb.from('spam_blocklist').upsert(rows, { onConflict: 'kind,value' });
+        if (blErr) { showToast(blErr.message); return; }
+      }
+      await sb.from('contact_messages').update({ is_locked: true, is_spam: true, is_read: true }).eq('id', id);
+      msg.is_locked = true; msg.is_spam = true; msg.is_read = true;
+      const { data: blData } = await sb.from('spam_blocklist').select('*').order('created_at', { ascending: false }).limit(200);
+      if (blData) state.blocklist = blData;
+      renderKPIs(); renderInbox(); renderSpamShield();
+      showToast('Sender IP & Email blocked + thread locked!');
     } else if (act === 'copy-thread') {
       if (!msg.thread_token) return;
       const link = `${location.origin}/thread.html?t=${encodeURIComponent(msg.thread_token)}`;
@@ -1163,6 +1235,43 @@
     state.probes = [];
     renderOverview(); renderProbes();
     showToast('All probe logs cleared');
+  });
+
+  $('#blocklist-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const kind = String(fd.get('kind') || 'ip');
+    const value = String(fd.get('value') || '').trim().toLowerCase().replace(/^@/, '');
+    const reason = String(fd.get('reason') || '').trim() || 'Manual block';
+    if (value.length < 3) { showToast('Masukkan IP, email, atau domain yang valid.'); return; }
+    const { error } = await sb.from('spam_blocklist').upsert({ kind, value, reason }, { onConflict: 'kind,value' });
+    if (error) { showToast(error.message); return; }
+    form.reset();
+    const { data } = await sb.from('spam_blocklist').select('*').order('created_at', { ascending: false }).limit(200);
+    state.blocklist = data || [];
+    renderSpamShield();
+    showToast(`Blocked ${kind.toUpperCase()}: ${value}`);
+  });
+
+  $('#blocklist-tbody')?.addEventListener('click', async (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-unblock]') : null;
+    if (!btn) return;
+    const id = Number(btn.dataset.unblock);
+    const { error } = await sb.from('spam_blocklist').delete().eq('id', id);
+    if (error) { showToast(error.message); return; }
+    state.blocklist = state.blocklist.filter((b) => b.id !== id);
+    renderSpamShield();
+    showToast('Unblocked');
+  });
+
+  $('#btn-clear-spam')?.addEventListener('click', async () => {
+    if (!state.spamEvents.length || !confirm('Clear intercepted spam logs?')) return;
+    const { error } = await sb.from('spam_events').delete().gt('id', 0);
+    if (error) { showToast(error.message); return; }
+    state.spamEvents = [];
+    renderKPIs(); renderSpamShield();
+    showToast('Spam logs cleared');
   });
 
   $('#btn-export-csv')?.addEventListener('click', () => {

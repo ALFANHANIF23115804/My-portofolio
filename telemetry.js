@@ -11,6 +11,9 @@
   const INGEST_URL = 'https://cyqvzlkavryvhaleptdf.supabase.co/functions/v1/ingest';
   const SESS_KEY = 'alfan-visit-sid';
   const IGNORE_KEY = 'alfan-owner-ignore-tracking';
+  const COOLDOWN_KEY = 'alfan-msg-last-sent';
+  const MSG_COOLDOWN_MS = 30000;
+  let formReadyAt = Date.now();
 
   function getSessionId() {
     try {
@@ -165,6 +168,16 @@
     const message = String(fd.get('message') || '').trim();
     const website = String(fd.get('website') || '').trim();
 
+    // Anti-spam client-side cooldown (30s between new contact messages)
+    try {
+      const lastSent = Number(localStorage.getItem(COOLDOWN_KEY) || '0');
+      const left = MSG_COOLDOWN_MS - (Date.now() - lastSent);
+      if (left > 0) {
+        setStatus(`Mohon tunggu ${Math.ceil(left / 1000)} detik sebelum mengirim pesan baru.`, 'error');
+        return;
+      }
+    } catch { /* ignore */ }
+
     if (senderName.length < 2) {
       setStatus('Mohon masukkan nama Anda (minimal 2 karakter).', 'error');
       return;
@@ -196,6 +209,7 @@
           subject,
           message,
           website,
+          form_ts: formReadyAt,
           source_page: form.dataset.sourcePage || `${detectTheme()} (${location.pathname || '/'})`,
           session_id: getSessionId(),
           referrer: getReferrer(),
@@ -208,8 +222,11 @@
         setStatus(json.error || 'Gagal mengirim pesan. Coba lagi beberapa saat.', 'error');
       } else {
         form.reset();
+        formReadyAt = Date.now();
+        try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch { /* ignore */ }
         if (json.thread_token && statusEl) {
-          const tUrl = `thread.html?t=${encodeURIComponent(json.thread_token)}`;
+          const curTheme = detectTheme();
+          const tUrl = `thread.html?t=${encodeURIComponent(json.thread_token)}&theme=${curTheme}`;
           statusEl.dataset.state = 'success';
           statusEl.hidden = false;
           statusEl.innerHTML = `Pesan terkirim! <a href="${tUrl}" style="color:inherit;text-decoration:underline;font-weight:700;">Buka Ruang Chat &amp; Lanjutkan Balasan →</a>`;

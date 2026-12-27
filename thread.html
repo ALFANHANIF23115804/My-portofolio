@@ -1,27 +1,44 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="darkness">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#070708" />
-    <title>Conversation · Alfan Hanif</title>
+    <meta name="theme-color" content="#050507" />
+    <title>Direct Conversation · Alfan Hanif</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="thread.css?v=2" />
+    <link rel="stylesheet" href="thread.css?v=3" />
+    <script>
+      (() => {
+        try {
+          const p = new URLSearchParams(location.search).get('theme');
+          const saved = localStorage.getItem('alfan-thread-theme');
+          const t = (p === 'classic' || p === 'darkness') ? p : (saved === 'classic' ? 'classic' : 'darkness');
+          document.documentElement.dataset.theme = t;
+        } catch { /* ignore */ }
+      })();
+    </script>
   </head>
   <body>
+    <div class="thread-backdrop" aria-hidden="true"></div>
+    <div class="thread-scrim" aria-hidden="true"></div>
+
     <header class="thread-bar">
       <div class="thread-shell bar-row">
         <a class="brand" href="./">
           <span class="monogram" aria-hidden="true">AH</span>
           <span><strong>Alfan Hanif</strong><em>DIRECT THREAD</em></span>
         </a>
+
         <div class="bar-actions">
+          <div class="theme-switch" role="group" aria-label="Pilih tema tampilan">
+            <button class="theme-opt" type="button" data-set-theme="darkness" aria-pressed="true">☾ Darkness</button>
+            <button class="theme-opt" type="button" data-set-theme="classic" aria-pressed="false">☀ Classic</button>
+          </div>
           <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-link" hidden>Copy Link</button>
           <button class="btn btn-ghost btn-sm" type="button" id="btn-refresh" hidden>↻ Refresh</button>
-          <a class="btn btn-ghost btn-sm" href="./">Portfolio ↗</a>
         </div>
       </div>
     </header>
@@ -29,24 +46,46 @@
     <main class="thread-shell thread-main">
       <!-- Loading / Error State -->
       <section class="state-card" id="thread-state">
-        <span class="state-kicker">DIRECT CONVERSATION</span>
-        <h1 id="state-title">Memuat <em>percakapan…</em></h1>
-        <p id="state-desc">Mengambil riwayat chat aman Anda dengan Alfan Hanif.</p>
-        <a class="btn btn-solid" id="state-back" href="./#contact" hidden>Kirim Pesan Baru →</a>
+        <div class="state-banner">
+          <img src="assets/email-hero-strip.jpg" alt="" loading="eager" />
+        </div>
+        <div class="state-body">
+          <span class="state-kicker">ALFAN HANIF // DIRECT CONVERSATION</span>
+          <h1 id="state-title">Memuat <em>percakapan…</em></h1>
+          <p id="state-desc">Mengambil riwayat chat aman Anda dengan Alfan Hanif.</p>
+          <div class="state-actions" id="state-actions" hidden>
+            <a class="btn btn-solid" id="state-back" href="./?skip=1#contact">Kirim Pesan Baru →</a>
+            <a class="btn btn-ghost" href="./classic.html#contact">Classic Theme ↗</a>
+          </div>
+        </div>
       </section>
 
       <!-- Active Conversation -->
       <section class="chat-panel" id="chat-panel" hidden>
+        <div class="chat-hero-banner">
+          <img src="assets/email-hero-strip.jpg" alt="Alfan Hanif Dwi Putra — Direct Conversation" loading="eager" />
+          <div class="chat-hero-overlay">
+            <span class="hero-tag">ALFANHANIF.MY.ID // VERIFIED HTTPS</span>
+            <span class="status-pill" id="chat-status-pill">ACTIVE THREAD</span>
+          </div>
+        </div>
+
         <header class="chat-head">
           <div>
             <p class="chat-kicker">PERCAKAPAN BERLANJUT // TANPA ULANG DARI AWAL</p>
             <h1 id="chat-subject">Portfolio Inquiry</h1>
             <p class="chat-meta" id="chat-meta"></p>
           </div>
-          <span class="status-pill" id="chat-status-pill">ACTIVE THREAD</span>
+          <div class="chat-count-pill" id="chat-count-pill">1 pesan</div>
         </header>
 
         <div class="chat-stream" id="chat-stream" aria-live="polite"></div>
+
+        <!-- Locked Notice (shown if owner locks thread) -->
+        <div class="locked-notice" id="locked-notice" hidden>
+          <strong>Percakapan Ditutup</strong>
+          <p>Thread ini telah dikunci oleh Alfan Hanif. Jika ada keperluan baru, silakan hubungi melalui email atau halaman portfolio.</p>
+        </div>
 
         <form class="composer" id="thread-reply-form" novalidate>
           <div class="hp-field" aria-hidden="true">
@@ -54,7 +93,7 @@
           </div>
           <div class="composer-top">
             <span>BALAS LANGSUNG KE ALFAN HANIF</span>
-            <span>NOTIFIKASI OTOMATIS KE OWNER</span>
+            <span id="char-counter">0 / 4000</span>
           </div>
           <textarea name="reply_body" id="reply-input" rows="3" maxlength="4000" placeholder="Tulis balasan lanjutan Anda di sini… (Ctrl+Enter untuk kirim)" required></textarea>
           <div class="composer-foot">
@@ -65,9 +104,24 @@
             <p class="composer-status" id="composer-status" role="status" aria-live="polite" hidden></p>
           </div>
         </form>
+
+        <!-- Portfolio Theme Explorer Bar -->
+        <footer class="portfolio-switch-bar">
+          <span class="switch-bar-label">JELAJAHI PORTFOLIO ALFAN // PILIH TEMA</span>
+          <div class="switch-bar-links">
+            <a class="theme-card theme-card-dark" href="./?skip=1">
+              <strong>☾ Darkness Theme ↗</strong>
+              <span>Dark Fantasy · Pixel &amp; CRT Audio</span>
+            </a>
+            <a class="theme-card theme-card-classic" href="./classic.html">
+              <strong>☀ Classic Theme ↗</strong>
+              <span>Clean Editorial · Swiss Minimalist</span>
+            </a>
+          </div>
+        </footer>
       </section>
     </main>
 
-    <script src="thread.js?v=2" defer></script>
+    <script src="thread.js?v=3" defer></script>
   </body>
 </html>

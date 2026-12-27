@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="owner-console.css?v=4" />
+    <link rel="stylesheet" href="owner-console.css?v=5" />
   </head>
   <body>
     <!-- Subtle tactile dot-matrix background canvas (zero lag, monochrome editorial) -->
@@ -326,32 +326,92 @@
           </section>
 
           <!-- ============================================================
-               VIEW 04: SECURITY & BLOCKED /admin INTRUSION LOG
+               VIEW 04: SECURITY, ANTI-SPAM SHIELD & BLOCKED /admin LOG
                ============================================================ -->
           <section class="view" id="view-security" role="tabpanel" hidden>
-            <div class="surface">
-              <div class="toolbar">
-                <div>
-                  <p class="surface-kicker">INTRUSION TELEMETRY</p>
-                  <h2 style="margin:0;">Blocked <code>/admin</code> &amp; Unauthorized Attempts</h2>
+            <div class="security-stack">
+              <div class="surface">
+                <div class="toolbar">
+                  <div>
+                    <p class="surface-kicker">6-LAYER ANTI-SPAM SHIELD</p>
+                    <h2 style="margin:0;">Blocked Senders (IP · Email · Domain)</h2>
+                  </div>
+                  <span class="tag tag-ok" id="spam-shield-count">0 blocked</span>
                 </div>
-                <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" id="btn-clear-probes">Clear All Logs</button>
+                <form class="block-form-row" id="blocklist-form" novalidate>
+                  <select name="kind" aria-label="Block type">
+                    <option value="ip">IP Address</option>
+                    <option value="email">Email</option>
+                    <option value="domain">Email Domain</option>
+                  </select>
+                  <input type="text" name="value" placeholder="e.g. 1.2.3.4 or spam@mail.com or spam.xyz" required />
+                  <input type="text" name="reason" placeholder="Reason (optional)" />
+                  <button class="btn btn-solid btn-sm" type="submit">+ Block</button>
+                </form>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Added (WIB)</th>
+                        <th>Type</th>
+                        <th>Blocked Value</th>
+                        <th>Reason</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="blocklist-tbody"></tbody>
+                  </table>
+                </div>
               </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Time (WIB)</th>
-                      <th>Attempted Route</th>
-                      <th>Email Tried</th>
-                      <th>Origin &amp; IP</th>
-                      <th>Client</th>
-                      <th>Referrer</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="probes-tbody"></tbody>
-                </table>
+
+              <div class="surface">
+                <div class="toolbar">
+                  <div>
+                    <p class="surface-kicker">INTERCEPTED SPAM ATTEMPTS</p>
+                    <h2 style="margin:0;">Auto-Blocked Message &amp; Reply Spam</h2>
+                  </div>
+                  <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" id="btn-clear-spam">Clear Spam Logs</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Time (WIB)</th>
+                        <th>Source</th>
+                        <th>Reason</th>
+                        <th>IP &amp; Email</th>
+                        <th>Snippet</th>
+                      </tr>
+                    </thead>
+                    <tbody id="spam-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="surface">
+                <div class="toolbar">
+                  <div>
+                    <p class="surface-kicker">INTRUSION TELEMETRY</p>
+                    <h2 style="margin:0;">Blocked <code>/admin</code> &amp; Unauthorized Attempts</h2>
+                  </div>
+                  <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" id="btn-clear-probes">Clear All Logs</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Time (WIB)</th>
+                        <th>Attempted Route</th>
+                        <th>Email Tried</th>
+                        <th>Origin &amp; IP</th>
+                        <th>Client</th>
+                        <th>Referrer</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="probes-tbody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </section>
@@ -396,6 +456,10 @@
                     <div><strong>/admin Hard Decoy Trap</strong><span>Returns 403 &amp; records intruder IP/UA silently</span></div>
                   </li>
                   <li>
+                    <span class="tag tag-ok">ACTIVE</span>
+                    <div><strong>6-Layer Anti-Spam Shield</strong><span>Rate limits, duplicate hash, bot timing, content filter &amp; 1-click blocklist</span></div>
+                  </li>
+                  <li>
                     <span class="tag tag-warn" id="email-engine-badge">CHECKING</span>
                     <div><strong>Auto-Email Reply Engine</strong><span id="email-engine-text">Verifying Resend / Brevo secret…</span></div>
                   </li>
@@ -420,6 +484,6 @@
     <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
-    <script src="owner-console.js?v=7" defer></script>
+    <script src="owner-console.js?v=8" defer></script>
   </body>
 </html>
