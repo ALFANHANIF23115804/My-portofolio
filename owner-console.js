@@ -8,7 +8,7 @@
   const SUPABASE_URL = 'https://cuszgeiycbksofxbjxci.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_nhIX9A27Io97vZzugsQhQg_2Jf8Ai7i';
   const INGEST_URL = `${SUPABASE_URL}/functions/v1/ingest`;
-  const OWNER_EMAIL = 'alfanhanifff@gmail.com';
+  const OWNER_EMAIL = 'alfanhanifdwiputra@students.amikom.ac.id';
   const IGNORE_KEY = 'alfan-owner-ignore-tracking';
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -159,7 +159,7 @@
       return;
     }
     $('#otp-verify-form').hidden = false;
-    setAuthStatus('Kode OTP & Magic Link sudah terkirim ke alfanhanifff@gmail.com. Cek Inbox/Spam lalu masukkan kodenya di bawah.', 'success');
+    setAuthStatus('Kode OTP & Magic Link sudah terkirim ke alfanhanifdwiputra@students.amikom.ac.id. Cek Inbox/Spam lalu masukkan kodenya di bawah.', 'success');
     $('#otp-code')?.focus();
   });
 

@@ -31,7 +31,7 @@
         <form class="auth-form" id="login-password-form" novalidate>
           <label class="field">
             <span>Owner Email</span>
-            <input type="email" name="email" id="pw-email" placeholder="alfanhanifff@gmail.com" required autocomplete="username" />
+            <input type="email" name="email" id="pw-email" placeholder="alfanhanifdwiputra@students.amikom.ac.id" required autocomplete="username" />
           </label>
           <label class="field">
             <span>Password</span>
@@ -45,7 +45,7 @@
           <form id="otp-send-form" novalidate>
             <label class="field">
               <span>Owner Email</span>
-              <input type="email" name="email" id="otp-email" placeholder="alfanhanifff@gmail.com" required autocomplete="username" />
+              <input type="email" name="email" id="otp-email" placeholder="alfanhanifdwiputra@students.amikom.ac.id" required autocomplete="username" />
             </label>
             <button class="btn btn-primary" type="submit" id="otp-send-btn">Send Verification Code (OTP) →</button>
           </form>
@@ -60,7 +60,7 @@
         </div>
 
         <p class="auth-status" id="auth-status" role="status" aria-live="polite" hidden></p>
-        <p class="auth-foot">First time logging in? Use <strong>Email OTP / First Login</strong>, enter the code sent to your owner Gmail, then set your permanent password inside <strong>Security &amp; Account</strong>.</p>
+        <p class="auth-foot">First time logging in? Use <strong>Email OTP / First Login</strong>, enter the code sent to <code>alfanhanifdwiputra@students.amikom.ac.id</code>, then set your permanent password inside <strong>Security &amp; Account</strong>.</p>
       </div>
     </main>
 
@@ -253,7 +253,7 @@
             <div class="settings-box">
               <p class="panel-kicker">OWNER CREDENTIALS</p>
               <h2>Set / Update Owner Password</h2>
-              <p class="muted-note">Once set, you can sign in anytime with <strong>alfanhanifff@gmail.com</strong> + your password (or keep using Email OTP).</p>
+              <p class="muted-note">Once set, you can sign in anytime with <strong>alfanhanifdwiputra@students.amikom.ac.id</strong> + your password (or keep using Email OTP).</p>
               <form id="set-password-form" class="auth-form" novalidate>
                 <label class="field">
                   <span>New Password (min. 8 characters)</span>
@@ -272,7 +272,7 @@
               <p class="panel-kicker">PRIVACY &amp; DEFENSES</p>
               <h2>Security Architecture Status</h2>
               <ul class="sec-checklist">
-                <li><span class="chk-ok">ACTIVE</span> <strong>PostgreSQL Forced RLS</strong> — Server-verified JWT email lock (<code>alfanhanifff@gmail.com</code>)</li>
+                <li><span class="chk-ok">ACTIVE</span> <strong>PostgreSQL Forced RLS</strong> — Server-verified JWT email lock (<code>alfanhanifdwiputra@students.amikom.ac.id</code>)</li>
                 <li><span class="chk-ok">ACTIVE</span> <strong>Anon Table Privileges Revoked</strong> — Direct PostgREST reads return HTTP 404</li>
                 <li><span class="chk-ok">ACTIVE</span> <strong>/admin &amp; /admin.html Hard Trap</strong> — Permanently returns 403 &amp; logs intruder IP/UA</li>
                 <li><span class="chk-ok">ACTIVE</span> <strong>Rate-Limited Edge Ingest</strong> — Honeypot + max 5 messages/10 min per IP</li>
@@ -291,6 +291,6 @@
     <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
-    <script src="owner-console.js?v=1" defer></script>
+    <script src="owner-console.js?v=2" defer></script>
   </body>
 </html>
