@@ -358,8 +358,9 @@ html[data-theme="classic"] .theme-opt[aria-pressed="true"] {
   flex-direction: column;
   gap: 14px;
   min-height: 230px;
-  max-height: 54vh;
+  max-height: clamp(240px, 54dvh, 580px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--stream-bg);
 }
 
@@ -537,9 +538,34 @@ html[data-theme="classic"] .theme-opt[aria-pressed="true"] {
 }
 .theme-card-classic .theme-active-badge { background: #121216; color: #ffffff; }
 
-@media (max-width: 640px) {
+/* Short-Height Laptops (e.g. 1366x768 / 1280x720) */
+@media (max-height: 780px) and (min-width: 641px) {
+  .thread-main { padding: 18px 0 36px; }
   .chat-hero-banner { height: 112px; }
+  .chat-head { padding: 15px 22px; }
+  .chat-stream { min-height: 200px; max-height: 44dvh; padding: 16px 22px; }
+  .composer { padding: 14px 22px 16px; }
+  .composer textarea { min-height: 74px; }
+}
+
+/* Wide PC Desktop (>= 1520px) */
+@media (min-width: 1520px) {
+  .thread-shell { width: min(960px, calc(100% - 48px)); }
+  .chat-hero-banner { height: 172px; }
+  .chat-head, .chat-stream, .composer, .portfolio-switch-bar { padding-left: 28px; padding-right: 28px; }
+  .bubble { max-width: 72%; }
+}
+
+@media (max-width: 640px) {
+  .thread-shell { width: min(860px, calc(100% - 20px)); }
+  .thread-main { padding: 16px 0 calc(36px + env(safe-area-inset-bottom, 0px)); }
+  .bar-row { gap: 8px; min-height: 54px; }
+  .bar-actions { gap: 6px; width: 100%; justify-content: space-between; }
+  .theme-opt { padding: 6px 8px; font-size: 9px; }
+  .btn-sm { min-height: 32px; padding: 0 9px; font-size: 9px; }
+  .chat-hero-banner { height: 108px; }
   .chat-head, .chat-stream, .composer, .portfolio-switch-bar { padding-left: 14px; padding-right: 14px; }
+  .chat-stream { max-height: clamp(220px, 50dvh, 460px); padding-top: 14px; padding-bottom: 14px; }
   .bubble { max-width: 90%; }
   .composer textarea { font-size: 16px; }
   .composer-foot .btn { width: 100%; }

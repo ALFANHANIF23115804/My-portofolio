@@ -44,7 +44,7 @@ html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   min-width: 320px;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-family: 'Manrope', system-ui, sans-serif;
@@ -2458,7 +2458,7 @@ body.light-theme .button-darkness {
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--bg);
-  color: var(--ink);
+  color: var(--text);
   font: inherit;
   font-size: 14.5px;
   outline: none;
@@ -2474,5 +2474,61 @@ body.light-theme .button-darkness {
 @media (max-width: 680px) {
   .classic-msg-card { padding: 22px 18px; border-radius: 22px; }
   .classic-msg-row { grid-template-columns: 1fr; }
+  .classic-msg-field input, .classic-msg-field textarea { font-size: 16px; }
   .classic-msg-foot .button { width: 100%; justify-content: space-between; }
+}
+
+/* ==================================================================
+   MULTI-VIEWPORT PRECISION: MOBILE, LAPTOP (1366x768) & PC (1080p+)
+   ================================================================== */
+/* Laptop Screens (1041px - 1440px, and short-height 768p laptops) */
+@media (max-width: 1440px) and (min-width: 861px) {
+  .shell { width: min(1240px, calc(100% - 48px)); }
+  .section-pad { padding-top: 108px; padding-bottom: 108px; }
+  .hero {
+    min-height: min(740px, calc(100dvh - 16px));
+    padding-top: clamp(112px, 14vh, 148px);
+    gap: clamp(28px, 4vw, 56px);
+  }
+  h1 { font-size: clamp(48px, 6.2vw, 90px); margin-bottom: 22px; }
+  .hero-lede { font-size: 16.5px; margin-bottom: 28px; }
+  .hero-footnote { margin-top: 34px; }
+  .hero-stage { min-height: 500px; }
+  .profile-hero { padding-top: 132px; padding-bottom: 54px; }
+}
+@media (max-height: 780px) and (min-width: 861px) {
+  .hero {
+    min-height: calc(100dvh - 12px);
+    padding-top: clamp(100px, 13vh, 132px);
+  }
+  .hero-stage { min-height: 460px; }
+  .hero-footnote { margin-top: 24px; }
+  .section-pad { padding-top: 92px; padding-bottom: 92px; }
+}
+
+/* Compact Phone Polish & Safe-Area Support (<= 560px) */
+@media (max-width: 560px) {
+  .intro-actions { flex-direction: column; width: 100%; }
+  .intro-actions .button { width: 100%; justify-content: center; }
+  .portrait-tag { left: 0; bottom: 20px; }
+  .portrait-chip { right: 0; top: 18px; }
+  .portrait-stamp { right: 4px; bottom: -10px; width: 76px; height: 76px; font-size: 18px; }
+  .music-dock, .music-pill { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .to-top { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Wide PC Desktop (>= 1560px) & Full HD+ (>= 1840px) */
+@media (min-width: 1560px) {
+  .shell { width: min(1380px, calc(100% - 80px)); }
+  .nav { width: min(1400px, calc(100% - 64px)); }
+  .hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(440px, .88fr);
+    min-height: min(920px, calc(100dvh - 16px));
+  }
+  .hero-stage { min-height: 640px; }
+  .project-grid, .video-grid, .cert-grid, .intern-video-grid, .intern-banner-grid { gap: 20px; }
+}
+@media (min-width: 1840px) {
+  .shell { width: min(1480px, calc(100% - 96px)); }
+  .nav { width: min(1480px, calc(100% - 80px)); }
 }
