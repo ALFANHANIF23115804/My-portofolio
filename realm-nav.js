@@ -7,7 +7,7 @@
 (() => {
   const PAGES = new Set(['', 'index.html', 'realm-profile.html']);
   const KEEP = ['dark-audio-dock', 'dark-audio-pill'];
-  const SKIP_SCRIPTS = /(^|\/)(realm-nav|realm-audio)\.js(\?|$)/;
+  const SKIP_SCRIPTS = /(^|\/)(realm-nav|realm-audio|telemetry)\.js(\?|$)/;
 
   let gen = 1;
   let persisting = 0;

@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};d.classList.add('js');var e=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},inside=false,t=0;try{inside=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(x){}try{t=+sessionStorage.getItem('alfan-left')||0;sessionStorage.removeItem('alfan-left')}catch(x){}if(t&&!(Date.now()-t>30000))inside=true;if(e.type==='reload'||!(inside||e.type==='back_forward'))d.classList.add('show-intro');addEventListener('pagehide',function(){try{sessionStorage.setItem('alfan-left',String(Date.now()))}catch(x){}});var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="style.css?v=48" />
+    <link rel="stylesheet" href="style.css?v=49" />
   </head>
   <body>
     <!-- WELCOME SCREEN (shown once per visit) -->
@@ -862,6 +862,41 @@
           </div>
           <button class="contact-orbit copy-email" type="button" aria-label="Copy email address" data-email="alfanhanifff@gmail.com">✳</button>
         </div>
+
+        <form class="classic-msg-card reveal" data-anim="up" data-contact-form data-source-page="Classic Home (/classic.html)" novalidate>
+          <div class="classic-msg-head">
+            <div>
+              <p class="section-number" style="margin-bottom:4px;">Direct inbox</p>
+              <h3>Send a <em>message</em></h3>
+            </div>
+            <span class="classic-msg-badge">Direct to Alfan’s dashboard</span>
+          </div>
+          <div class="msg-hp" aria-hidden="true">
+            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="classic-msg-row">
+            <label class="classic-msg-field">
+              <span>Your Name *</span>
+              <input type="text" name="sender_name" placeholder="Nama lengkap Anda" required maxlength="120" autocomplete="name" />
+            </label>
+            <label class="classic-msg-field">
+              <span>Email *</span>
+              <input type="email" name="sender_email" placeholder="nama@email.com" required maxlength="160" autocomplete="email" />
+            </label>
+          </div>
+          <label class="classic-msg-field">
+            <span>Subject</span>
+            <input type="text" name="subject" placeholder="Project / Kolaborasi / Pertanyaan" maxlength="180" />
+          </label>
+          <label class="classic-msg-field">
+            <span>Message *</span>
+            <textarea name="message" rows="4" placeholder="Tulis pesan Anda di sini — langsung masuk ke dashboard website Alfan..." required maxlength="4000"></textarea>
+          </label>
+          <div class="classic-msg-foot">
+            <button class="button button-primary" type="submit">Send a Message <span aria-hidden="true">→</span></button>
+            <p class="classic-msg-status" data-msg-status role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
       </section>
     </main>
 
@@ -955,7 +990,8 @@
     <button class="music-pill" id="music-pill" type="button" aria-label="Play background music" hidden><span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Music</button>
 
     <div class="toast" role="status" aria-live="polite">Email copied to clipboard.</div>
-    <script src="nav.js?v=2" defer></script>
+    <script src="nav.js?v=3" defer></script>
+    <script src="telemetry.js?v=1" defer></script>
     <script src="script.js?v=31" defer></script>
     <script src="intro.js?v=3" defer></script>
     <script src="music.js?v=9" defer></script>

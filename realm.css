@@ -1238,11 +1238,44 @@ html[data-realm="phosphor"] .term {
 /* ==================================================================
    11. CONTACT, FOOTER & MODALS
    ================================================================== */
-.contact-band { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px; padding: 40px; border: 1px solid var(--hairline-strong); background: var(--surface); }
-.contact-band h3 { margin: 0 0 12px; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5.5vw, 66px); line-height: .94; }
+.contact-band { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; gap: 36px; padding: 40px; border: 1px solid var(--hairline-strong); background: var(--surface); }
+.contact-info { display: flex; flex-direction: column; gap: 16px; }
+.contact-band h3 { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5.2vw, 62px); line-height: .94; }
 .contact-band h3 em { font-style: italic; color: var(--accent); }
 .contact-band p { margin: 0; max-width: 44ch; color: var(--muted); font-size: 14.5px; }
-.contact-right { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.contact-right { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin-top: 6px; }
+
+/* Darkness Send-a-Message Form */
+.msg-form { display: flex; flex-direction: column; gap: 14px; padding: 24px; border: 1px solid var(--hairline); background: rgba(0, 0, 0, 0.56); }
+.msg-form-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.msg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.msg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.msg-field { display: flex; flex-direction: column; gap: 6px; }
+.msg-field span { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.msg-field input, .msg-field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--hairline);
+  background: rgba(6, 7, 12, 0.92);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color .2s ease, background .2s ease;
+}
+.msg-field textarea { resize: vertical; min-height: 98px; }
+.msg-field input:focus, .msg-field textarea:focus { border-color: var(--accent); background: #04050a; }
+.msg-field input::placeholder, .msg-field textarea::placeholder { color: var(--dim); }
+.msg-foot { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.msg-submit { min-width: 190px; }
+.msg-submit:disabled { opacity: .6; cursor: wait; }
+.msg-status { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; line-height: 1.5; max-width: none !important; }
+.msg-status[data-state="success"] { color: var(--cv-green); }
+.msg-status[data-state="error"] { color: #fb7185; }
+.msg-status[data-state="pending"] { color: var(--starlight); }
+@media (max-width: 960px) { .contact-band { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .msg-grid-2 { grid-template-columns: 1fr; } .msg-form { padding: 18px 16px; } .msg-submit { width: 100%; } }
 
 .foot { padding: 28px 0 42px; border-top: 1px solid var(--hairline); font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }

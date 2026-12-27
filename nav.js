@@ -16,7 +16,7 @@
 (() => {
   const PAGES = new Set(['classic.html', 'profile.html']);
   const KEEP = ['intro', 'music-dock', 'music-pill'];   // these nodes live through every page swap
-  const SKIP_SCRIPTS = /(^|\/)(nav|music)\.js(\?|$)/;
+  const SKIP_SCRIPTS = /(^|\/)(nav|music|telemetry)\.js(\?|$)/;
 
   let gen = 1;              // the page that is showing now
   let persisting = 0;       // > 0 while code that lives for the whole visit is setting up

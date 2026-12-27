@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#000000" />
+    <title>Owner Console · Alfan Hanif Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="owner-console.css?v=1" />
+  </head>
+  <body>
+    <!-- 1. OWNER-ONLY AUTHENTICATION GATE (Always shown until Supabase verifies owner JWT) -->
+    <main class="auth-screen" id="auth-gate" aria-labelledby="auth-title">
+      <div class="auth-card">
+        <div class="auth-top">
+          <span class="badge-live"><i class="dot dot-red" aria-hidden="true"></i>OWNER AUTH // RLS ENFORCED</span>
+          <a class="auth-exit" href="./">← Portfolio</a>
+        </div>
+        <h1 id="auth-title">Owner <em>Console.</em></h1>
+        <p class="auth-sub">Restricted to the verified owner of <strong>alfanhanif.my.id</strong>. Unauthorized emails and <code>/admin</code> attempts are automatically logged and blocked by Postgres RLS.</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Login method">
+          <button class="auth-tab is-active" type="button" role="tab" data-auth-tab="password" aria-selected="true">Password</button>
+          <button class="auth-tab" type="button" role="tab" data-auth-tab="otp" aria-selected="false">Email OTP / First Login</button>
+        </div>
+
+        <!-- Mode A: Email + Password -->
+        <form class="auth-form" id="login-password-form" novalidate>
+          <label class="field">
+            <span>Owner Email</span>
+            <input type="email" name="email" id="pw-email" placeholder="alfanhanifff@gmail.com" required autocomplete="username" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" name="password" id="pw-pass" placeholder="••••••••••••" required autocomplete="current-password" />
+          </label>
+          <button class="btn btn-primary" type="submit" id="pw-submit">Unlock Owner Console →</button>
+        </form>
+
+        <!-- Mode B: Email OTP / Magic Link (Works on First Login too!) -->
+        <div class="auth-form" id="login-otp-panel" hidden>
+          <form id="otp-send-form" novalidate>
+            <label class="field">
+              <span>Owner Email</span>
+              <input type="email" name="email" id="otp-email" placeholder="alfanhanifff@gmail.com" required autocomplete="username" />
+            </label>
+            <button class="btn btn-primary" type="submit" id="otp-send-btn">Send Verification Code (OTP) →</button>
+          </form>
+
+          <form id="otp-verify-form" class="otp-verify-box" hidden novalidate>
+            <label class="field">
+              <span>Enter 6-Digit / 8-Digit Code from Email</span>
+              <input type="text" name="token" id="otp-code" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" required />
+            </label>
+            <button class="btn btn-accent" type="submit" id="otp-verify-btn">Verify Code &amp; Enter Console →</button>
+          </form>
+        </div>
+
+        <p class="auth-status" id="auth-status" role="status" aria-live="polite" hidden></p>
+        <p class="auth-foot">First time logging in? Use <strong>Email OTP / First Login</strong>, enter the code sent to your owner Gmail, then set your permanent password inside <strong>Security &amp; Account</strong>.</p>
+      </div>
+    </main>
+
+    <!-- 2. OWNER COMMAND CENTER DASHBOARD (Hidden & empty until verified owner JWT!) -->
+    <div class="console-app" id="dashboard-app" hidden>
+      <header class="console-bar">
+        <div class="console-shell bar-inner">
+          <div class="bar-brand">
+            <strong>Alfan Hanif</strong>
+            <span>OWNER CONSOLE</span>
+            <span class="rt-pill" id="rt-status"><i class="dot dot-green" aria-hidden="true"></i>LIVE</span>
+          </div>
+          <div class="bar-actions">
+            <span class="owner-email-tag" id="owner-email-label"></span>
+            <button class="btn btn-sm" type="button" id="btn-refresh">↻ Refresh</button>
+            <a class="btn btn-sm" href="./" target="_blank" rel="noopener">Portfolio ↗</a>
+            <button class="btn btn-sm btn-danger" type="button" id="btn-logout">Sign Out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="console-shell console-main">
+        <!-- KPI SUMMARY GRID -->
+        <section class="kpi-grid" aria-label="Key metrics">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Pageviews</span>
+            <strong class="kpi-val" id="kpi-visits">0</strong>
+            <span class="kpi-sub" id="kpi-events-sub">0 total tracked events</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Unique Visitors</span>
+            <strong class="kpi-val" id="kpi-unique">0</strong>
+            <span class="kpi-sub" id="kpi-sessions-sub">0 distinct sessions</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Last 24 Hours</span>
+            <strong class="kpi-val" id="kpi-today">0</strong>
+            <span class="kpi-sub" id="kpi-today-sub">visits today</span>
+          </article>
+          <article class="kpi-card kpi-card-alert" id="kpi-unread-card">
+            <span class="kpi-label">Unread Messages</span>
+            <strong class="kpi-val" id="kpi-unread">0</strong>
+            <span class="kpi-sub" id="kpi-msg-total-sub">0 total inbox messages</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Darkness vs Classic</span>
+            <strong class="kpi-val" id="kpi-theme-ratio">—</strong>
+            <span class="kpi-sub" id="kpi-device-sub">Mobile vs Desktop</span>
+          </article>
+          <article class="kpi-card kpi-card-sec">
+            <span class="kpi-label">Blocked /admin Probes</span>
+            <strong class="kpi-val" id="kpi-probes">0</strong>
+            <span class="kpi-sub">unauthorized attempts logged</span>
+          </article>
+        </section>
+
+        <!-- OVERVIEW CHARTS & BREAKDOWN -->
+        <section class="analytics-grid" aria-label="Traffic overview">
+          <div class="panel chart-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">TRAFFIC TELEMETRY</p>
+                <h2>14-Day Visitor Activity</h2>
+              </div>
+              <span class="panel-meta" id="chart-range-label">Last 14 days</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="traffic-chart" height="190"></canvas>
+            </div>
+          </div>
+
+          <div class="panel breakdown-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">AUDIENCE BREAKDOWN</p>
+                <h2>Pages, Devices &amp; Projects</h2>
+              </div>
+            </div>
+            <div class="breakdown-cols">
+              <div>
+                <h3>Top Pages</h3>
+                <ul class="bar-list" id="top-pages-list"></ul>
+              </div>
+              <div>
+                <h3>Devices &amp; Browsers</h3>
+                <ul class="bar-list" id="top-devices-list"></ul>
+              </div>
+              <div>
+                <h3>Top Interactions</h3>
+                <ul class="bar-list" id="top-events-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAIN NAVIGATION TABS -->
+        <nav class="dash-tabs" role="tablist" aria-label="Dashboard sections">
+          <button class="dash-tab is-active" type="button" role="tab" data-dash-tab="messages" aria-selected="true">
+            Inbox Messages <b class="tab-badge" id="tab-badge-msg">0</b>
+          </button>
+          <button class="dash-tab" type="button" role="tab" data-dash-tab="activity" aria-selected="false">
+            Visitor Activity <b class="tab-badge" id="tab-badge-act">0</b>
+          </button>
+          <button class="dash-tab" type="button" role="tab" data-dash-tab="security" aria-selected="false">
+            Blocked /admin Log <b class="tab-badge tab-badge-warn" id="tab-badge-sec">0</b>
+          </button>
+          <button class="dash-tab" type="button" role="tab" data-dash-tab="account" aria-selected="false">
+            Owner Security &amp; Settings
+          </button>
+        </nav>
+
+        <!-- TAB 1: INBOX MESSAGES ("Send a Message") -->
+        <section class="panel tab-panel" id="panel-messages" role="tabpanel">
+          <div class="toolbar">
+            <div class="pill-row" role="group" aria-label="Filter messages">
+              <button class="pill is-active" type="button" data-msg-filter="all">All</button>
+              <button class="pill" type="button" data-msg-filter="unread">Unread</button>
+              <button class="pill" type="button" data-msg-filter="starred">Starred</button>
+              <button class="pill" type="button" data-msg-filter="replied">Replied</button>
+            </div>
+            <input class="search-input" type="search" id="msg-search" placeholder="Search sender, email, subject, message..." />
+          </div>
+          <div class="msg-list" id="msg-list"></div>
+        </section>
+
+        <!-- TAB 2: LIVE VISITOR ACTIVITY FEED -->
+        <section class="panel tab-panel" id="panel-activity" role="tabpanel" hidden>
+          <div class="toolbar">
+            <div class="pill-row" role="group" aria-label="Filter event type">
+              <button class="pill is-active" type="button" data-act-filter="all">All Events</button>
+              <button class="pill" type="button" data-act-filter="pageview">Pageviews</button>
+              <button class="pill" type="button" data-act-filter="project_open">Projects</button>
+              <button class="pill" type="button" data-act-filter="cv_open">CV Opens</button>
+              <button class="pill" type="button" data-act-filter="trade_start">Trade Game</button>
+              <button class="pill" type="button" data-act-filter="message_sent">Messages</button>
+            </div>
+            <div class="toolbar-right">
+              <input class="search-input" type="search" id="act-search" placeholder="Search path, IP, country, device..." />
+              <button class="btn btn-sm" type="button" id="btn-export-csv">Export CSV ↓</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (WIB)</th>
+                  <th>Event</th>
+                  <th>Page &amp; Detail</th>
+                  <th>Theme</th>
+                  <th>Device / Browser</th>
+                  <th>Country &amp; IP</th>
+                  <th>Referrer</th>
+                </tr>
+              </thead>
+              <tbody id="activity-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: SECURITY & BLOCKED /admin INTRUSION LOG -->
+        <section class="panel tab-panel" id="panel-security" role="tabpanel" hidden>
+          <div class="toolbar">
+            <div>
+              <p class="panel-kicker">INTRUSION TELEMETRY</p>
+              <h2 style="margin:0;">Blocked <code>/admin</code> &amp; Unauthorized Login Attempts</h2>
+            </div>
+            <button class="btn btn-sm btn-danger" type="button" id="btn-clear-probes">Clear All Probes</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (WIB)</th>
+                  <th>Attempted Route</th>
+                  <th>Email Tried</th>
+                  <th>Country &amp; IP</th>
+                  <th>Device / Browser</th>
+                  <th>Referrer</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="probes-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: OWNER SECURITY & PASSWORD SETTINGS -->
+        <section class="panel tab-panel" id="panel-account" role="tabpanel" hidden>
+          <div class="settings-grid">
+            <div class="settings-box">
+              <p class="panel-kicker">OWNER CREDENTIALS</p>
+              <h2>Set / Update Owner Password</h2>
+              <p class="muted-note">Once set, you can sign in anytime with <strong>alfanhanifff@gmail.com</strong> + your password (or keep using Email OTP).</p>
+              <form id="set-password-form" class="auth-form" novalidate>
+                <label class="field">
+                  <span>New Password (min. 8 characters)</span>
+                  <input type="password" id="new-pass-1" minlength="8" placeholder="At least 8 characters" required autocomplete="new-password" />
+                </label>
+                <label class="field">
+                  <span>Confirm New Password</span>
+                  <input type="password" id="new-pass-2" minlength="8" placeholder="Repeat new password" required autocomplete="new-password" />
+                </label>
+                <button class="btn btn-primary" type="submit" id="btn-save-pass">Save Owner Password</button>
+                <p class="auth-status" id="pass-status" role="status" aria-live="polite" hidden></p>
+              </form>
+            </div>
+
+            <div class="settings-box">
+              <p class="panel-kicker">PRIVACY &amp; DEFENSES</p>
+              <h2>Security Architecture Status</h2>
+              <ul class="sec-checklist">
+                <li><span class="chk-ok">ACTIVE</span> <strong>PostgreSQL Forced RLS</strong> — Server-verified JWT email lock (<code>alfanhanifff@gmail.com</code>)</li>
+                <li><span class="chk-ok">ACTIVE</span> <strong>Anon Table Privileges Revoked</strong> — Direct PostgREST reads return HTTP 404</li>
+                <li><span class="chk-ok">ACTIVE</span> <strong>/admin &amp; /admin.html Hard Trap</strong> — Permanently returns 403 &amp; logs intruder IP/UA</li>
+                <li><span class="chk-ok">ACTIVE</span> <strong>Rate-Limited Edge Ingest</strong> — Honeypot + max 5 messages/10 min per IP</li>
+              </ul>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="toggle-ignore-self" />
+                <span>Ignore my own visits on this browser (exclude from visitor analytics)</span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
+    <script src="owner-console.js?v=1" defer></script>
+  </body>
+</html>

@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
     <script>(function(){var d=document.documentElement,n=navigator,c=n.connection||{};try{var r=localStorage.getItem('alfan-dark-realm');if(r==='crimson'||r==='mono'||r==='phosphor')d.dataset.realm=r;}catch(x){}var q=new URLSearchParams(location.search);if(q.get('skip')==='1'){d.classList.remove('is-locked');d.dataset.skipGate='1';}var low=(n.hardwareConcurrency&&!(n.hardwareConcurrency>4))||(n.deviceMemory&&!(n.deviceMemory>4))||c.saveData===true||/2g$/.test(c.effectiveType||'');var small=window.matchMedia&&window.matchMedia('(max-width: 860px), (hover: none)').matches;if(low)d.classList.add('low-power');if(low||small)d.classList.add('lite');})();</script>
-    <link rel="stylesheet" href="realm.css?v=9" />
+    <link rel="stylesheet" href="realm.css?v=10" />
   </head>
   <body>
     <a class="skip-link" href="#about">Skip to content</a>
@@ -908,23 +908,54 @@
         </div>
       </section>
 
-      <!-- 06 / SAY HELLO (Matches Classic Contact) -->
+      <!-- 06 / SAY HELLO + SEND A MESSAGE -->
       <section class="section shell reveal" id="contact" aria-labelledby="contact-title">
         <div class="contact-band">
-          <div>
+          <div class="contact-info">
             <p class="sec-label">06 // SAY HELLO</p>
             <h3 id="contact-title">Have a good <em>question?</em></h3>
-            <p>For a project, a collaboration, or a conversation about the space between design and technology — I’d love to hear from you.</p>
-          </div>
-          <div class="contact-right">
-            <a class="cta cta-solid" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com <span>↗</span></a>
-            <div class="btn-row">
-              <a class="cta" href="https://instagram.com/svndarux" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-              <a class="cta" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-              <a class="cta" href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-              <button class="cta" type="button" id="copy-email" data-email="alfanhanifff@gmail.com">Copy email</button>
+            <p>For a project, a collaboration, or a conversation about the space between design and technology — send a direct message right into my dashboard or reach out via email.</p>
+            <div class="contact-right">
+              <a class="cta cta-solid" href="mailto:alfanhanifff@gmail.com">alfanhanifff@gmail.com <span>↗</span></a>
+              <div class="btn-row">
+                <a class="cta" href="https://instagram.com/svndarux" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                <a class="cta" href="https://www.linkedin.com/in/alfan-hanif-dwi-putra/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                <a class="cta" href="https://github.com/ALFANHANIF23115804" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <button class="cta" type="button" id="copy-email" data-email="alfanhanifff@gmail.com">Copy email</button>
+              </div>
             </div>
           </div>
+          <form class="msg-form" data-contact-form data-source-page="Darkness Home (/)" novalidate>
+            <div class="msg-form-head">
+              <span><i class="cv-dot" aria-hidden="true"></i>DIRECT MESSAGE // LIVE INBOX</span>
+              <span>ENCRYPTED TRANSIT</span>
+            </div>
+            <div class="msg-hp" aria-hidden="true">
+              <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+            </div>
+            <div class="msg-grid-2">
+              <label class="msg-field">
+                <span>Your Name *</span>
+                <input type="text" name="sender_name" placeholder="Nama lengkap Anda" required maxlength="120" autocomplete="name" />
+              </label>
+              <label class="msg-field">
+                <span>Email *</span>
+                <input type="email" name="sender_email" placeholder="nama@email.com" required maxlength="160" autocomplete="email" />
+              </label>
+            </div>
+            <label class="msg-field">
+              <span>Subject</span>
+              <input type="text" name="subject" placeholder="Project / Kolaborasi / Pertanyaan" maxlength="180" />
+            </label>
+            <label class="msg-field">
+              <span>Message *</span>
+              <textarea name="message" rows="4" placeholder="Tulis pesan Anda di sini — pesan langsung masuk ke dashboard website Alfan..." required maxlength="4000"></textarea>
+            </label>
+            <div class="msg-foot">
+              <button class="cta cta-solid msg-submit" type="submit">Send a Message <span>→</span></button>
+              <p class="msg-status" data-msg-status role="status" aria-live="polite" hidden></p>
+            </div>
+          </form>
         </div>
       </section>
     </main>
@@ -1033,8 +1064,9 @@
     <a class="to-top" id="to-top" href="#top" aria-label="Back to top">↑</a>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="realm-nav.js?v=2" defer></script>
+    <script src="realm-nav.js?v=3" defer></script>
     <script src="realm-audio.js?v=2" defer></script>
+    <script src="telemetry.js?v=1" defer></script>
     <script src="realm.js?v=10" defer></script>
     <script src="game.js?v=12" defer></script>
   </body>
