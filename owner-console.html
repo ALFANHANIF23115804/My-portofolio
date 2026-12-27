@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="owner-console.css?v=12" />
+    <link rel="stylesheet" href="owner-console.css?v=13" />
   </head>
   <body>
     <!-- ================================================================
@@ -282,7 +282,10 @@
                     <p class="surface-kicker">REALTIME STREAM</p>
                     <h2>Latest Pulse</h2>
                   </div>
-                  <button class="text-link" type="button" data-jump-view="activity">All logs →</button>
+                  <div class="pulse-head-actions">
+                    <button class="text-link" type="button" data-jump-view="activity">All logs →</button>
+                    <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" id="btn-clear-overview-visits" title="Hapus semua data trafik visitor">Clear All</button>
+                  </div>
                 </div>
                 <ul class="pulse-list" id="recent-pulse-list"></ul>
               </article>
@@ -316,11 +319,14 @@
               <div class="inbox-list-pane">
                 <div class="inbox-controls">
                   <input class="input-search" type="search" id="msg-search" placeholder="Cari pengirim, email, topik..." />
-                  <div class="filter-pills" role="group" aria-label="Filter messages">
-                    <button class="fpill is-active" type="button" data-msg-filter="all">All</button>
-                    <button class="fpill" type="button" data-msg-filter="unread">Unread</button>
-                    <button class="fpill" type="button" data-msg-filter="starred">Starred</button>
-                    <button class="fpill" type="button" data-msg-filter="replied">Replied</button>
+                  <div class="inbox-filter-row">
+                    <div class="filter-pills" role="group" aria-label="Filter messages">
+                      <button class="fpill is-active" type="button" data-msg-filter="all">All</button>
+                      <button class="fpill" type="button" data-msg-filter="unread">Unread</button>
+                      <button class="fpill" type="button" data-msg-filter="starred">Starred</button>
+                      <button class="fpill" type="button" data-msg-filter="replied">Replied</button>
+                    </div>
+                    <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" id="btn-clear-inbox" title="Hapus semua pesan di Inbox">Clear All</button>
                   </div>
                 </div>
                 <div class="inbox-threads" id="msg-list"></div>
@@ -384,6 +390,7 @@
                 <div class="toolbar-right">
                   <input class="input-search" type="search" id="act-search" placeholder="Search path, IP, country, browser..." />
                   <button class="btn btn-ghost btn-sm" type="button" id="btn-export-csv">Export CSV ↓</button>
+                  <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" id="btn-clear-visits">Clear All</button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -397,6 +404,7 @@
                       <th>Client</th>
                       <th>Origin &amp; IP</th>
                       <th>Referrer</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody id="activity-tbody"></tbody>
@@ -461,6 +469,7 @@
                         <th>Reason</th>
                         <th>IP &amp; Email</th>
                         <th>Snippet</th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody id="spam-tbody"></tbody>
@@ -584,6 +593,6 @@
     <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
-    <script src="owner-console.js?v=12" defer></script>
+    <script src="owner-console.js?v=13" defer></script>
   </body>
 </html>

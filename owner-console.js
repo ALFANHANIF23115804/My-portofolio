@@ -993,6 +993,14 @@
         renderActivity();
         showToast(`Visitor: ${payload.new.page_path} (${payload.new.country || 'Unknown'})`);
       })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'site_visits' }, (payload) => {
+        const oldId = payload.old?.id;
+        if (!oldId) return;
+        state.visits = state.visits.filter((v) => v.id !== oldId);
+        state.lastDataSig = computeDataSig();
+        renderOverview();
+        renderActivity();
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'contact_messages' }, (payload) => {
         if (!payload.new || state.messages.some((m) => m.id === payload.new.id)) return;
         state.messages.unshift(payload.new);
@@ -1050,6 +1058,25 @@
           }
         }
       })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'message_replies' }, (payload) => {
+        const oldId = payload.old?.id;
+        if (!oldId) return;
+        let touchedMsgId = null;
+        state.repliesByMsg.forEach((arr, mid) => {
+          const next = arr.filter((r) => r.id !== oldId);
+          if (next.length !== arr.length) {
+            state.repliesByMsg.set(mid, next);
+            touchedMsgId = mid;
+          }
+        });
+        if (touchedMsgId !== null) {
+          state.lastDataSig = computeDataSig();
+          renderInboxListOnly();
+          renderInboxInspector();
+          renderLiveChatContacts();
+          if (state.activeChatId === touchedMsgId) renderWaStream(touchedMsgId, false);
+        }
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'admin_probes' }, (payload) => {
         if (!payload.new || state.probes.some((p) => p.id === payload.new.id)) return;
         state.probes.unshift(payload.new);
@@ -1057,6 +1084,14 @@
         renderOverview();
         renderProbes();
         showToast(`Blocked /admin probe from ${payload.new.ip_address || 'unknown'}`);
+      })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'admin_probes' }, (payload) => {
+        const oldId = payload.old?.id;
+        if (!oldId) return;
+        state.probes = state.probes.filter((p) => p.id !== oldId);
+        state.lastDataSig = computeDataSig();
+        renderOverview();
+        renderProbes();
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') setRealtimePill('LIVE', true);
@@ -1283,6 +1318,7 @@
           <span>${esc(v.country || 'Unknown')} · ${esc(v.device_type)} · ${esc(v.browser || '-')}</span>
         </div>
         <span class="pulse-time">${esc(fmtTimeShort(v.created_at))}</span>
+        <button class="pulse-del-btn" type="button" data-del-visit="${v.id}" title="Hapus log ini" aria-label="Hapus log">×</button>
       </li>
     `).join('');
   }
@@ -1656,6 +1692,7 @@
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-note" data-id="${m.id}">${m.owner_note ? 'Note ●' : 'Note'}</button>
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-lock" data-id="${m.id}">${m.is_locked ? 'Unlock' : 'Lock'}</button>
             <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="block-sender" data-id="${m.id}">Block</button>
+            <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="delete" data-id="${m.id}">Del</button>
           </div>
 
           <!-- Mobile Compact Overflow Menu Button -->
@@ -1720,6 +1757,7 @@
         isInitial: true,
       },
       ...replies.map((r) => ({
+        id: r.id,
         role: r.sender_role === 'visitor' ? 'visitor' : 'owner',
         name: r.sender_role === 'visitor' ? (r.sender_name || m.sender_name) : 'Alfan Hanif',
         time: r.created_at,
@@ -1765,6 +1803,7 @@
             <div class="wa-meta">
               <span>${esc(fmtClock(it.time))}</span>
               ${tickHtml}
+              ${!it.isInitial && !it.pending && typeof it.id === 'number' ? `<button class="wa-del-msg" type="button" data-del-reply="${it.id}" data-msg-id="${m.id}" title="Hapus pesan ini" aria-label="Hapus pesan">×</button>` : ''}
             </div>
           </div>
         </article>`;
@@ -1811,7 +1850,7 @@
         .some((x) => String(x || '').toLowerCase().includes(q));
     });
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">No visitor events for this filter yet.</div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">No visitor events for this filter yet.</div></td></tr>';
       return;
     }
     tbody.innerHTML = list.slice(0, 200).map((v) => `
@@ -1823,6 +1862,7 @@
         <td>${esc(v.device_type)} · ${esc(v.os || '-')} / ${esc(v.browser || '-')}<span class="cell-sub">${esc(v.screen_size || '')}</span></td>
         <td><strong>${esc(v.country || 'Unknown')}</strong><span class="cell-sub">${esc(v.ip_address || '-')}</span></td>
         <td>${esc(v.referrer || 'Direct')}<span class="cell-sub">${esc(v.timezone || '')}</span></td>
+        <td><button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-del-visit="${v.id}">Delete</button></td>
       </tr>
     `).join('');
   }
@@ -1871,7 +1911,7 @@
     const spBody = $('#spam-tbody');
     if (spBody) {
       if (!state.spamEvents.length) {
-        spBody.innerHTML = '<tr><td colspan="5"><div class="empty-state">Zero spam attempts intercepted so far. All 6 anti-spam layers are armed and active.</div></td></tr>';
+        spBody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Zero spam attempts intercepted so far. All 6 anti-spam layers are armed and active.</div></td></tr>';
       } else {
         spBody.innerHTML = state.spamEvents.map((s) => `
           <tr>
@@ -1880,6 +1920,7 @@
             <td><span class="tag tag-new">${esc(s.reason)}</span></td>
             <td><strong>${esc(s.ip_address || '-')}</strong>${s.sender_email ? `<span class="cell-sub">${esc(s.sender_email)}</span>` : ''}</td>
             <td>${esc(s.snippet || '—')}</td>
+            <td><button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-del-spam="${s.id}">Delete</button></td>
           </tr>
         `).join('');
       }
@@ -1969,6 +2010,25 @@
       state.emailModeByMsg.set(mId, next);
       syncWaModePill(mId);
       showToast(next ? 'Mode: Live Chat + Notif Email' : 'Mode: Instant WA Chat (tanpa email)');
+      return;
+    }
+
+    // Delete a single chat bubble inside Live Chat
+    const delRepBtn = t.closest('[data-del-reply]');
+    if (delRepBtn) {
+      const repId = Number(delRepBtn.dataset.delReply);
+      const msgId = Number(delRepBtn.dataset.msgId);
+      if (!confirm('Hapus pesan chat ini?')) return;
+      const { error } = await sb.from('message_replies').delete().eq('id', repId);
+      if (error) { showToast(error.message); return; }
+      const list = (state.repliesByMsg.get(msgId) || []).filter((r) => r.id !== repId);
+      state.repliesByMsg.set(msgId, list);
+      state.lastDataSig = computeDataSig();
+      renderInboxListOnly();
+      renderInboxInspector();
+      renderLiveChatContacts();
+      renderWaStream(msgId, false);
+      showToast('Pesan chat dihapus');
       return;
     }
 
@@ -2229,8 +2289,74 @@
     const { error } = await sb.from('spam_events').delete().gt('id', 0);
     if (error) { showToast(error.message); return; }
     state.spamEvents = [];
+    state.lastDataSig = computeDataSig();
     renderKPIs(); renderSpamShield();
     showToast('Spam logs cleared');
+  });
+
+  // Delete single spam event row in 05 Security
+  $('#spam-tbody')?.addEventListener('click', async (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-del-spam]') : null;
+    if (!btn) return;
+    const id = Number(btn.dataset.delSpam);
+    const { error } = await sb.from('spam_events').delete().eq('id', id);
+    if (error) { showToast(error.message); return; }
+    state.spamEvents = state.spamEvents.filter((s) => s.id !== id);
+    state.lastDataSig = computeDataSig();
+    renderKPIs(); renderSpamShield();
+    showToast('Spam log dihapus');
+  });
+
+  // Delete single visitor event (works from BOTH 01 Overview Latest Pulse & 04 Visitors table)
+  async function deleteSingleVisit(id) {
+    const { error } = await sb.from('site_visits').delete().eq('id', id);
+    if (error) { showToast(error.message); return; }
+    state.visits = state.visits.filter((v) => v.id !== id);
+    state.lastDataSig = computeDataSig();
+    renderOverview();
+    renderActivity();
+    showToast('Log visitor dihapus');
+  }
+
+  $('#recent-pulse-list')?.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-del-visit]') : null;
+    if (btn) deleteSingleVisit(Number(btn.dataset.delVisit));
+  });
+  $('#activity-tbody')?.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-del-visit]') : null;
+    if (btn) deleteSingleVisit(Number(btn.dataset.delVisit));
+  });
+
+  // Clear all visitor logs (from 01 Overview OR 04 Visitors)
+  async function clearAllVisits() {
+    if (!state.visits.length || !confirm(`Hapus semua ${state.visits.length} log aktivitas visitor?`)) return;
+    const { error } = await sb.from('site_visits').delete().gt('id', 0);
+    if (error) { showToast(error.message); return; }
+    state.visits = [];
+    state.lastDataSig = computeDataSig();
+    renderOverview();
+    renderActivity();
+    showToast('Semua log visitor berhasil dihapus');
+  }
+  $('#btn-clear-visits')?.addEventListener('click', clearAllVisits);
+  $('#btn-clear-overview-visits')?.addEventListener('click', clearAllVisits);
+
+  // Clear all inbox messages (cascades message_replies via FK)
+  $('#btn-clear-inbox')?.addEventListener('click', async () => {
+    if (!state.messages.length || !confirm(`Hapus semua ${state.messages.length} percakapan Inbox & Live Chat?`)) return;
+    const { error } = await sb.from('contact_messages').delete().gt('id', 0);
+    if (error) { showToast(error.message); return; }
+    state.messages = [];
+    state.repliesByMsg.clear();
+    state.selectedMsgId = null;
+    state.activeChatId = null;
+    $('#wa-app-shell')?.classList.remove('is-mobile-room');
+    state.lastDataSig = computeDataSig();
+    renderOverview();
+    renderInbox();
+    renderLiveChatContacts();
+    renderLiveChatRoom();
+    showToast('Semua pesan Inbox & Live Chat berhasil dihapus');
   });
 
   $('#btn-export-csv')?.addEventListener('click', () => {
