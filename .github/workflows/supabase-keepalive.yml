@@ -1,0 +1,22 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    # Runs every 3 days at 03:17 UTC (10:17 WIB) so the Free-tier Postgres DB never auto-pauses
+    - cron: '17 3 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Supabase Postgres (read-only keepalive)
+        run: |
+          set -euo pipefail
+          RESP=$(curl --fail --silent --show-error --max-time 20 \
+            "https://cyqvzlkavryvhaleptdf.supabase.co/functions/v1/thread?ping=1")
+          echo "Keepalive response: ${RESP}"
+          echo "${RESP}" | grep -q '"alive":true'
