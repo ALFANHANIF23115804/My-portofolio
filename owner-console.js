@@ -1,9 +1,9 @@
 /* ==================================================================
-   ALFAN HANIF — OWNER COMMAND CENTER LOGIC (owner-console.js v4)
-   - Enforces owner-only authentication (Supabase Auth + Postgres RLS)
-   - Live Supabase Realtime feed for visits, messages, replies & /admin probes
-   - Inline Reply Composer with automatic HTML email notification (Resend/Brevo)
-   - WIB-aligned 14-day traffic chart, inbox management & CSV export
+   ALFAN HANIF — OWNER COMMAND CENTER (owner-console.js v5)
+   - Swiss Darkroom Editorial workspace with tactile non-AI animations
+   - Rolling KPI counters, interactive stipple 14-day WIB chart
+   - Split Master-Detail Inbox + Inline Auto-Email Reply (Resend/Brevo)
+   - Live Supabase Realtime feed + strict owner-only JWT/RLS enforcement
    ================================================================== */
 (() => {
   const SUPABASE_URL = 'https://cyqvzlkavryvhaleptdf.supabase.co';
@@ -15,6 +15,8 @@
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 760px)').matches;
 
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     const st = $('#auth-status');
@@ -30,21 +32,99 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
 
+  const VIEW_META = {
+    overview: { crumb: '01 // TELEMETRY & PULSE', title: 'Overview' },
+    messages: { crumb: '02 // DIRECT CONVERSATIONS', title: 'Inbox' },
+    activity: { crumb: '03 // LIVE ACCESS STREAM', title: 'Visitor Activity' },
+    security: { crumb: '04 // INTRUSION DEFENSE', title: 'Security Log' },
+    account: { crumb: '05 // OWNER CREDENTIALS', title: 'Settings' },
+  };
+
   const state = {
+    view: 'overview',
     visits: [],
     messages: [],
     repliesByMsg: new Map(),
     probes: [],
+    selectedMsgId: null,
     msgFilter: 'all',
     msgQuery: '',
     actFilter: 'all',
     actQuery: '',
-    openReplyIds: new Set(),
+    kpiPrev: {},
+    chartDays: [],
+    chartHoverIdx: -1,
     emailEngine: { configured: false, provider: 'none', from: null },
     rtChannel: null,
     bootedUserId: null,
     booting: false,
   };
+
+  /* ---------- Subtle Editorial Dot-Matrix Canvas (Zero Lag, Static on Mobile) ---------- */
+  (() => {
+    const cv = $('#ambient-matrix');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let w = 0, h = 0, base = null, mx = -999, my = -999, raf = 0;
+
+    function buildBase() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      cv.width = w;
+      cv.height = h;
+      base = document.createElement('canvas');
+      base.width = w;
+      base.height = h;
+      const g = base.getContext('2d');
+      g.fillStyle = '#070708';
+      g.fillRect(0, 0, w, h);
+      const step = isTouch ? 28 : 26;
+      g.fillStyle = 'rgba(255, 255, 255, 0.065)';
+      for (let y = step >> 1; y < h; y += step) {
+        for (let x = step >> 1; x < w; x += step) {
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+      ctx.drawImage(base, 0, 0);
+    }
+
+    function drawPointerHalo() {
+      raf = 0;
+      if (!base) return;
+      ctx.drawImage(base, 0, 0);
+      if (mx < 0 || my < 0 || isTouch || reduceMotion) return;
+      const step = 26;
+      const r = 135;
+      const x0 = Math.max(step >> 1, Math.floor((mx - r) / step) * step + (step >> 1));
+      const x1 = Math.min(w, mx + r);
+      const y0 = Math.max(step >> 1, Math.floor((my - r) / step) * step + (step >> 1));
+      const y1 = Math.min(h, my + r);
+      for (let y = y0; y <= y1; y += step) {
+        for (let x = x0; x <= x1; x += step) {
+          const d = Math.hypot(x - mx, y - my);
+          if (d >= r) continue;
+          const a = (1 - d / r) * 0.28;
+          ctx.fillStyle = `rgba(244, 243, 240, ${a.toFixed(3)})`;
+          ctx.fillRect(x - 0.5, y - 0.5, 2, 2);
+        }
+      }
+    }
+
+    buildBase();
+    window.addEventListener('resize', buildBase, { passive: true });
+    if (!isTouch && !reduceMotion) {
+      window.addEventListener('pointermove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        if (!raf) raf = requestAnimationFrame(drawPointerHalo);
+      }, { passive: true });
+      window.addEventListener('pointerleave', () => {
+        mx = -999; my = -999;
+        if (!raf) raf = requestAnimationFrame(drawPointerHalo);
+      });
+    }
+  })();
 
   /* ---------- Utilities ---------- */
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
@@ -59,11 +139,20 @@
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
       }).format(new Date(iso));
-    } catch {
-      return iso || '';
-    }
+    } catch { return iso || ''; }
+  };
+
+  const fmtTimeShort = (iso) => {
+    try {
+      const d = new Date(iso);
+      const now = Date.now();
+      const diff = Math.max(0, Math.floor((now - d.getTime()) / 1000));
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short' }).format(d);
+    } catch { return ''; }
   };
 
   const wibDayFmt = new Intl.DateTimeFormat('en-CA', {
@@ -75,6 +164,42 @@
   const toWibDay = (dateOrIso) => {
     try { return wibDayFmt.format(new Date(dateOrIso)); } catch { return ''; }
   };
+
+  // Live WIB Clock in left rail
+  const clockFmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  function tickClock() {
+    const el = $('#wib-clock');
+    if (el && !document.hidden) el.textContent = `${clockFmt.format(new Date())} WIB`;
+  }
+  setInterval(tickClock, 1000);
+  tickClock();
+
+  // Smooth rolling number transition (natural cubic-out, never bouncy)
+  function rollNumber(id, target) {
+    const el = $(`#${id}`);
+    if (!el) return;
+    const prev = typeof state.kpiPrev[id] === 'number' ? state.kpiPrev[id] : 0;
+    state.kpiPrev[id] = target;
+    if (reduceMotion || prev === target) {
+      el.textContent = String(target);
+      return;
+    }
+    const t0 = performance.now();
+    const dur = 420;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(prev + (target - prev) * eased));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
 
   let toastTimer = 0;
   function showToast(msg) {
@@ -97,7 +222,7 @@
   function setRealtimePill(label, ok) {
     const el = $('#rt-status');
     if (!el) return;
-    el.innerHTML = `<i class="dot ${ok ? 'dot-green' : 'dot-red'}" aria-hidden="true"></i>${esc(label)}`;
+    el.innerHTML = `<i class="status-dot ${ok ? 'dot-emerald' : 'dot-muted'}" aria-hidden="true"></i>${esc(label)}`;
   }
 
   function logUnauthorizedEmail(emailTried) {
@@ -123,10 +248,12 @@
     return data?.session?.access_token || null;
   }
 
-  /* ---------- Auth UI Tabs ---------- */
+  /* ---------- Auth Vault Interactions ---------- */
+  const segWrap = $('.seg-tabs');
   $$('[data-auth-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.authTab;
+      if (segWrap) segWrap.dataset.active = tab;
       $$('[data-auth-tab]').forEach((b) => {
         const on = b === btn;
         b.classList.toggle('is-active', on);
@@ -138,7 +265,6 @@
     });
   });
 
-  // Password login
   $('#login-password-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = ($('#pw-email').value || '').trim().toLowerCase();
@@ -148,23 +274,19 @@
       setAuthStatus('Access Denied — Email bukan akun owner. Percobaan ini dicatat di log keamanan.', 'error');
       return;
     }
-    if (!password) {
-      setAuthStatus('Masukkan password owner Anda.', 'error');
-      return;
-    }
+    if (!password) { setAuthStatus('Masukkan password owner Anda.', 'error'); return; }
     const btn = $('#pw-submit');
     btn.disabled = true;
-    setAuthStatus('Memverifikasi kredensial owner...', 'info');
+    setAuthStatus('Memverifikasi kredensial owner…', 'info');
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     btn.disabled = false;
     if (error || !data?.user) {
-      setAuthStatus(error?.message || 'Login gagal. Periksa kembali email & password owner Anda.', 'error');
+      setAuthStatus(error?.message || 'Login gagal. Periksa kembali email & password Anda.', 'error');
       return;
     }
     await handleVerifiedSession(data.session);
   });
 
-  // Send OTP / Magic Link
   $('#otp-send-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = ($('#otp-email').value || '').trim().toLowerCase();
@@ -175,39 +297,27 @@
     }
     const btn = $('#otp-send-btn');
     btn.disabled = true;
-    setAuthStatus('Mengirim kode verifikasi (OTP) & Magic Link ke email owner...', 'info');
-    const redirectTo = `${location.origin}${location.pathname}`;
+    setAuthStatus('Mengirim kode verifikasi (OTP) ke email owner…', 'info');
     const { error } = await sb.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: redirectTo },
+      options: { emailRedirectTo: `${location.origin}${location.pathname}` },
     });
     btn.disabled = false;
-    if (error) {
-      setAuthStatus(`Gagal mengirim OTP: ${error.message}`, 'error');
-      return;
-    }
+    if (error) { setAuthStatus(`Gagal mengirim OTP: ${error.message}`, 'error'); return; }
     $('#otp-verify-form').hidden = false;
-    setAuthStatus('Kode OTP & Magic Link sudah terkirim ke alfanhanifdwiputra@students.amikom.ac.id. Cek Inbox/Spam lalu masukkan kodenya di bawah.', 'success');
+    setAuthStatus('Kode OTP terkirim ke alfanhanifdwiputra@students.amikom.ac.id. Masukkan kodenya di bawah.', 'success');
     $('#otp-code')?.focus();
   });
 
-  // Verify OTP code
   $('#otp-verify-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = ($('#otp-email').value || OWNER_EMAIL).trim().toLowerCase();
     const token = ($('#otp-code').value || '').trim().replace(/\s+/g, '');
-    if (email !== OWNER_EMAIL) {
-      logUnauthorizedEmail(email);
-      setAuthStatus('Access Denied.', 'error');
-      return;
-    }
-    if (token.length < 6) {
-      setAuthStatus('Masukkan kode verifikasi dari email Anda.', 'error');
-      return;
-    }
+    if (email !== OWNER_EMAIL) { logUnauthorizedEmail(email); setAuthStatus('Access Denied.', 'error'); return; }
+    if (token.length < 6) { setAuthStatus('Masukkan kode verifikasi dari email Anda.', 'error'); return; }
     const btn = $('#otp-verify-btn');
     btn.disabled = true;
-    setAuthStatus('Memverifikasi kode OTP...', 'info');
+    setAuthStatus('Memverifikasi kode OTP…', 'info');
     const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
     btn.disabled = false;
     if (error || !data?.session) {
@@ -217,12 +327,9 @@
     await handleVerifiedSession(data.session);
   });
 
-  /* ---------- Session Verification & Gate Unlock (Single-Boot Guarded) ---------- */
+  /* ---------- Session Verification & Single-Boot Guard ---------- */
   async function handleVerifiedSession(session) {
-    if (!session?.user) {
-      lockConsole();
-      return;
-    }
+    if (!session?.user) { lockConsole(); return; }
     if (state.bootedUserId === session.user.id || state.booting) return;
     state.booting = true;
 
@@ -263,13 +370,58 @@
     state.messages = [];
     state.repliesByMsg.clear();
     state.probes = [];
-    state.openReplyIds.clear();
+    state.selectedMsgId = null;
     $('#dashboard-app').hidden = true;
     $('#auth-gate').hidden = false;
     if (errMsg) setAuthStatus(errMsg, 'error');
   }
 
-  /* ---------- Data Fetching (RLS-Protected Owner Queries) ---------- */
+  /* ---------- Navigation & Mobile Drawer ---------- */
+  function setRailOpen(open) {
+    $('#rail')?.classList.toggle('is-open', open);
+    const scrim = $('#rail-scrim');
+    if (scrim) scrim.hidden = !open;
+  }
+  $('#btn-rail-open')?.addEventListener('click', () => setRailOpen(true));
+  $('#btn-rail-close')?.addEventListener('click', () => setRailOpen(false));
+  $('#rail-scrim')?.addEventListener('click', () => setRailOpen(false));
+
+  function switchView(viewName) {
+    if (!VIEW_META[viewName]) return;
+    state.view = viewName;
+    $$('[data-view]').forEach((b) => {
+      const on = b.dataset.view === viewName;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    Object.keys(VIEW_META).forEach((k) => {
+      const el = $(`#view-${k}`);
+      if (!el) return;
+      el.hidden = k !== viewName;
+      if (k === viewName) {
+        el.classList.remove('is-active');
+        void el.offsetWidth;
+        el.classList.add('is-active');
+      }
+    });
+    $('#stage-crumb').textContent = VIEW_META[viewName].crumb;
+    $('#stage-title').textContent = VIEW_META[viewName].title;
+    setRailOpen(false);
+    if (viewName === 'overview') requestAnimationFrame(() => renderTrafficChart());
+    if (viewName === 'messages' && !state.selectedMsgId && state.messages.length) {
+      state.selectedMsgId = state.messages[0].id;
+      renderInbox();
+    }
+  }
+
+  $$('[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+  $$('[data-jump-view]').forEach((el) => {
+    const go = () => switchView(el.dataset.jumpView);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+
+  /* ---------- Data Fetching ---------- */
   function indexReplies(rows) {
     const map = new Map();
     (rows || []).forEach((r) => {
@@ -288,15 +440,14 @@
     ]);
 
     const err = vRes.error || mRes.error || rRes.error || pRes.error;
-    if (err) {
-      showToast(`Load error: ${err.message}`);
-      return;
-    }
+    if (err) { showToast(`Sync error: ${err.message}`); return; }
 
     state.visits = vRes.data || [];
     state.messages = mRes.data || [];
     indexReplies(rRes.data || []);
     state.probes = pRes.data || [];
+
+    if (!state.selectedMsgId && state.messages.length) state.selectedMsgId = state.messages[0].id;
     renderAll();
   }
 
@@ -304,15 +455,13 @@
     const badge = $('#email-engine-badge');
     const txt = $('#email-engine-text');
     const note = $('#email-setup-note');
+    const pill = $('#header-email-pill');
     try {
       const token = await getAccessToken();
       if (!token) return;
       const res = await fetch(REPLY_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ mode: 'status' }),
       });
       const data = await res.json().catch(() => ({}));
@@ -321,25 +470,19 @@
         provider: data.provider || 'none',
         from: data.from || null,
       };
-      if (badge && txt) {
-        if (state.emailEngine.configured) {
-          badge.className = 'chk-ok';
-          badge.textContent = 'ACTIVE';
-          txt.textContent = `Auto-email aktif via ${String(state.emailEngine.provider).toUpperCase()} (${state.emailEngine.from || 'configured'}). Balasan langsung masuk ke email pengirim.`;
-          if (note) note.hidden = true;
-        } else {
-          badge.className = 'chk-warn';
-          badge.textContent = 'SETUP NEEDED';
-          txt.textContent = 'Balasan tersimpan di database, tetapi BREVO_API_KEY / RESEND_API_KEY belum dipasang untuk pengiriman email otomatis.';
-          if (note) note.hidden = false;
-        }
+      if (state.emailEngine.configured) {
+        if (badge) { badge.className = 'tag tag-ok'; badge.textContent = 'ACTIVE'; }
+        if (txt) txt.textContent = `Auto-email via ${String(state.emailEngine.provider).toUpperCase()} (${state.emailEngine.from || 'hello@alfanhanif.my.id'})`;
+        if (note) note.hidden = true;
+        if (pill) { pill.className = 'email-pill is-active'; pill.textContent = `Auto-Email: ${String(state.emailEngine.provider).toUpperCase()} ✓`; }
+      } else {
+        if (badge) { badge.className = 'tag tag-warn'; badge.textContent = 'SETUP NEEDED'; }
+        if (txt) txt.textContent = 'RESEND_API_KEY belum dipasang di Supabase Edge Function Secrets.';
+        if (note) note.hidden = false;
+        if (pill) { pill.className = 'email-pill is-warn'; pill.textContent = 'Auto-Email: Needs Key'; }
       }
     } catch {
-      if (badge && txt) {
-        badge.className = 'chk-warn';
-        badge.textContent = 'OFFLINE';
-        txt.textContent = 'Could not check reply-message Edge Function status.';
-      }
+      if (pill) { pill.className = 'email-pill is-warn'; pill.textContent = 'Auto-Email: Offline'; }
     }
   }
 
@@ -352,19 +495,17 @@
         if (!payload.new || state.visits.some((v) => v.id === payload.new.id)) return;
         state.visits.unshift(payload.new);
         if (state.visits.length > 500) state.visits.pop();
-        renderKPIs();
-        renderTrafficChart();
-        renderBreakdowns();
+        renderOverview();
         renderActivity();
-        showToast(`New visitor: ${payload.new.page_path} (${payload.new.country || 'Unknown'})`);
+        showToast(`Visitor: ${payload.new.page_path} (${payload.new.country || 'Unknown'})`);
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'contact_messages' }, (payload) => {
         if (!payload.new || state.messages.some((m) => m.id === payload.new.id)) return;
         state.messages.unshift(payload.new);
-        renderKPIs();
-        renderTrafficChart();
-        renderMessages();
-        showToast(`New message from ${payload.new.sender_name}!`);
+        if (!state.selectedMsgId) state.selectedMsgId = payload.new.id;
+        renderOverview();
+        renderInbox();
+        showToast(`New message from ${payload.new.sender_name}`);
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'message_replies' }, (payload) => {
         const rep = payload.new;
@@ -373,34 +514,39 @@
         if (!list.some((x) => x.id === rep.id)) {
           list.push(rep);
           state.repliesByMsg.set(rep.message_id, list);
-          renderMessages();
+          if (state.selectedMsgId === rep.message_id) renderMessageDetail();
         }
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'admin_probes' }, (payload) => {
         if (!payload.new || state.probes.some((p) => p.id === payload.new.id)) return;
         state.probes.unshift(payload.new);
-        renderKPIs();
+        renderOverview();
         renderProbes();
         showToast(`Blocked /admin probe from ${payload.new.ip_address || 'unknown'}`);
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') setRealtimePill('LIVE', true);
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setRealtimePill('RECONNECTING', false);
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setRealtimePill('RETRYING', false);
       });
   }
 
-  /* ---------- Rendering ---------- */
+  /* ---------- Render All ---------- */
   function renderAll() {
-    renderKPIs();
-    renderTrafficChart();
-    renderBreakdowns();
-    renderMessages();
+    renderOverview();
+    renderInbox();
     renderActivity();
     renderProbes();
   }
 
+  function renderOverview() {
+    renderKPIs();
+    renderTrafficChart();
+    renderRecentPulse();
+    renderBreakdowns();
+  }
+
   function renderKPIs() {
-    const pageviews = state.visits.filter((v) => v.event_type === 'pageview');
+    const pageviews = state.visits.filter((v) => v.event_type === 'pageview').length;
     const uniqueVisitors = new Set(state.visits.map((v) => v.visitor_hash)).size;
     const uniqueSessions = new Set(state.visits.map((v) => v.session_id)).size;
     const dayAgo = Date.now() - 86_400_000;
@@ -415,29 +561,36 @@
     const mobCnt = state.visits.filter((v) => v.device_type === 'mobile').length;
     const deskCnt = state.visits.filter((v) => v.device_type === 'desktop').length;
 
-    $('#kpi-visits').textContent = String(pageviews.length);
-    $('#kpi-events-sub').textContent = `${state.visits.length} total tracked events`;
-    $('#kpi-unique').textContent = String(uniqueVisitors);
-    $('#kpi-sessions-sub').textContent = `${uniqueSessions} distinct sessions`;
-    $('#kpi-today').textContent = String(todayCount);
-    $('#kpi-unread').textContent = String(unread);
-    $('#kpi-unread-card').classList.toggle('has-unread', unread > 0);
-    $('#kpi-msg-total-sub').textContent = `${state.messages.length} total inbox messages`;
-    $('#kpi-theme-ratio').textContent = totalTheme ? `${darkPct}% / ${100 - darkPct}%` : '—';
-    $('#kpi-device-sub').textContent = `${mobCnt} mobile · ${deskCnt} desktop`;
-    $('#kpi-probes').textContent = String(state.probes.length);
+    rollNumber('kpi-visits', pageviews);
+    rollNumber('kpi-unique', uniqueVisitors);
+    rollNumber('kpi-today', todayCount);
+    rollNumber('kpi-unread', unread);
+    rollNumber('kpi-probes', state.probes.length);
 
-    $('#tab-badge-msg').textContent = unread > 0 ? `${unread} new` : String(state.messages.length);
-    $('#tab-badge-act').textContent = String(state.visits.length);
-    $('#tab-badge-sec').textContent = String(state.probes.length);
+    $('#kpi-events-sub').textContent = `${state.visits.length} tracked events`;
+    $('#kpi-sessions-sub').textContent = `${uniqueSessions} sessions`;
+    $('#kpi-theme-sub').textContent = totalTheme ? `${darkPct}% Darkness · ${100 - darkPct}% Classic` : 'No theme data yet';
+    $('#kpi-msg-total-sub').textContent = `${state.messages.length} total messages`;
+    $('#kpi-device-sub').textContent = `${mobCnt} mobile · ${deskCnt} desktop`;
+    $('#kpi-unread-card').classList.toggle('has-unread', unread > 0);
+
+    const msgBadge = $('#nav-badge-msg');
+    if (msgBadge) {
+      msgBadge.textContent = unread > 0 ? String(unread) : String(state.messages.length);
+      msgBadge.classList.toggle('has-alert', unread > 0);
+    }
+    $('#nav-badge-act').textContent = String(state.visits.length);
+    $('#nav-badge-sec').textContent = String(state.probes.length);
   }
 
+  /* ---------- Interactive Stipple Editorial 14-Day WIB Chart ---------- */
   function renderTrafficChart() {
     const canvas = $('#traffic-chart');
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const W = Math.max(300, Math.round(rect.width || 620));
-    const H = 195;
+    if (!rect.width) return;
+    const W = Math.round(rect.width);
+    const H = 220;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
@@ -445,7 +598,6 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // Exact 14-day WIB (Asia/Jakarta) buckets
     const days = [];
     const now = Date.now();
     for (let i = 13; i >= 0; i--) {
@@ -453,91 +605,153 @@
       const key = toWibDay(ts);
       const parts = key.split('-');
       const label = parts.length === 3 ? `${parts[2]}/${parts[1]}` : key;
-      days.push({ key, label, visits: 0, msgs: 0 });
+      days.push({ key, label, visits: 0, msgs: 0, cx: 0 });
     }
     const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
-    state.visits.forEach((v) => {
-      const k = toWibDay(v.created_at);
-      if (byKey[k]) byKey[k].visits += 1;
-    });
-    state.messages.forEach((m) => {
-      const k = toWibDay(m.created_at);
-      if (byKey[k]) byKey[k].msgs += 1;
-    });
+    state.visits.forEach((v) => { const k = toWibDay(v.created_at); if (byKey[k]) byKey[k].visits += 1; });
+    state.messages.forEach((m) => { const k = toWibDay(m.created_at); if (byKey[k]) byKey[k].msgs += 1; });
 
     const maxV = Math.max(4, ...days.map((d) => d.visits));
-    const padL = 32;
-    const padR = 12;
-    const padT = 16;
-    const padB = 28;
+    const padL = 34, padR = 14, padT = 22, padB = 30;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
+    const slot = plotW / days.length;
+    const barW = Math.max(8, Math.min(26, slot * 0.56));
 
-    ctx.strokeStyle = 'rgba(242, 242, 242, 0.08)';
+    // Hairline horizontal guides
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.lineWidth = 1;
     ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#6e6a7a';
+    ctx.fillStyle = '#62606e';
     for (let g = 0; g <= 4; g++) {
-      const y = padT + (plotH * g) / 4;
+      const y = Math.round(padT + (plotH * g) / 4) + 0.5;
       ctx.beginPath();
-      ctx.moveTo(padL, Math.round(y) + 0.5);
-      ctx.lineTo(W - padR, Math.round(y) + 0.5);
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
       ctx.stroke();
-      const val = Math.round(maxV * (1 - g / 4));
-      ctx.fillText(String(val), 2, y + 3);
+      ctx.fillText(String(Math.round(maxV * (1 - g / 4))), 2, y + 3);
     }
 
-    const slot = plotW / days.length;
-    const barW = Math.max(6, Math.min(24, slot * 0.54));
-
+    // Stippled monochrome bars with crisp top cap + ember message marker
     days.forEach((d, idx) => {
       const cx = padL + slot * idx + slot * 0.5;
-      const bh = (d.visits / maxV) * plotH;
+      d.cx = cx;
+      const isHover = state.chartHoverIdx === idx;
+      const bh = d.visits > 0 ? Math.max(5, (d.visits / maxV) * plotH) : 2;
       const x = Math.round(cx - barW * 0.5);
       const y = Math.round(padT + plotH - bh);
 
-      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      grad.addColorStop(0, '#e11d48');
-      grad.addColorStop(1, 'rgba(59, 130, 246, 0.35)');
-      ctx.fillStyle = d.visits > 0 ? grad : 'rgba(255,255,255,0.06)';
-      ctx.fillRect(x, y, barW, Math.max(2, bh));
+      if (isHover) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.fillRect(Math.round(padL + slot * idx), padT, Math.round(slot), plotH);
+      }
+
+      if (d.visits > 0) {
+        // Subtle editorial fill + micro-stipple texture matching Darkness aesthetic
+        ctx.fillStyle = isHover ? 'rgba(244, 243, 240, 0.28)' : 'rgba(244, 243, 240, 0.14)';
+        ctx.fillRect(x, y, Math.round(barW), Math.round(bh));
+
+        ctx.fillStyle = isHover ? '#ffffff' : 'rgba(244, 243, 240, 0.72)';
+        for (let py = y + 3; py < padT + plotH - 1; py += 4) {
+          for (let px = x + 2; px < x + barW - 2; px += 4) {
+            if (((px * 7 + py * 13) & 3) !== 0) ctx.fillRect(px, py, 1.4, 1.4);
+          }
+        }
+        // Crisp 2px top ruler cap
+        ctx.fillStyle = isHover ? '#e11d48' : '#f4f3f0';
+        ctx.fillRect(x, y, Math.round(barW), 2);
+      } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(x, padT + plotH - 2, Math.round(barW), 2);
+      }
 
       if (d.msgs > 0) {
-        ctx.fillStyle = '#22c55e';
+        ctx.fillStyle = '#e11d48';
         ctx.beginPath();
-        ctx.arc(cx, Math.max(padT + 4, y - 6), 3.5, 0, Math.PI * 2);
+        ctx.arc(cx, Math.max(padT + 5, y - 7), 3.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
       if (idx % 2 === 0 || idx === days.length - 1) {
-        ctx.fillStyle = '#8b8798';
+        ctx.fillStyle = isHover ? '#f4f3f0' : '#73717f';
         ctx.textAlign = 'center';
-        ctx.fillText(d.label, cx, H - 8);
+        ctx.fillText(d.label, cx, H - 9);
       }
     });
     ctx.textAlign = 'left';
+    state.chartDays = days;
   }
 
-  function renderBarList(el, mapObj) {
+  // Chart interactive hover crosshair + tooltip
+  const chartCanvas = $('#traffic-chart');
+  const chartTip = $('#chart-tip');
+  if (chartCanvas && chartTip) {
+    chartCanvas.addEventListener('pointermove', (e) => {
+      if (!state.chartDays.length) return;
+      const r = chartCanvas.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      let best = -1, bestDist = 9999;
+      state.chartDays.forEach((d, i) => {
+        const dist = Math.abs(d.cx - x);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      });
+      if (best !== state.chartHoverIdx) {
+        state.chartHoverIdx = best;
+        renderTrafficChart();
+      }
+      const d = state.chartDays[best];
+      if (d) {
+        chartTip.hidden = false;
+        chartTip.innerHTML = `<strong>${esc(d.key)}</strong><br/>${d.visits} events · ${d.msgs} msg`;
+        const clampedX = Math.max(66, Math.min(r.width - 66, d.cx));
+        chartTip.style.left = `${clampedX}px`;
+      }
+    }, { passive: true });
+    chartCanvas.addEventListener('pointerleave', () => {
+      state.chartHoverIdx = -1;
+      chartTip.hidden = true;
+      renderTrafficChart();
+    });
+  }
+
+  function renderRecentPulse() {
+    const ul = $('#recent-pulse-list');
+    if (!ul) return;
+    const items = state.visits.slice(0, 7);
+    if (!items.length) {
+      ul.innerHTML = '<li class="empty-state">Waiting for live visitors on alfanhanif.my.id…</li>';
+      return;
+    }
+    ul.innerHTML = items.map((v) => `
+      <li class="pulse-item">
+        <span class="tag ${v.event_type === 'message_sent' ? 'tag-ok' : (v.event_type === 'pageview' ? 'tag-info' : '')}">${esc(v.event_type.replace('_', ' '))}</span>
+        <div class="pulse-main">
+          <strong>${esc(v.event_detail || v.page_path)}</strong>
+          <span>${esc(v.country || 'Unknown')} · ${esc(v.device_type)} · ${esc(v.browser || '-')}</span>
+        </div>
+        <span class="pulse-time">${esc(fmtTimeShort(v.created_at))}</span>
+      </li>
+    `).join('');
+  }
+
+  function renderMeterList(el, mapObj) {
     if (!el) return;
     const rows = Object.entries(mapObj).sort((a, b) => b[1] - a[1]).slice(0, 5);
     if (!rows.length) {
-      el.innerHTML = '<li><span class="bar-name" style="color:var(--dim)">No data yet</span></li>';
+      el.innerHTML = '<li><span class="meter-name" style="color:var(--dim)">No data yet</span></li>';
       return;
     }
     const max = rows[0][1] || 1;
     el.innerHTML = rows.map(([name, cnt]) => `
       <li>
-        <div class="bar-row"><span class="bar-name" title="${esc(name)}">${esc(name)}</span><span class="bar-cnt">${cnt}</span></div>
-        <div class="bar-track"><i style="width:${Math.max(6, Math.round((cnt / max) * 100))}%"></i></div>
+        <div class="meter-row"><span class="meter-name" title="${esc(name)}">${esc(name)}</span><span class="meter-val">${cnt}</span></div>
+        <div class="meter-bar"><i style="width:${Math.max(5, Math.round((cnt / max) * 100))}%"></i></div>
       </li>
     `).join('');
   }
 
   function renderBreakdowns() {
-    const pages = {};
-    const devices = {};
-    const interactions = {};
+    const pages = {}, devices = {}, interactions = {};
     state.visits.forEach((v) => {
       if (v.event_type === 'pageview') pages[v.page_path || '/'] = (pages[v.page_path || '/'] || 0) + 1;
       const dev = `${v.device_type || 'desktop'} · ${v.browser || 'Other'}`;
@@ -547,40 +761,15 @@
         interactions[lbl] = (interactions[lbl] || 0) + 1;
       }
     });
-    renderBarList($('#top-pages-list'), pages);
-    renderBarList($('#top-devices-list'), devices);
-    renderBarList($('#top-events-list'), interactions);
+    renderMeterList($('#top-pages-list'), pages);
+    renderMeterList($('#top-devices-list'), devices);
+    renderMeterList($('#top-events-list'), interactions);
   }
 
-  function renderRepliesHtml(messageId) {
-    const replies = state.repliesByMsg.get(messageId) || [];
-    if (!replies.length) return '';
-    return `
-      <div class="msg-reply-thread">
-        <div class="reply-thread-title">Reply History (${replies.length})</div>
-        ${replies.map((r) => {
-          const badgeLabel = r.delivery_status === 'sent'
-            ? `EMAIL SENT ✓ (${(r.provider || 'email').toUpperCase()})`
-            : (r.delivery_status === 'saved_only' ? 'SAVED ONLY · ADD EMAIL KEY' : 'EMAIL FAILED');
-          return `
-            <div class="reply-bubble">
-              <div class="reply-bubble-head">
-                <span><strong>${esc(r.subject)}</strong> · ${esc(fmtTime(r.created_at))}</span>
-                <span class="delivery-pill delivery-${esc(r.delivery_status)}" title="${esc(r.delivery_error || '')}">${esc(badgeLabel)}</span>
-              </div>
-              <p class="reply-bubble-body">${esc(r.reply_body)}</p>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-  }
-
-  function renderMessages() {
-    const box = $('#msg-list');
-    if (!box) return;
+  /* ---------- Split Master-Detail Inbox ---------- */
+  function getFilteredMessages() {
     const q = state.msgQuery.toLowerCase();
-    const list = state.messages.filter((m) => {
+    return state.messages.filter((m) => {
       if (state.msgFilter === 'unread' && m.is_read) return false;
       if (state.msgFilter === 'starred' && !m.is_starred) return false;
       if (state.msgFilter === 'replied' && m.status !== 'replied') return false;
@@ -588,65 +777,138 @@
       return [m.sender_name, m.sender_email, m.subject, m.message, m.source_page, m.country]
         .some((x) => String(x || '').toLowerCase().includes(q));
     });
+  }
+
+  function renderInbox() {
+    const listBox = $('#msg-list');
+    if (!listBox) return;
+    const list = getFilteredMessages();
 
     if (!list.length) {
-      box.innerHTML = '<div class="empty-state">No messages match this filter yet. Messages sent via "Send a Message" on alfanhanif.my.id appear here live.</div>';
+      listBox.innerHTML = '<div class="empty-state">No messages match this filter.</div>';
+      renderMessageDetail();
       return;
     }
 
-    box.innerHTML = list.map((m) => {
-      const defSubject = `Re: ${m.subject || 'Portfolio Inquiry'}`;
-      const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.sender_email)}&su=${encodeURIComponent(defSubject)}`;
-      const isOpen = state.openReplyIds.has(m.id);
+    if (!list.some((m) => m.id === state.selectedMsgId)) {
+      state.selectedMsgId = list[0].id;
+    }
+
+    listBox.innerHTML = list.map((m) => {
+      const sel = m.id === state.selectedMsgId;
+      const repCount = (state.repliesByMsg.get(m.id) || []).length;
       return `
-        <article class="msg-item ${m.is_read ? '' : 'is-unread'}" data-msg-id="${m.id}">
-          <div class="msg-item-head">
-            <div class="msg-sender">
+        <button class="thread-row ${m.is_read ? '' : 'is-unread'} ${sel ? 'is-selected' : ''}" type="button" data-select-msg="${m.id}">
+          <div class="thread-top">
+            <span class="thread-sender">${m.is_starred ? '★ ' : ''}${esc(m.sender_name)}</span>
+            <span class="thread-time">${esc(fmtTimeShort(m.created_at))}</span>
+          </div>
+          <span class="thread-subject">${esc(m.subject || 'Portfolio Inquiry')}</span>
+          <span class="thread-snippet">${esc(m.message)}</span>
+          <div class="thread-tags">
+            ${!m.is_read ? '<span class="tag tag-new">Unread</span>' : ''}
+            ${m.status === 'replied' ? `<span class="tag tag-ok">Replied${repCount ? ` (${repCount})` : ''}</span>` : ''}
+            <span class="tag">${esc(m.country || 'ID')}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    renderMessageDetail();
+  }
+
+  function renderMessageDetail() {
+    const pane = $('#msg-detail-pane');
+    if (!pane) return;
+    const m = state.messages.find((x) => x.id === state.selectedMsgId);
+    if (!m) {
+      pane.innerHTML = `
+        <div class="empty-detail">
+          <span class="empty-glyph" aria-hidden="true">✉</span>
+          <h3>No conversation selected</h3>
+          <p>Messages submitted via "Send a Message" on alfanhanif.my.id appear here live.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const replies = state.repliesByMsg.get(m.id) || [];
+    const defSubject = `Re: ${m.subject || 'Portfolio Inquiry'}`;
+    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.sender_email)}&su=${encodeURIComponent(defSubject)}`;
+
+    pane.innerHTML = `
+      <div class="detail-wrap">
+        <header class="detail-head">
+          <div>
+            <h2>${esc(m.subject || 'Portfolio Inquiry')}</h2>
+            <div class="detail-sender-line">
               <strong>${esc(m.sender_name)}</strong>
               <a href="${gmailHref}" target="_blank" rel="noopener">${esc(m.sender_email)}</a>
-              <span class="status-chip ${m.status === 'replied' ? 'is-replied' : (!m.is_read ? 'is-new' : '')}">${esc(!m.is_read ? 'UNREAD' : m.status.toUpperCase())}</span>
+              <span class="tag ${m.status === 'replied' ? 'tag-ok' : (!m.is_read ? 'tag-new' : '')}">${esc(!m.is_read ? 'UNREAD' : m.status.toUpperCase())}</span>
             </div>
-            <div class="msg-meta">
-              <span>${esc(fmtTime(m.created_at))}</span>
+            <div class="detail-meta">
+              <span>${esc(fmtTime(m.created_at))} WIB</span>
               <span>${esc(m.source_page || '/')}</span>
               <span>${esc(m.country || 'Unknown')} · ${esc(m.ip_address || '-')}</span>
             </div>
           </div>
-          <h3 class="msg-subject">${esc(m.subject || 'Portfolio Inquiry')}</h3>
-          <p class="msg-body">${esc(m.message)}</p>
-
-          ${renderRepliesHtml(m.id)}
-
-          <div class="msg-actions">
-            <button class="btn btn-sm btn-primary" type="button" data-msg-act="toggle-reply" data-id="${m.id}">${isOpen ? 'Close Reply ×' : 'Reply & Notify Email ✉'}</button>
-            <button class="btn btn-sm" type="button" data-msg-act="toggle-read" data-id="${m.id}">${m.is_read ? 'Mark Unread' : 'Mark Read ✓'}</button>
-            <button class="btn btn-sm" type="button" data-msg-act="toggle-star" data-id="${m.id}">${m.is_starred ? '★ Starred' : '☆ Star'}</button>
-            <a class="btn btn-sm" href="${gmailHref}" target="_blank" rel="noopener">Gmail Web ↗</a>
-            <button class="btn btn-sm btn-danger" type="button" data-msg-act="delete" data-id="${m.id}">Delete</button>
-            <div class="msg-note-row">
-              <input type="text" placeholder="Private owner note..." value="${esc(m.owner_note || '')}" data-note-input="${m.id}" />
-              <button class="btn btn-sm" type="button" data-msg-act="save-note" data-id="${m.id}">Save Note</button>
-            </div>
+          <div class="detail-toolbar">
+            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-read" data-id="${m.id}">${m.is_read ? 'Mark Unread' : 'Mark Read ✓'}</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-star" data-id="${m.id}">${m.is_starred ? '★ Starred' : '☆ Star'}</button>
+            <a class="btn btn-ghost btn-sm" href="${gmailHref}" target="_blank" rel="noopener">Gmail ↗</a>
+            <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="delete" data-id="${m.id}">Delete</button>
           </div>
+        </header>
 
-          <form class="reply-composer" data-reply-form="${m.id}" ${isOpen ? '' : 'hidden'} novalidate>
-            <div class="reply-composer-head">
-              <span>DIRECT EMAIL REPLY → ${esc(m.sender_name)} &lt;${esc(m.sender_email)}&gt;</span>
-              <span>AUTO-NOTIF TO SENDER INBOX</span>
-            </div>
-            <input type="text" name="subject" value="${esc(defSubject)}" maxlength="200" placeholder="Email subject" required />
-            <textarea name="reply_body" rows="4" maxlength="5000" placeholder="Tulis balasan Anda untuk ${esc(m.sender_name)} — akan langsung dikirim sebagai notifikasi email ke ${esc(m.sender_email)}..." required></textarea>
-            <div class="reply-composer-foot">
-              <button class="btn btn-sm btn-accent" type="submit">Send Reply &amp; Email Now →</button>
-              <a class="btn btn-sm" href="${gmailHref}" target="_blank" rel="noopener" data-gmail-fallback="${m.id}" hidden>Send via Gmail Web ↗</a>
-              <p class="reply-status" data-reply-status="${m.id}" role="status" aria-live="polite" hidden></p>
-            </div>
-          </form>
-        </article>
-      `;
-    }).join('');
+        <div class="msg-original-box">${esc(m.message)}</div>
+
+        ${replies.length ? `
+          <div class="reply-thread">
+            <span class="reply-thread-lbl">Sent Replies (${replies.length})</span>
+            ${replies.map((r) => {
+              const tagCls = r.delivery_status === 'sent' ? 'tag-ok' : (r.delivery_status === 'saved_only' ? 'tag-warn' : 'tag-new');
+              const tagTxt = r.delivery_status === 'sent'
+                ? `EMAIL SENT ✓ (${(r.provider || 'resend').toUpperCase()})`
+                : (r.delivery_status === 'saved_only' ? 'SAVED ONLY · NEEDS API KEY' : 'DELIVERY FAILED');
+              return `
+                <article class="reply-bubble">
+                  <div class="reply-bubble-head">
+                    <span><strong>${esc(r.subject)}</strong> · ${esc(fmtTime(r.created_at))} WIB</span>
+                    <span class="tag ${tagCls}" title="${esc(r.delivery_error || '')}">${esc(tagTxt)}</span>
+                  </div>
+                  <p class="reply-bubble-body">${esc(r.reply_body)}</p>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        <form class="reply-box" data-reply-form="${m.id}" novalidate>
+          <div class="reply-box-head">
+            <span>REPLY TO ${esc(m.sender_name)} &lt;${esc(m.sender_email)}&gt;</span>
+            <span>FROM HELLO@ALFANHANIF.MY.ID</span>
+          </div>
+          <input type="text" name="subject" value="${esc(defSubject)}" maxlength="200" placeholder="Subject" required />
+          <textarea name="reply_body" rows="4" maxlength="5000" placeholder="Tulis balasan Anda — notifikasi email langsung masuk ke inbox ${esc(m.sender_email)}..." required></textarea>
+          <div class="reply-box-foot">
+            <button class="btn btn-solid btn-sm" type="submit">
+              <span>Send Reply &amp; Email</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+            <a class="btn btn-ghost btn-sm" href="${gmailHref}" target="_blank" rel="noopener" data-gmail-fallback="${m.id}" hidden>Open Gmail ↗</a>
+            <p class="inline-status" style="margin:0;" data-reply-status="${m.id}" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+
+        <div class="note-bar">
+          <input type="text" placeholder="Private owner note (only visible to you)…" value="${esc(m.owner_note || '')}" data-note-input="${m.id}" />
+          <button class="btn btn-ghost btn-sm" type="button" data-msg-act="save-note" data-id="${m.id}">Save Note</button>
+        </div>
+      </div>
+    `;
   }
 
+  /* ---------- Tables ---------- */
   function renderActivity() {
     const tbody = $('#activity-tbody');
     if (!tbody) return;
@@ -657,16 +919,14 @@
       return [v.page_path, v.event_detail, v.ip_address, v.country, v.browser, v.os, v.referrer, v.session_id]
         .some((x) => String(x || '').toLowerCase().includes(q));
     });
-
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">No visitor events recorded for this filter yet.</div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">No visitor events for this filter yet.</div></td></tr>';
       return;
     }
-
     tbody.innerHTML = list.slice(0, 200).map((v) => `
       <tr>
         <td>${esc(fmtTime(v.created_at))}<span class="cell-sub">SID: ${esc((v.session_id || '').slice(0, 10))}</span></td>
-        <td><span class="ev-badge ev-${esc(v.event_type)}">${esc(v.event_type)}</span></td>
+        <td><span class="tag ${v.event_type === 'message_sent' ? 'tag-ok' : (v.event_type === 'pageview' ? 'tag-info' : '')}">${esc(v.event_type)}</span></td>
         <td><strong>${esc(v.page_path)}</strong>${v.event_detail ? `<span class="cell-sub">${esc(v.event_detail)}</span>` : ''}</td>
         <td>${esc(v.theme)}</td>
         <td>${esc(v.device_type)} · ${esc(v.os || '-')} / ${esc(v.browser || '-')}<span class="cell-sub">${esc(v.screen_size || '')}</span></td>
@@ -680,54 +940,45 @@
     const tbody = $('#probes-tbody');
     if (!tbody) return;
     if (!state.probes.length) {
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">Zero unauthorized /admin attempts logged so far. Anyone visiting alfanhanif.my.id/admin will be blocked and recorded here.</div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">Zero unauthorized /admin probes logged. Anyone probing alfanhanif.my.id/admin is blocked 403 and recorded here.</div></td></tr>';
       return;
     }
     tbody.innerHTML = state.probes.map((p) => `
       <tr>
         <td>${esc(fmtTime(p.created_at))}</td>
-        <td><span class="ev-badge ev-probe">${esc(p.attempted_path)}</span></td>
+        <td><span class="tag tag-new">${esc(p.attempted_path)}</span></td>
         <td>${esc(p.attempted_email || '—')}</td>
         <td><strong>${esc(p.country || 'Unknown')}</strong><span class="cell-sub">${esc(p.ip_address || '-')}</span></td>
         <td>${esc(p.device_type || '-')} · ${esc(p.os || '-')} / ${esc(p.browser || '-')}</td>
         <td>${esc(p.referrer || 'Direct')}</td>
-        <td><button class="btn btn-sm btn-danger" type="button" data-del-probe="${p.id}">Delete</button></td>
+        <td><button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-del-probe="${p.id}">Delete</button></td>
       </tr>
     `).join('');
   }
 
-  /* ---------- Interactive Controls ---------- */
-  $$('[data-dash-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.dashTab;
-      $$('[data-dash-tab]').forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-selected', String(on));
-      });
-      ['messages', 'activity', 'security', 'account'].forEach((k) => {
-        const p = $(`#panel-${k}`);
-        if (p) p.hidden = k !== tab;
-      });
-    });
-  });
-
+  /* ---------- Interactive Event Handlers ---------- */
   $$('[data-msg-filter]').forEach((btn) => btn.addEventListener('click', () => {
     state.msgFilter = btn.dataset.msgFilter;
     $$('[data-msg-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
-    renderMessages();
+    renderInbox();
   }));
-  $('#msg-search')?.addEventListener('input', (e) => { state.msgQuery = e.target.value || ''; renderMessages(); });
+  $('#msg-search')?.addEventListener('input', (e) => { state.msgQuery = e.target.value || ''; renderInbox(); });
 
-  $$('[data-act-filter]').forEach((btn) => btn.addEventListener('click', () => {
-    state.actFilter = btn.dataset.actFilter;
-    $$('[data-act-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
-    renderActivity();
-  }));
-  $('#act-search')?.addEventListener('input', (e) => { state.actQuery = e.target.value || ''; renderActivity(); });
-
-  // Message actions (toggle reply composer, read/unread, star, save note, delete)
   $('#msg-list')?.addEventListener('click', async (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-select-msg]') : null;
+    if (!btn) return;
+    const id = Number(btn.dataset.selectMsg);
+    state.selectedMsgId = id;
+    const msg = state.messages.find((m) => m.id === id);
+    if (msg && !msg.is_read) {
+      msg.is_read = true;
+      if (msg.status === 'new') msg.status = 'read';
+      sb.from('contact_messages').update({ is_read: true, status: msg.status }).eq('id', id).then(() => renderKPIs());
+    }
+    renderInbox();
+  });
+
+  $('#msg-detail-pane')?.addEventListener('click', async (e) => {
     const el = e.target instanceof Element ? e.target.closest('[data-msg-act]') : null;
     if (!el) return;
     const id = Number(el.dataset.id);
@@ -735,52 +986,41 @@
     const msg = state.messages.find((m) => m.id === id);
     if (!msg) return;
 
-    if (act === 'toggle-reply') {
-      if (state.openReplyIds.has(id)) state.openReplyIds.delete(id);
-      else state.openReplyIds.add(id);
-      renderMessages();
-      if (state.openReplyIds.has(id)) {
-        const ta = $(`[data-reply-form="${id}"] textarea`);
-        ta?.focus();
-      }
-      return;
-    }
-
     if (act === 'toggle-read') {
       const nextRead = !msg.is_read;
       const nextStatus = nextRead ? (msg.status === 'new' ? 'read' : msg.status) : 'new';
       const { error } = await sb.from('contact_messages').update({ is_read: nextRead, status: nextStatus }).eq('id', id);
       if (error) { showToast(error.message); return; }
       msg.is_read = nextRead; msg.status = nextStatus;
-      renderKPIs(); renderMessages();
-      showToast(nextRead ? 'Marked as read.' : 'Marked as unread.');
+      renderKPIs(); renderInbox();
+      showToast(nextRead ? 'Marked as read' : 'Marked as unread');
     } else if (act === 'toggle-star') {
       const nextStar = !msg.is_starred;
       const { error } = await sb.from('contact_messages').update({ is_starred: nextStar }).eq('id', id);
       if (error) { showToast(error.message); return; }
       msg.is_starred = nextStar;
-      renderMessages();
+      renderInbox();
     } else if (act === 'save-note') {
       const inp = $(`[data-note-input="${id}"]`);
       const note = inp ? inp.value.trim() : '';
       const { error } = await sb.from('contact_messages').update({ owner_note: note || null }).eq('id', id);
       if (error) { showToast(error.message); return; }
       msg.owner_note = note || null;
-      showToast('Private note saved.');
+      showToast('Private note saved');
     } else if (act === 'delete') {
       if (!confirm(`Delete message from ${msg.sender_name}?`)) return;
       const { error } = await sb.from('contact_messages').delete().eq('id', id);
       if (error) { showToast(error.message); return; }
       state.messages = state.messages.filter((m) => m.id !== id);
       state.repliesByMsg.delete(id);
-      state.openReplyIds.delete(id);
-      renderKPIs(); renderMessages();
-      showToast('Message deleted.');
+      state.selectedMsgId = state.messages[0]?.id || null;
+      renderOverview(); renderInbox();
+      showToast('Message deleted');
     }
   });
 
-  // Inline Reply Form Submit -> Owner-verified reply-message Edge Function (auto email notif!)
-  $('#msg-list')?.addEventListener('submit', async (e) => {
+  // Inline Reply Form Submit -> Owner-verified reply-message Edge Function
+  $('#msg-detail-pane')?.addEventListener('submit', async (e) => {
     const form = e.target instanceof HTMLFormElement && e.target.matches('[data-reply-form]') ? e.target : null;
     if (!form) return;
     e.preventDefault();
@@ -795,41 +1035,22 @@
     const submitBtn = form.querySelector('[type="submit"]');
     const st = $(`[data-reply-status="${id}"]`);
     const gmLink = $(`[data-gmail-fallback="${id}"]`);
-    const setSt = (text, kind) => {
-      if (!st) return;
-      st.textContent = text;
-      st.dataset.state = kind || '';
-      st.hidden = !text;
-    };
+    const setSt = (text, kind) => { if (st) { st.textContent = text; st.dataset.state = kind || ''; st.hidden = !text; } };
 
-    if (replyBody.length < 2) {
-      setSt('Tulis isi balasan terlebih dahulu.', 'error');
-      return;
-    }
-
+    if (replyBody.length < 2) { setSt('Tulis isi balasan terlebih dahulu.', 'error'); return; }
     const token = await getAccessToken();
-    if (!token) {
-      setSt('Sesi login kedaluwarsa. Silakan sign in ulang.', 'error');
-      return;
-    }
+    if (!token) { setSt('Sesi login kedaluwarsa. Silakan sign in ulang.', 'error'); return; }
 
-    const origText = submitBtn.textContent;
+    const origHtml = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending Email...';
-    setSt(`Mengirim balasan & notifikasi email ke ${msg.sender_email}...`, 'info');
+    submitBtn.textContent = 'Sending…';
+    setSt(`Mengirim email ke ${msg.sender_email}…`, 'info');
 
     try {
       const res = await fetch(REPLY_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          message_id: id,
-          subject,
-          reply_body: replyBody,
-        }),
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ message_id: id, subject, reply_body: replyBody }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) {
@@ -837,7 +1058,6 @@
         return;
       }
 
-      // Update local state immediately
       msg.is_read = true;
       msg.status = 'replied';
       if (json.reply) {
@@ -847,32 +1067,37 @@
       }
 
       if (json.email_sent) {
-        state.openReplyIds.delete(id);
         renderKPIs();
-        renderMessages();
-        showToast(`Balasan & notifikasi email terkirim ke ${msg.sender_email}!`);
+        renderInbox();
+        showToast(`Email balasan terkirim ke ${msg.sender_email}!`);
       } else {
-        // Reply was saved to DB, but provider key is missing or returned an error
         renderKPIs();
         if (gmLink) {
           gmLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(msg.sender_email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(replyBody)}`;
           gmLink.hidden = false;
         }
-        const warnMsg = json.needs_email_secret
-          ? 'Balasan tersimpan di riwayat dashboard! Untuk kirim notifikasi email otomatis, pasang BREVO_API_KEY atau RESEND_API_KEY di Supabase Edge Function Secrets (tab Settings), atau klik "Send via Gmail Web ↗".'
-          : `Balasan tersimpan di dashboard, tapi email gagal terkirim: ${json.delivery_error || 'Provider error'}.`;
-        setSt(warnMsg, 'warn');
-        showToast('Balasan tersimpan (pasang email API key untuk auto-email).');
+        setSt(
+          json.needs_email_secret
+            ? 'Tersimpan di riwayat! Simpan RESEND_API_KEY di Supabase Edge Function Secrets agar email langsung terkirim otomatis.'
+            : `Tersimpan di riwayat, namun pengiriman email gagal: ${json.delivery_error || 'Provider error'}.`,
+          'warn',
+        );
       }
     } catch {
       setSt('Koneksi gagal saat menghubungi server balasan.', 'error');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = origText;
+      submitBtn.innerHTML = origHtml;
     }
   });
 
-  // Delete single probe or clear all probes
+  $$('[data-act-filter]').forEach((btn) => btn.addEventListener('click', () => {
+    state.actFilter = btn.dataset.actFilter;
+    $$('[data-act-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    renderActivity();
+  }));
+  $('#act-search')?.addEventListener('input', (e) => { state.actQuery = e.target.value || ''; renderActivity(); });
+
   $('#probes-tbody')?.addEventListener('click', async (e) => {
     const btn = e.target instanceof Element ? e.target.closest('[data-del-probe]') : null;
     if (!btn) return;
@@ -880,20 +1105,19 @@
     const { error } = await sb.from('admin_probes').delete().eq('id', id);
     if (error) { showToast(error.message); return; }
     state.probes = state.probes.filter((p) => p.id !== id);
-    renderKPIs(); renderProbes();
-    showToast('Probe entry removed.');
+    renderOverview(); renderProbes();
+    showToast('Probe removed');
   });
 
   $('#btn-clear-probes')?.addEventListener('click', async () => {
-    if (!state.probes.length || !confirm('Clear all blocked /admin log entries?')) return;
+    if (!state.probes.length || !confirm('Clear all blocked /admin probe logs?')) return;
     const { error } = await sb.from('admin_probes').delete().gt('id', 0);
     if (error) { showToast(error.message); return; }
     state.probes = [];
-    renderKPIs(); renderProbes();
-    showToast('All probe logs cleared.');
+    renderOverview(); renderProbes();
+    showToast('All probe logs cleared');
   });
 
-  // Export visitor activity to CSV
   $('#btn-export-csv')?.addEventListener('click', () => {
     if (!state.visits.length) { showToast('No activity data to export.'); return; }
     const cols = ['created_at', 'event_type', 'page_path', 'theme', 'event_detail', 'device_type', 'os', 'browser', 'screen_size', 'country', 'ip_address', 'referrer', 'timezone', 'session_id'];
@@ -907,38 +1131,40 @@
     a.download = `alfanhanif-visitor-activity-${toWibDay(Date.now())}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Exported CSV.');
+    showToast('CSV exported');
   });
 
-  // Set / update owner password
   $('#set-password-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const p1 = $('#new-pass-1').value || '';
     const p2 = $('#new-pass-2').value || '';
     const st = $('#pass-status');
-    const setPStatus = (txt, kind) => { st.textContent = txt; st.dataset.state = kind; st.hidden = !txt; };
-    if (p1.length < 8) { setPStatus('Password minimal 8 karakter.', 'error'); return; }
-    if (p1 !== p2) { setPStatus('Konfirmasi password tidak cocok.', 'error'); return; }
+    const setP = (txt, kind) => { st.textContent = txt; st.dataset.state = kind; st.hidden = !txt; };
+    if (p1.length < 8) { setP('Password minimal 8 karakter.', 'error'); return; }
+    if (p1 !== p2) { setP('Konfirmasi password tidak cocok.', 'error'); return; }
     const btn = $('#btn-save-pass');
     btn.disabled = true;
-    setPStatus('Menyimpan password owner...', 'info');
+    setP('Menyimpan password owner…', 'info');
     const { error } = await sb.auth.updateUser({ password: p1 });
     btn.disabled = false;
-    if (error) { setPStatus(error.message, 'error'); return; }
+    if (error) { setP(error.message, 'error'); return; }
     $('#new-pass-1').value = '';
     $('#new-pass-2').value = '';
-    setPStatus('Password owner berhasil disimpan! Mulai sekarang Anda bisa login langsung pakai Email + Password.', 'success');
-    showToast('Owner password updated.');
+    setP('Password owner berhasil diperbarui.', 'success');
+    showToast('Owner password updated');
   });
 
   $('#toggle-ignore-self')?.addEventListener('change', (e) => {
     try { localStorage.setItem(IGNORE_KEY, e.target.checked ? '1' : '0'); } catch { /* ignore */ }
-    showToast(e.target.checked ? 'Your own visits on this browser will be ignored.' : 'Tracking enabled on this browser.');
+    showToast(e.target.checked ? 'Self-visits ignored on this browser' : 'Tracking active on this browser');
   });
 
   $('#btn-refresh')?.addEventListener('click', async () => {
+    const btn = $('#btn-refresh');
+    btn.classList.add('is-syncing');
     await Promise.all([loadAllData(), checkEmailEngineStatus()]);
-    showToast('Dashboard refreshed.');
+    setTimeout(() => btn.classList.remove('is-syncing'), 450);
+    showToast('Synced with Supabase');
   });
 
   $('#btn-logout')?.addEventListener('click', async () => {
@@ -947,7 +1173,7 @@
   });
 
   window.addEventListener('resize', () => {
-    if (!$('#dashboard-app').hidden) renderTrafficChart();
+    if (!$('#dashboard-app').hidden && state.view === 'overview') renderTrafficChart();
   }, { passive: true });
 
   /* ---------- Bootstrap Existing Session ---------- */
