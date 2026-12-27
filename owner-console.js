@@ -51,6 +51,8 @@
     selectedMsgId: null,
     msgFilter: 'all',
     msgQuery: '',
+    emailModeByMsg: new Map(),
+    noteOpenByMsg: new Set(),
     actFilter: 'all',
     actQuery: '',
     kpiPrev: {},
@@ -509,26 +511,38 @@
         if (!payload.new || state.messages.some((m) => m.id === payload.new.id)) return;
         state.messages.unshift(payload.new);
         if (!state.selectedMsgId) state.selectedMsgId = payload.new.id;
+        playIncomingChime();
         renderOverview();
         renderInbox();
-        showToast(`New message from ${payload.new.sender_name}`);
+        showToast(`Pesan baru dari ${payload.new.sender_name}`);
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'contact_messages' }, (payload) => {
         if (!payload.new) return;
         const idx = state.messages.findIndex((m) => m.id === payload.new.id);
         if (idx > -1) state.messages[idx] = payload.new;
         renderOverview();
-        renderInbox();
+        renderInboxListOnly();
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'message_replies' }, (payload) => {
         const rep = payload.new;
         if (!rep) return;
         const list = state.repliesByMsg.get(rep.message_id) || [];
         if (!list.some((x) => x.id === rep.id)) {
-          list.push(rep);
+          const pendingIdx = rep.sender_role !== 'visitor'
+            ? list.findIndex((x) => x._pending && x.reply_body === rep.reply_body)
+            : -1;
+          if (pendingIdx > -1) list[pendingIdx] = rep;
+          else list.push(rep);
           state.repliesByMsg.set(rep.message_id, list);
-          renderInbox();
-          if (rep.sender_role === 'visitor') showToast(`New reply from ${rep.sender_name || 'visitor'}!`);
+          renderInboxListOnly();
+          if (state.selectedMsgId === rep.message_id) {
+            renderWaStream(rep.message_id, true);
+            syncWaModePill(rep.message_id);
+          }
+          if (rep.sender_role === 'visitor') {
+            playIncomingChime();
+            showToast(`Chat masuk dari ${rep.sender_name || 'visitor'}!`);
+          }
         }
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'admin_probes' }, (payload) => {
@@ -781,27 +795,102 @@
     renderMeterList($('#top-events-list'), interactions);
   }
 
-  /* ---------- Split Master-Detail Inbox ---------- */
-  function getFilteredMessages() {
-    const q = state.msgQuery.toLowerCase();
-    return state.messages.filter((m) => {
-      if (state.msgFilter === 'unread' && m.is_read) return false;
-      if (state.msgFilter === 'starred' && !m.is_starred) return false;
-      if (state.msgFilter === 'replied' && m.status !== 'replied') return false;
-      if (!q) return true;
-      return [m.sender_name, m.sender_email, m.subject, m.message, m.source_page, m.country]
-        .some((x) => String(x || '').toLowerCase().includes(q));
-    });
+  /* ---------- WhatsApp-Style Live Chat Inbox ---------- */
+  const wibClockFmt = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const wibDateLabelFmt = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  function fmtClock(iso) {
+    try { return wibClockFmt.format(new Date(iso)).replace('.', ':'); } catch { return ''; }
   }
 
-  function renderInbox() {
+  function fmtDateDivider(iso) {
+    try {
+      const dayKey = toWibDay(iso);
+      const todayKey = toWibDay(Date.now());
+      const yestKey = toWibDay(Date.now() - 86_400_000);
+      if (dayKey === todayKey) return 'Hari ini';
+      if (dayKey === yestKey) return 'Kemarin';
+      return wibDateLabelFmt.format(new Date(iso));
+    } catch { return ''; }
+  }
+
+  function getInitials(name) {
+    const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function getLastActivityIso(m) {
+    const reps = state.repliesByMsg.get(m.id) || [];
+    return reps.length ? reps[reps.length - 1].created_at : m.created_at;
+  }
+
+  function shouldSendEmailDefault(msgId) {
+    if (state.emailModeByMsg.has(msgId)) return state.emailModeByMsg.get(msgId);
+    const reps = state.repliesByMsg.get(msgId) || [];
+    const lastEmailRep = [...reps].reverse().find(
+      (r) => r.sender_role !== 'visitor' && (r.provider === 'resend' || r.provider === 'brevo') && r.delivery_status === 'sent',
+    );
+    if (!lastEmailRep) return true;
+    // Smart WhatsApp mode: if an email was already sent within 10 min, default rapid follow-ups to instant Live Chat
+    return (Date.now() - new Date(lastEmailRep.created_at).getTime()) >= 600_000;
+  }
+
+  function playIncomingChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [660, 880].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + i * 0.08 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.18);
+      });
+      setTimeout(() => ctx.close().catch(() => {}), 500);
+    } catch { /* ignore autoplay restriction */ }
+  }
+
+  function getFilteredMessages() {
+    const q = state.msgQuery.toLowerCase();
+    return state.messages
+      .filter((m) => {
+        if (state.msgFilter === 'unread' && m.is_read) return false;
+        if (state.msgFilter === 'starred' && !m.is_starred) return false;
+        if (state.msgFilter === 'replied' && m.status !== 'replied') return false;
+        if (!q) return true;
+        return [m.sender_name, m.sender_email, m.subject, m.message, m.source_page, m.country]
+          .some((x) => String(x || '').toLowerCase().includes(q));
+      })
+      .sort((a, b) => new Date(getLastActivityIso(b)).getTime() - new Date(getLastActivityIso(a)).getTime());
+  }
+
+  function renderInboxListOnly() {
     const listBox = $('#msg-list');
     if (!listBox) return;
     const list = getFilteredMessages();
 
     if (!list.length) {
-      listBox.innerHTML = '<div class="empty-state">No messages match this filter.</div>';
-      renderMessageDetail();
+      listBox.innerHTML = '<div class="empty-state">Belum ada percakapan untuk filter ini.</div>';
       return;
     }
 
@@ -812,27 +901,131 @@
     listBox.innerHTML = list.map((m) => {
       const sel = m.id === state.selectedMsgId;
       const reps = state.repliesByMsg.get(m.id) || [];
-      const repCount = reps.length;
-      const latestText = repCount ? reps[repCount - 1].reply_body : m.message;
+      const lastRep = reps.length ? reps[reps.length - 1] : null;
+      const latestText = lastRep ? lastRep.reply_body : m.message;
+      const latestTime = lastRep ? lastRep.created_at : m.created_at;
+      const lastIsOwner = lastRep && lastRep.sender_role !== 'visitor';
+      const ownerPrefix = lastIsOwner
+        ? (lastRep.provider === 'live_chat'
+          ? '<span class="tick-inline is-chat">✓</span>'
+          : '<span class="tick-inline">✓✓</span>')
+        : '';
+
       return `
         <button class="thread-row ${m.is_read ? '' : 'is-unread'} ${sel ? 'is-selected' : ''}" type="button" data-select-msg="${m.id}">
-          <div class="thread-top">
-            <span class="thread-sender">${m.is_starred ? '★ ' : ''}${esc(m.sender_name)}</span>
-            <span class="thread-time">${esc(fmtTimeShort(repCount ? reps[repCount - 1].created_at : m.created_at))}</span>
-          </div>
-          <span class="thread-subject">${esc(m.subject || 'Portfolio Inquiry')}</span>
-          <span class="thread-snippet">${esc(latestText)}</span>
-          <div class="thread-tags">
-            ${!m.is_read ? '<span class="tag tag-new">Unread</span>' : ''}
-            ${m.is_locked ? '<span class="tag tag-warn">Locked</span>' : ''}
-            ${m.status === 'replied' ? `<span class="tag tag-ok">Replied${repCount ? ` (${repCount})` : ''}</span>` : (repCount ? `<span class="tag">${repCount + 1} msgs</span>` : '')}
-            <span class="tag">${esc(m.country || 'ID')}</span>
+          <span class="wa-avatar ${m.is_read ? '' : 'has-unread'}" aria-hidden="true">${esc(getInitials(m.sender_name))}</span>
+          <div class="thread-main">
+            <div class="thread-top">
+              <span class="thread-sender">${m.is_starred ? '★ ' : ''}${esc(m.sender_name)}</span>
+              <span class="thread-time">${esc(fmtTimeShort(latestTime))}</span>
+            </div>
+            <span class="thread-subject">${esc(m.subject || 'Portfolio Inquiry')}</span>
+            <span class="thread-snippet">${ownerPrefix}${esc(latestText)}</span>
+            <div class="thread-tags">
+              ${!m.is_read ? '<span class="tag tag-new">Unread</span>' : ''}
+              ${m.is_locked ? '<span class="tag tag-warn">Locked</span>' : ''}
+              <span class="tag">${reps.length + 1} chat</span>
+              <span class="tag">${esc(m.country || 'ID')}</span>
+            </div>
           </div>
         </button>
       `;
     }).join('');
+  }
 
+  function renderInbox() {
+    renderInboxListOnly();
     renderMessageDetail();
+  }
+
+  function buildWaStreamHtml(m) {
+    const replies = state.repliesByMsg.get(m.id) || [];
+    const items = [
+      {
+        role: 'visitor',
+        name: m.sender_name,
+        time: m.created_at,
+        body: m.message,
+        isInitial: true,
+      },
+      ...replies.map((r) => ({
+        role: r.sender_role === 'visitor' ? 'visitor' : 'owner',
+        name: r.sender_role === 'visitor' ? (r.sender_name || m.sender_name) : 'Alfan Hanif',
+        time: r.created_at,
+        body: r.reply_body,
+        delivery_status: r.delivery_status,
+        provider: r.provider,
+        delivery_error: r.delivery_error,
+        pending: Boolean(r._pending),
+      })),
+    ];
+
+    let lastDay = '';
+    let prevRole = '';
+    return items.map((it) => {
+      const dayKey = toWibDay(it.time);
+      const divider = dayKey !== lastDay
+        ? `<div class="wa-date-chip">${esc(fmtDateDivider(it.time))}</div>`
+        : '';
+      if (dayKey !== lastDay) prevRole = '';
+      lastDay = dayKey;
+
+      const showSender = it.role === 'visitor' && prevRole !== 'visitor';
+      prevRole = it.role;
+
+      let tickHtml = '';
+      if (it.role === 'owner') {
+        if (it.pending) {
+          tickHtml = '<span class="wa-tick wa-tick-pending" title="Mengirim...">⏳</span>';
+        } else if (it.provider === 'live_chat') {
+          tickHtml = '<span class="wa-via">chat</span><span class="wa-tick wa-tick-chat" title="Terkirim di Live Chat">✓</span>';
+        } else if (it.delivery_status === 'sent') {
+          tickHtml = '<span class="wa-via">email</span><span class="wa-tick wa-tick-email" title="Live Chat + Email terkirim via Resend">✓✓</span>';
+        } else {
+          tickHtml = `<span class="wa-tick wa-tick-warn" title="${esc(it.delivery_error || 'Email gagal dikirim, tersimpan di chat')}">⚠</span>`;
+        }
+      }
+
+      return `${divider}
+        <article class="wa-row wa-row-${it.role} ${it.pending ? 'is-sending' : ''}">
+          <div class="wa-bubble">
+            ${showSender ? `<span class="wa-sender-tag">${esc(it.name)}${it.isInitial ? ' · pesan awal' : ''}</span>` : ''}
+            <p class="wa-text">${esc(it.body)}</p>
+            <div class="wa-meta">
+              <span>${esc(fmtClock(it.time))}</span>
+              ${tickHtml}
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  function renderWaStream(msgId, forceBottom = false) {
+    const stream = $(`[data-wa-stream="${msgId}"]`);
+    const m = state.messages.find((x) => x.id === msgId);
+    if (!stream || !m) return;
+    const nearBottom = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 120;
+    stream.innerHTML = buildWaStreamHtml(m);
+    if (forceBottom || nearBottom) {
+      stream.scrollTop = stream.scrollHeight;
+    }
+  }
+
+  function syncWaModePill(msgId) {
+    const pill = $(`[data-toggle-email-mode="${msgId}"]`);
+    if (!pill) return;
+    const sendEmail = shouldSendEmailDefault(msgId);
+    pill.dataset.sendEmail = String(sendEmail);
+    pill.textContent = sendEmail ? '✉ Live Chat + Email' : '⚡ Live Chat Only';
+    pill.title = sendEmail
+      ? 'Pesan masuk ke Live Chat DAN mengirim notifikasi email artwork ke inbox pengirim (klik untuk ubah)'
+      : 'Chat cepat langsung muncul live di ruang chat pengirim tanpa kirim email tambahan (klik untuk aktifkan email)';
+  }
+
+  function autoResizeWaInput(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
   }
 
   function renderMessageDetail() {
@@ -842,121 +1035,90 @@
     if (!m) {
       pane.innerHTML = `
         <div class="empty-detail">
-          <span class="empty-glyph" aria-hidden="true">✉</span>
-          <h3>No conversation selected</h3>
-          <p>Messages submitted via "Send a Message" on alfanhanif.my.id appear here live.</p>
+          <span class="empty-glyph" aria-hidden="true">💬</span>
+          <h3>Pilih percakapan</h3>
+          <p>Pesan dari "Send a Message" di alfanhanif.my.id langsung muncul di sini untuk chat live seperti WhatsApp.</p>
         </div>
       `;
       return;
     }
 
-    const replies = state.repliesByMsg.get(m.id) || [];
     const defSubject = `Re: ${m.subject || 'Portfolio Inquiry'}`;
     const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.sender_email)}&su=${encodeURIComponent(defSubject)}`;
     const threadHref = m.thread_token ? `${location.origin}/thread.html?t=${encodeURIComponent(m.thread_token)}` : '';
+    const noteOpen = state.noteOpenByMsg.has(m.id);
 
-    // Preserve any in-progress reply or note draft if Realtime refreshes the same thread
+    // Preserve any in-progress draft if switching back / re-rendering same chat
     const existingForm = pane.querySelector(`[data-reply-form="${m.id}"]`);
     const draftBody = existingForm?.querySelector('textarea[name="reply_body"]')?.value || '';
-    const draftSubj = existingForm?.querySelector('input[name="subject"]')?.value || '';
-    const existingNote = pane.querySelector(`[data-note-input="${m.id}"]`);
-    const draftNote = existingNote ? existingNote.value : null;
     const focusedReply = document.activeElement === existingForm?.querySelector('textarea[name="reply_body"]');
 
     pane.innerHTML = `
-      <div class="detail-wrap">
-        <header class="detail-head">
-          <div>
-            <h2>${esc(m.subject || 'Portfolio Inquiry')}</h2>
-            <div class="detail-sender-line">
-              <strong>${esc(m.sender_name)}</strong>
-              <a href="${gmailHref}" target="_blank" rel="noopener">${esc(m.sender_email)}</a>
-              <span class="tag ${m.status === 'replied' ? 'tag-ok' : (!m.is_read ? 'tag-new' : '')}">${esc(!m.is_read ? 'UNREAD' : m.status.toUpperCase())}</span>
-              ${m.is_locked ? '<span class="tag tag-warn">LOCKED</span>' : ''}
-            </div>
-            <div class="detail-meta">
-              <span>${esc(fmtTime(m.created_at))} WIB</span>
-              <span>${esc(m.source_page || '/')}</span>
-              <span>${esc(m.country || 'Unknown')} · ${esc(m.ip_address || '-')}</span>
+      <div class="wa-chat-shell">
+        <header class="wa-head">
+          <div class="wa-head-left">
+            <button class="btn btn-ghost btn-sm wa-back-btn" type="button" data-wa-back>← Chats</button>
+            <span class="wa-avatar" aria-hidden="true">${esc(getInitials(m.sender_name))}</span>
+            <div class="wa-head-info">
+              <div class="wa-head-title">
+                <strong>${esc(m.sender_name)}</strong>
+                <span class="wa-topic">// ${esc(m.subject || 'Portfolio Inquiry')}</span>
+                ${m.is_locked ? '<span class="tag tag-warn">LOCKED</span>' : '<span class="tag tag-ok">LIVE CHAT</span>'}
+              </div>
+              <div class="wa-head-sub">
+                <a href="${gmailHref}" target="_blank" rel="noopener">${esc(m.sender_email)}</a>
+                <span>· ${esc(m.country || 'ID')} · ${esc(m.ip_address || '-')}</span>
+              </div>
             </div>
           </div>
-          <div class="detail-toolbar">
-            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-read" data-id="${m.id}">${m.is_read ? 'Mark Unread' : 'Mark Read ✓'}</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-star" data-id="${m.id}">${m.is_starred ? '★ Starred' : '☆ Star'}</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-lock" data-id="${m.id}">${m.is_locked ? 'Unlock Thread' : 'Lock Thread'}</button>
-            ${threadHref ? `<button class="btn btn-ghost btn-sm" type="button" data-msg-act="copy-thread" data-id="${m.id}">Copy Chat Link</button><a class="btn btn-ghost btn-sm" href="${threadHref}" target="_blank" rel="noopener">Open Chat ↗</a>` : ''}
-            <a class="btn btn-ghost btn-sm" href="${gmailHref}" target="_blank" rel="noopener">Gmail ↗</a>
-            <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="block-sender" data-id="${m.id}">Block Sender</button>
-            <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="delete" data-id="${m.id}">Delete</button>
+
+          <div class="wa-head-actions">
+            ${threadHref ? `<a class="btn btn-ghost btn-sm" href="${threadHref}" target="_blank" rel="noopener" title="Buka ruang chat pengunjung">Chat ↗</a><button class="btn btn-ghost btn-sm" type="button" data-msg-act="copy-thread" data-id="${m.id}" title="Salin link chat">Copy</button>` : ''}
+            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-note" data-id="${m.id}">${m.owner_note ? 'Note ●' : 'Note'}</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-star" data-id="${m.id}" title="Star">${m.is_starred ? '★' : '☆'}</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-lock" data-id="${m.id}">${m.is_locked ? 'Unlock' : 'Lock'}</button>
+            <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="block-sender" data-id="${m.id}">Block</button>
+            <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="delete" data-id="${m.id}">Del</button>
           </div>
         </header>
 
-        <div class="msg-original-box">
-          <div class="msg-orig-label"><span>${esc(m.sender_name)} · INITIAL MESSAGE</span><span>${esc(fmtTime(m.created_at))} WIB</span></div>
-          <div>${esc(m.message)}</div>
+        <div class="wa-note-drawer" data-note-drawer="${m.id}" ${noteOpen ? '' : 'hidden'}>
+          <input type="text" placeholder="Catatan pribadi owner (hanya Anda yang lihat)…" value="${esc(m.owner_note || '')}" data-note-input="${m.id}" />
+          <button class="btn btn-ghost btn-sm" type="button" data-msg-act="save-note" data-id="${m.id}">Simpan</button>
         </div>
 
-        ${replies.length ? `
-          <div class="reply-thread">
-            <span class="reply-thread-lbl">Conversation Thread (${replies.length + 1} messages)</span>
-            ${replies.map((r) => {
-              const isVisitor = r.sender_role === 'visitor';
-              const tagCls = isVisitor
-                ? 'tag-new'
-                : (r.delivery_status === 'sent' ? 'tag-ok' : (r.delivery_status === 'saved_only' ? 'tag-warn' : 'tag-new'));
-              const tagTxt = isVisitor
-                ? 'VISITOR REPLY'
-                : (r.delivery_status === 'sent'
-                  ? `EMAIL SENT ✓ (${(r.provider || 'resend').toUpperCase()})`
-                  : (r.delivery_status === 'saved_only' ? 'SAVED ONLY · NEEDS API KEY' : 'DELIVERY FAILED'));
-              const who = isVisitor ? (r.sender_name || m.sender_name) : 'Alfan Hanif (You)';
-              return `
-                <article class="reply-bubble ${isVisitor ? 'reply-bubble-visitor' : 'reply-bubble-owner'}">
-                  <div class="reply-bubble-head">
-                    <span><strong>${esc(who)}</strong> · ${esc(fmtTime(r.created_at))} WIB</span>
-                    <span class="tag ${tagCls}" title="${esc(r.delivery_error || '')}">${esc(tagTxt)}</span>
-                  </div>
-                  <p class="reply-bubble-body">${esc(r.reply_body)}</p>
-                </article>
-              `;
-            }).join('')}
-          </div>
-        ` : ''}
+        <div class="wa-stream" data-wa-stream="${m.id}" aria-live="polite">
+          ${buildWaStreamHtml(m)}
+        </div>
 
-        <form class="reply-box" data-reply-form="${m.id}" novalidate>
-          <div class="reply-box-head">
-            <span>REPLY TO ${esc(m.sender_name)} &lt;${esc(m.sender_email)}&gt;</span>
-            <span>FROM HELLO@ALFANHANIF.MY.ID</span>
+        <form class="wa-composer" data-reply-form="${m.id}" novalidate>
+          <input type="hidden" name="subject" value="${esc(defSubject)}" />
+          <div class="wa-composer-bar">
+            <button class="wa-mode-pill" type="button" data-toggle-email-mode="${m.id}" data-send-email="true">✉ Live Chat + Email</button>
+            <span class="wa-composer-hint">Enter kirim · Shift+Enter baris baru</span>
           </div>
-          <input type="text" name="subject" value="${esc(defSubject)}" maxlength="200" placeholder="Subject" required />
-          <textarea name="reply_body" rows="4" maxlength="5000" placeholder="Tulis balasan Anda — notifikasi email langsung masuk ke inbox ${esc(m.sender_email)}..." required></textarea>
-          <div class="reply-box-foot">
-            <button class="btn btn-solid btn-sm" type="submit">
-              <span>Send Reply &amp; Email</span>
-              <span class="btn-arrow" aria-hidden="true">→</span>
+          <div class="wa-input-row">
+            <textarea name="reply_body" rows="1" maxlength="5000" placeholder="Ketik pesan ke ${esc(m.sender_name)}…" required></textarea>
+            <button class="wa-send-btn" type="submit">
+              <span>Kirim</span>
+              <span aria-hidden="true">➤</span>
             </button>
-            <a class="btn btn-ghost btn-sm" href="${gmailHref}" target="_blank" rel="noopener" data-gmail-fallback="${m.id}" hidden>Open Gmail ↗</a>
-            <p class="inline-status" style="margin:0;" data-reply-status="${m.id}" role="status" aria-live="polite" hidden></p>
           </div>
+          <p class="wa-composer-status" data-reply-status="${m.id}" role="status" aria-live="polite" hidden></p>
         </form>
-
-        <div class="note-bar">
-          <input type="text" placeholder="Private owner note (only visible to you)…" value="${esc(m.owner_note || '')}" data-note-input="${m.id}" />
-          <button class="btn btn-ghost btn-sm" type="button" data-msg-act="save-note" data-id="${m.id}">Save Note</button>
-        </div>
       </div>
     `;
 
-    if (existingForm) {
-      const nextForm = pane.querySelector(`[data-reply-form="${m.id}"]`);
-      const nextBody = nextForm?.querySelector('textarea[name="reply_body"]');
-      const nextSubj = nextForm?.querySelector('input[name="subject"]');
-      if (nextBody && draftBody) nextBody.value = draftBody;
-      if (nextSubj && draftSubj) nextSubj.value = draftSubj;
-      if (focusedReply && nextBody) nextBody.focus();
-      const nextNote = pane.querySelector(`[data-note-input="${m.id}"]`);
-      if (nextNote && draftNote !== null) nextNote.value = draftNote;
+    syncWaModePill(m.id);
+    const stream = $(`[data-wa-stream="${m.id}"]`);
+    if (stream) stream.scrollTop = stream.scrollHeight;
+
+    const nextBody = pane.querySelector(`[data-reply-form="${m.id}"] textarea[name="reply_body"]`);
+    if (nextBody && draftBody) {
+      nextBody.value = draftBody;
+      autoResizeWaInput(nextBody);
     }
+    if (focusedReply && nextBody) nextBody.focus();
   }
 
   /* ---------- Tables ---------- */
@@ -1059,6 +1221,7 @@
     if (!btn) return;
     const id = Number(btn.dataset.selectMsg);
     state.selectedMsgId = id;
+    $('#inbox-shell')?.classList.add('is-mobile-chat');
     const msg = state.messages.find((m) => m.id === id);
     if (msg && !msg.is_read) {
       msg.is_read = true;
@@ -1066,17 +1229,59 @@
       sb.from('contact_messages').update({ is_read: true, status: msg.status }).eq('id', id).then(() => renderKPIs());
     }
     renderInbox();
+    const ta = $(`[data-reply-form="${id}"] textarea[name="reply_body"]`);
+    if (ta && !isTouch) ta.focus();
+  });
+
+  // Auto-grow WhatsApp textarea + Enter-to-send (Shift+Enter for newline)
+  $('#msg-detail-pane')?.addEventListener('input', (e) => {
+    const ta = e.target instanceof HTMLTextAreaElement && e.target.name === 'reply_body' ? e.target : null;
+    if (ta) autoResizeWaInput(ta);
+  });
+
+  $('#msg-detail-pane')?.addEventListener('keydown', (e) => {
+    const ta = e.target instanceof HTMLTextAreaElement && e.target.name === 'reply_body' ? e.target : null;
+    if (!ta) return;
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isTouch) {
+      e.preventDefault();
+      ta.closest('form')?.requestSubmit();
+    }
   });
 
   $('#msg-detail-pane')?.addEventListener('click', async (e) => {
-    const el = e.target instanceof Element ? e.target.closest('[data-msg-act]') : null;
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+
+    // Mobile back button to chat list
+    if (t.closest('[data-wa-back]')) {
+      $('#inbox-shell')?.classList.remove('is-mobile-chat');
+      return;
+    }
+
+    // Smart Email + Chat vs Instant Chat Only toggle pill
+    const modeBtn = t.closest('[data-toggle-email-mode]');
+    if (modeBtn) {
+      const mId = Number(modeBtn.dataset.toggleEmailMode);
+      const next = !shouldSendEmailDefault(mId);
+      state.emailModeByMsg.set(mId, next);
+      syncWaModePill(mId);
+      showToast(next ? 'Mode: Live Chat + Notif Email' : 'Mode: Instant Live Chat (tanpa email)');
+      return;
+    }
+
+    const el = t.closest('[data-msg-act]');
     if (!el) return;
     const id = Number(el.dataset.id);
     const act = el.dataset.msgAct;
     const msg = state.messages.find((m) => m.id === id);
     if (!msg) return;
 
-    if (act === 'toggle-read') {
+    if (act === 'toggle-note') {
+      if (state.noteOpenByMsg.has(id)) state.noteOpenByMsg.delete(id);
+      else state.noteOpenByMsg.add(id);
+      const drawer = $(`[data-note-drawer="${id}"]`);
+      if (drawer) drawer.hidden = !state.noteOpenByMsg.has(id);
+    } else if (act === 'toggle-read') {
       const nextRead = !msg.is_read;
       const nextStatus = nextRead ? (msg.status === 'new' ? 'read' : msg.status) : 'new';
       const { error } = await sb.from('contact_messages').update({ is_read: nextRead, status: nextStatus }).eq('id', id);
@@ -1138,7 +1343,7 @@
     }
   });
 
-  // Inline Reply Form Submit -> Owner-verified reply-message Edge Function
+  // WhatsApp-style Optimistic Instant Send -> reply-message v6 (email+chat OR instant live_chat)
   $('#msg-detail-pane')?.addEventListener('submit', async (e) => {
     const form = e.target instanceof HTMLFormElement && e.target.matches('[data-reply-form]') ? e.target : null;
     if (!form) return;
@@ -1148,65 +1353,107 @@
     const msg = state.messages.find((m) => m.id === id);
     if (!msg) return;
 
-    const fd = new FormData(form);
-    const subject = String(fd.get('subject') || '').trim() || `Re: ${msg.subject || 'Portfolio Inquiry'}`;
-    const replyBody = String(fd.get('reply_body') || '').trim();
-    const submitBtn = form.querySelector('[type="submit"]');
+    const textarea = form.querySelector('textarea[name="reply_body"]');
+    const subjectInput = form.querySelector('input[name="subject"]');
+    const subject = String(subjectInput?.value || '').trim() || `Re: ${msg.subject || 'Portfolio Inquiry'}`;
+    const replyBody = String(textarea?.value || '').trim();
     const st = $(`[data-reply-status="${id}"]`);
-    const gmLink = $(`[data-gmail-fallback="${id}"]`);
     const setSt = (text, kind) => { if (st) { st.textContent = text; st.dataset.state = kind || ''; st.hidden = !text; } };
 
-    if (replyBody.length < 2) { setSt('Tulis isi balasan terlebih dahulu.', 'error'); return; }
+    if (!replyBody) return;
     const token = await getAccessToken();
     if (!token) { setSt('Sesi login kedaluwarsa. Silakan sign in ulang.', 'error'); return; }
 
-    const origHtml = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending…';
-    setSt(`Mengirim email ke ${msg.sender_email}…`, 'info');
+    const sendEmail = shouldSendEmailDefault(id);
+
+    // Clear input immediately & append optimistic WhatsApp bubble for zero-lag continuous chatting!
+    if (textarea) {
+      textarea.value = '';
+      autoResizeWaInput(textarea);
+      textarea.focus();
+    }
+    setSt('', '');
+
+    const tempId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const optimistic = {
+      id: tempId,
+      message_id: id,
+      created_at: new Date().toISOString(),
+      sender_role: 'owner',
+      sender_name: 'Alfan Hanif',
+      subject,
+      reply_body: replyBody,
+      provider: sendEmail ? 'resend' : 'live_chat',
+      delivery_status: 'pending',
+      _pending: true,
+    };
+    const list = state.repliesByMsg.get(id) || [];
+    list.push(optimistic);
+    state.repliesByMsg.set(id, list);
+    renderWaStream(id, true);
+    renderInboxListOnly();
 
     try {
       const res = await fetch(REPLY_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ message_id: id, subject, reply_body: replyBody }),
+        body: JSON.stringify({ message_id: id, subject, reply_body: replyBody, send_email: sendEmail }),
       });
       const json = await res.json().catch(() => ({}));
+      const curList = state.repliesByMsg.get(id) || [];
+      const tmpIdx = curList.findIndex((x) => x.id === tempId);
+
       if (!res.ok || !json.ok) {
-        setSt(json.error || `Gagal mengirim balasan (HTTP ${res.status}).`, 'error');
+        if (tmpIdx > -1) curList.splice(tmpIdx, 1);
+        renderWaStream(id, false);
+        if (textarea && !textarea.value) { textarea.value = replyBody; autoResizeWaInput(textarea); }
+        setSt(json.error || `Gagal mengirim chat (HTTP ${res.status}).`, 'error');
         return;
       }
 
       msg.is_read = true;
       msg.status = 'replied';
       if (json.reply) {
-        const list = state.repliesByMsg.get(id) || [];
-        if (!list.some((x) => x.id === json.reply.id)) list.push(json.reply);
-        state.repliesByMsg.set(id, list);
+        // Deduplicate against Realtime insert that may have arrived slightly earlier
+        const alreadyIdx = curList.findIndex((x) => x.id === json.reply.id);
+        if (alreadyIdx > -1) {
+          if (tmpIdx > -1) curList.splice(tmpIdx, 1);
+        } else if (tmpIdx > -1) {
+          curList[tmpIdx] = json.reply;
+        } else {
+          curList.push(json.reply);
+        }
+        state.repliesByMsg.set(id, curList);
       }
 
-      if (json.email_sent) {
-        renderKPIs();
-        renderInbox();
-        showToast(`Email balasan terkirim ke ${msg.sender_email}!`);
+      // After first email succeeds, release manual override so smart mode switches rapid follow-ups to Live Chat Only
+      if (json.email_sent && !state.emailModeByMsg.has(id)) {
+        syncWaModePill(id);
       } else {
-        renderKPIs();
-        if (gmLink) {
-          gmLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(msg.sender_email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(replyBody)}`;
-          gmLink.hidden = false;
-        }
+        syncWaModePill(id);
+      }
+
+      renderKPIs();
+      renderInboxListOnly();
+      renderWaStream(id, true);
+
+      if (sendEmail && !json.email_sent) {
         setSt(
           json.needs_email_secret
-            ? 'Tersimpan di riwayat! Simpan RESEND_API_KEY di Supabase Edge Function Secrets agar email langsung terkirim otomatis.'
-            : `Tersimpan di riwayat, namun pengiriman email gagal: ${json.delivery_error || 'Provider error'}.`,
+            ? 'Terkirim di Live Chat! Pasang RESEND_API_KEY di Supabase agar notif email juga terkirim.'
+            : `Terkirim di Live Chat, namun notif email gagal: ${json.delivery_error || 'Provider error'}.`,
           'warn',
         );
+      } else if (json.email_sent) {
+        showToast(`Chat + Email terkirim ke ${msg.sender_email} ✓✓`);
       }
     } catch {
-      setSt('Koneksi gagal saat menghubungi server balasan.', 'error');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = origHtml;
+      const curList = state.repliesByMsg.get(id) || [];
+      const tmpIdx = curList.findIndex((x) => x.id === tempId);
+      if (tmpIdx > -1) curList.splice(tmpIdx, 1);
+      renderWaStream(id, false);
+      if (textarea && !textarea.value) { textarea.value = replyBody; autoResizeWaInput(textarea); }
+      setSt('Koneksi gagal saat mengirim pesan.', 'error');
     }
   });
 

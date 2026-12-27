@@ -1,13 +1,16 @@
 /* ==================================================================
-   ALFAN HANIF — DIRECT CONVERSATION THREAD LOGIC (thread.js v3)
-   - Loads & continues private thread via 32-hex ?t=<token>
-   - Live Darkness / Classic theme toggle + URL ?theme= sync
-   - Locked-thread handling + client-side anti-spam cooldown
+   ALFAN HANIF — LIVE TWO-WAY CONVERSATION THREAD (thread.js v4)
+   - WhatsApp-style continuous live chat synced automatically every 4s
+   - Zero-flicker signature diffing (never interrupts typing!)
+   - Live Darkness / Classic theme toggle + Date Dividers + Enter send
    ================================================================== */
 (() => {
   const THREAD_API = 'https://cyqvzlkavryvhaleptdf.supabase.co/functions/v1/thread';
   const THEME_KEY = 'alfan-thread-theme';
-  const COOLDOWN_MS = 5000;
+  const COOLDOWN_MS = 4000;
+  const POLL_MS = 4000;
+  const MAX_POLL_MS = 30 * 60_000;
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 760px)').matches;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -30,6 +33,10 @@
   const btnCopy = $('#btn-copy-link');
 
   let lastReplySentAt = 0;
+  let lastRenderSig = '';
+  let pollTimer = 0;
+  let pollStartedAt = Date.now();
+  let threadLocked = false;
 
   /* ---------- Live Theme Switcher (Darkness <-> Classic) ---------- */
   function applyTheme(theme) {
@@ -53,19 +60,24 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
 
-  const fmtTime = (iso) => {
+  const wibDayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const wibClockFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false });
+  const wibDateLabelFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' });
+  const wibFullFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  const fmtTime = (iso) => { try { return wibFullFmt.format(new Date(iso)); } catch { return ''; } };
+  const fmtClock = (iso) => { try { return wibClockFmt.format(new Date(iso)).replace('.', ':'); } catch { return ''; } };
+  const fmtDay = (iso) => {
     try {
-      return new Intl.DateTimeFormat('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(iso));
+      const k = wibDayFmt.format(new Date(iso));
+      if (k === wibDayFmt.format(new Date())) return 'Hari ini';
+      if (k === wibDayFmt.format(new Date(Date.now() - 86_400_000))) return 'Kemarin';
+      return wibDateLabelFmt.format(new Date(iso));
     } catch { return ''; }
   };
 
   function showError(titleHtml, desc) {
+    stopPolling();
     chatPanel.hidden = true;
     stateCard.hidden = false;
     stateTitle.innerHTML = titleHtml;
@@ -73,7 +85,15 @@
     if (stateActions) stateActions.hidden = false;
   }
 
-  function renderThread(t) {
+  function renderThread(t, isBackgroundPoll = false) {
+    const replies = t.replies || [];
+    const lastId = replies.length ? replies[replies.length - 1].id : 0;
+    const sig = `${replies.length}:${lastId}:${t.status}:${Boolean(t.is_locked)}`;
+    if (isBackgroundPoll && sig === lastRenderSig) return;
+    const hadPrevious = Boolean(lastRenderSig);
+    lastRenderSig = sig;
+    threadLocked = Boolean(t.is_locked);
+
     stateCard.hidden = true;
     chatPanel.hidden = false;
     btnRefresh.hidden = false;
@@ -83,11 +103,12 @@
     $('#chat-meta').textContent = `Dimulai oleh ${t.sender_name} · ${fmtTime(t.created_at)} WIB`;
 
     const pill = $('#chat-status-pill');
-    if (t.is_locked) {
+    if (threadLocked) {
       pill.textContent = 'THREAD LOCKED';
       pill.dataset.state = 'locked';
       if (form) form.hidden = true;
       if (lockedNotice) lockedNotice.hidden = false;
+      stopPolling();
     } else {
       pill.textContent = t.status === 'replied' ? 'ALFAN REPLIED' : 'WAITING REPLY';
       pill.dataset.state = t.status === 'replied' ? 'replied' : 'waiting';
@@ -96,13 +117,8 @@
     }
 
     const items = [
-      {
-        role: 'visitor',
-        name: `${t.sender_name} (Anda)`,
-        time: t.created_at,
-        body: t.message,
-      },
-      ...(t.replies || []).map((r) => ({
+      { role: 'visitor', name: `${t.sender_name} (Anda)`, time: t.created_at, body: t.message },
+      ...replies.map((r) => ({
         role: r.sender_role === 'visitor' ? 'visitor' : 'owner',
         name: r.sender_role === 'visitor' ? `${r.sender_name || t.sender_name} (Anda)` : 'Alfan Hanif',
         time: r.created_at,
@@ -113,36 +129,73 @@
     const countEl = $('#chat-count-pill');
     if (countEl) countEl.textContent = `${items.length} pesan`;
 
-    chatStream.innerHTML = items.map((item) => `
-      <article class="bubble bubble-${item.role}">
-        <div class="bubble-head">
-          <strong>${esc(item.name)}</strong>
-          <span>${esc(fmtTime(item.time))} WIB</span>
-        </div>
-        <p class="bubble-text">${esc(item.body)}</p>
-      </article>
-    `).join('');
+    const wasNearBottom = !hadPrevious || (chatStream.scrollHeight - chatStream.scrollTop - chatStream.clientHeight < 120);
+    let lastDay = '';
+    chatStream.innerHTML = items.map((item) => {
+      const dayKey = wibDayFmt.format(new Date(item.time));
+      const div = dayKey !== lastDay ? `<div class="chat-date-chip">${esc(fmtDay(item.time))}</div>` : '';
+      lastDay = dayKey;
+      return `${div}
+        <article class="bubble bubble-${item.role}">
+          <div class="bubble-head">
+            <strong>${esc(item.name)}</strong>
+            <span>${esc(fmtClock(item.time))} WIB</span>
+          </div>
+          <p class="bubble-text">${esc(item.body)}</p>
+        </article>`;
+    }).join('');
 
-    chatStream.scrollTop = chatStream.scrollHeight;
+    if (wasNearBottom) {
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
   }
 
-  async function loadThread() {
+  async function loadThread(isBackgroundPoll = false) {
     if (!/^[a-f0-9]{24,64}$/.test(token)) {
-      showError('Link tidak <em>valid.</em>', 'Tautan percakapan tidak lengkap atau tidak ditemukan. Anda dapat mengirim pesan baru melalui halaman portfolio.');
+      if (!isBackgroundPoll) {
+        showError('Link tidak <em>valid.</em>', 'Tautan percakapan tidak lengkap atau tidak ditemukan. Anda dapat mengirim pesan baru melalui halaman portfolio.');
+      }
       return;
     }
     try {
-      const res = await fetch(`${THREAD_API}?t=${encodeURIComponent(token)}`, { method: 'GET', mode: 'cors' });
+      const res = await fetch(`${THREAD_API}?t=${encodeURIComponent(token)}`, { method: 'GET', mode: 'cors', cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok || !data.thread) {
-        showError('Percakapan tidak <em>ditemukan.</em>', 'Percakapan mungkin sudah dihapus atau tautan salah. Anda dapat memulai pesan baru di halaman utama.');
+        if (!isBackgroundPoll) {
+          showError('Percakapan tidak <em>ditemukan.</em>', 'Percakapan mungkin sudah dihapus atau tautan salah. Anda dapat memulai pesan baru di halaman utama.');
+        }
         return;
       }
-      renderThread(data.thread);
+      renderThread(data.thread, isBackgroundPoll);
+      if (!isBackgroundPoll && !threadLocked) startPolling();
     } catch {
-      showError('Koneksi <em>terputus.</em>', 'Gagal terhubung ke server percakapan. Periksa internet Anda lalu muat ulang halaman.');
+      if (!isBackgroundPoll) {
+        showError('Koneksi <em>terputus.</em>', 'Gagal terhubung ke server percakapan. Periksa internet Anda lalu muat ulang halaman.');
+      }
     }
   }
+
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = 0; }
+  }
+
+  function startPolling() {
+    if (pollTimer || threadLocked) return;
+    pollStartedAt = Date.now();
+    pollTimer = window.setInterval(() => {
+      if (document.hidden || threadLocked) return;
+      if (Date.now() - pollStartedAt > MAX_POLL_MS) { stopPolling(); return; }
+      loadThread(true);
+    }, POLL_MS);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !threadLocked && lastRenderSig) {
+      pollStartedAt = Date.now();
+      loadThread(true);
+      startPolling();
+    }
+  });
 
   const setStatus = (txt, kind) => {
     if (!statusEl) return;
@@ -156,7 +209,7 @@
   });
 
   input?.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isTouch) {
       e.preventDefault();
       form?.requestSubmit();
     }
@@ -166,19 +219,19 @@
     e.preventDefault();
     const waitLeft = COOLDOWN_MS - (Date.now() - lastReplySentAt);
     if (waitLeft > 0) {
-      setStatus(`Mohon tunggu ${Math.ceil(waitLeft / 1000)} detik sebelum mengirim balasan berikutnya.`, 'error');
+      setStatus(`Mohon tunggu ${Math.ceil(waitLeft / 1000)} detik sebelum mengirim pesan berikutnya.`, 'error');
       return;
     }
 
     const fd = new FormData(form);
     const replyBody = String(fd.get('reply_body') || '').trim();
     const website = String(fd.get('website') || '').trim();
-    if (!replyBody) { setStatus('Tulis balasan Anda terlebih dahulu.', 'error'); return; }
+    if (!replyBody) { setStatus('Tulis pesan Anda terlebih dahulu.', 'error'); return; }
 
     const origHtml = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.textContent = 'Mengirim…';
-    setStatus('Mengirim balasan ke Alfan Hanif…', 'info');
+    setStatus('Mengirim pesan ke Alfan Hanif…', 'info');
 
     try {
       const res = await fetch(THREAD_API, {
@@ -188,15 +241,17 @@
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) {
-        setStatus(json.error || 'Gagal mengirim balasan. Coba lagi sebentar.', 'error');
-        if (res.status === 403) await loadThread();
+        setStatus(json.error || 'Gagal mengirim pesan. Coba lagi sebentar.', 'error');
+        if (res.status === 403) await loadThread(false);
         return;
       }
       lastReplySentAt = Date.now();
+      pollStartedAt = Date.now();
       input.value = '';
       if (counter) counter.textContent = '0 / 4000';
-      setStatus('Balasan terkirim! Alfan menerima notifikasi langsung di Owner Console.', 'success');
-      await loadThread();
+      setStatus('Terkirim live ke Alfan Hanif ✓', 'success');
+      await loadThread(false);
+      if (!isTouch) input.focus();
     } catch {
       setStatus('Koneksi bermasalah. Silakan coba lagi.', 'error');
     } finally {
@@ -205,7 +260,10 @@
     }
   });
 
-  btnRefresh?.addEventListener('click', () => loadThread());
+  btnRefresh?.addEventListener('click', () => {
+    pollStartedAt = Date.now();
+    loadThread(false);
+  });
   btnCopy?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(location.href);
@@ -214,5 +272,5 @@
     } catch { /* ignore */ }
   });
 
-  loadThread();
+  loadThread(false);
 })();

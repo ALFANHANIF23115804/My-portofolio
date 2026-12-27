@@ -286,13 +286,28 @@ html[data-theme="classic"] .theme-opt[aria-pressed="true"] {
   flex-wrap: wrap;
 }
 .hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--mono);
   font-size: 9.5px;
   letter-spacing: .15em;
-  color: rgba(244, 243, 240, 0.88);
-  padding: 4px 9px;
-  background: rgba(5, 5, 7, 0.74);
+  color: rgba(244, 243, 240, 0.9);
+  padding: 4px 10px;
+  background: rgba(5, 5, 7, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+  animation: live-pulse 2.2s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.86); }
 }
 
 .chat-head {
@@ -348,15 +363,29 @@ html[data-theme="classic"] .theme-opt[aria-pressed="true"] {
   background: var(--stream-bg);
 }
 
-.bubble {
-  max-width: 84%;
-  padding: 14px 17px;
+.chat-date-chip {
+  align-self: center;
+  margin: 4px 0 2px;
+  padding: 3px 11px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bubble {
+  max-width: 82%;
+  padding: 12px 15px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  animation: bubble-in .26s var(--ease) both;
+  gap: 5px;
+  animation: bubble-in .24s var(--ease) both;
 }
 @keyframes bubble-in {
   from { opacity: 0; transform: translateY(6px); }
@@ -365,11 +394,13 @@ html[data-theme="classic"] .theme-opt[aria-pressed="true"] {
 .bubble-visitor {
   align-self: flex-end;
   background: var(--bubble-visitor-bg);
+  border-top-right-radius: 2px;
   border-right: 2px solid var(--ink);
 }
 .bubble-owner {
   align-self: flex-start;
   background: var(--bubble-owner-bg);
+  border-top-left-radius: 2px;
   border-left: 2px solid var(--ember);
 }
 .bubble-head {

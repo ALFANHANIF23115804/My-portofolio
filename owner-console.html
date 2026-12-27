@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="owner-console.css?v=5" />
+    <link rel="stylesheet" href="owner-console.css?v=6" />
   </head>
   <body>
     <!-- Subtle tactile dot-matrix background canvas (zero lag, monochrome editorial) -->
@@ -261,11 +261,11 @@
                VIEW 02: SPLIT MASTER-DETAIL INBOX + INLINE AUTO-EMAIL REPLY
                ============================================================ -->
           <section class="view" id="view-messages" role="tabpanel" hidden>
-            <div class="inbox-shell">
+            <div class="inbox-shell" id="inbox-shell">
               <!-- Left Message List -->
               <div class="inbox-list-pane">
                 <div class="inbox-controls">
-                  <input class="input-search" type="search" id="msg-search" placeholder="Filter by sender, email, subject..." />
+                  <input class="input-search" type="search" id="msg-search" placeholder="Cari chat, nama, email, topik..." />
                   <div class="filter-pills" role="group" aria-label="Filter messages">
                     <button class="fpill is-active" type="button" data-msg-filter="all">All</button>
                     <button class="fpill" type="button" data-msg-filter="unread">Unread</button>
@@ -276,12 +276,12 @@
                 <div class="inbox-threads" id="msg-list"></div>
               </div>
 
-              <!-- Right Focused Reader & Reply Composer -->
+              <!-- Right Focused WhatsApp-Style Live Chat -->
               <div class="inbox-detail-pane" id="msg-detail-pane">
                 <div class="empty-detail">
-                  <span class="empty-glyph" aria-hidden="true">✉</span>
-                  <h3>Select a conversation</h3>
-                  <p>Choose any message on the left to read full context, view reply history, and send an automatic email notification straight to their inbox.</p>
+                  <span class="empty-glyph" aria-hidden="true">💬</span>
+                  <h3>Pilih percakapan</h3>
+                  <p>Klik pesan di sebelah kiri untuk mulai chat berkelanjutan secara live (seperti WhatsApp) sekaligus mengirim notifikasi email otomatis.</p>
                 </div>
               </div>
             </div>
@@ -484,6 +484,6 @@
     <div class="toast" id="console-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" defer></script>
-    <script src="owner-console.js?v=8" defer></script>
+    <script src="owner-console.js?v=9" defer></script>
   </body>
 </html>
