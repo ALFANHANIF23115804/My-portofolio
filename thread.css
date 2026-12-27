@@ -538,9 +538,10 @@ html[data-theme="classic"] .theme-opt[aria-pressed="true"] {
 .theme-card-classic .theme-active-badge { background: #121216; color: #ffffff; }
 
 @media (max-width: 640px) {
-  .chat-hero-banner { height: 118px; }
-  .chat-head, .chat-stream, .composer, .portfolio-switch-bar { padding-left: 16px; padding-right: 16px; }
-  .bubble { max-width: 94%; }
+  .chat-hero-banner { height: 112px; }
+  .chat-head, .chat-stream, .composer, .portfolio-switch-bar { padding-left: 14px; padding-right: 14px; }
+  .bubble { max-width: 90%; }
+  .composer textarea { font-size: 16px; }
   .composer-foot .btn { width: 100%; }
   .switch-bar-links { grid-template-columns: 1fr; }
 }

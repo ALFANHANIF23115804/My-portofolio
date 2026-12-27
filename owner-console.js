@@ -18,6 +18,150 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 760px)').matches;
 
+  /* ---------- Real-Time Adaptive Viewport Engine (Mobile / Tablet / Laptop / PC) ---------- */
+  function syncResponsiveRuntime() {
+    const vv = window.visualViewport;
+    const vw = Math.round(vv ? vv.width : window.innerWidth);
+    const vh = Math.round(vv ? vv.height : window.innerHeight);
+    document.documentElement.style.setProperty('--vvh', `${vh}px`);
+    const tier = vw < 640 ? 'mobile' : (vw < 1024 ? 'tablet' : (vw < 1520 ? 'laptop' : 'desktop'));
+    document.documentElement.dataset.device = tier;
+    const pill = $('#live-viewport-pill');
+    if (pill) pill.textContent = `${tier.toUpperCase()} · ${vw}×${vh}`;
+    // Keep active WA chat pinned cleanly above mobile virtual keyboard on resize
+    if (state?.activeChatId) {
+      const stream = $(`[data-wa-stream="${state.activeChatId}"]`);
+      if (stream && document.activeElement?.name === 'reply_body') {
+        stream.scrollTop = stream.scrollHeight;
+      }
+    }
+  }
+
+  /* ---------- Cinematic Hacker Boot Intro (2.8s, 60fps, Zero Idle CPU) ---------- */
+  const INTRO_KEY = 'alfan-owner-intro-v11';
+  let introCleanup = null;
+
+  function playHackerIntro(force = false) {
+    const overlay = $('#hacker-intro');
+    if (!overlay) return;
+    if (!force) {
+      if (reduceMotion) return;
+      try { if (sessionStorage.getItem(INTRO_KEY) === '1') return; } catch { /* ignore */ }
+    }
+    if (introCleanup) introCleanup();
+
+    overlay.hidden = false;
+    overlay.classList.remove('is-leaving');
+    const logEl = $('#intro-log');
+    const headEl = $('#intro-headline');
+    const barEl = $('#intro-bar-fill');
+    const pctEl = $('#intro-pct');
+    const canvas = $('#intro-canvas');
+    if (logEl) logEl.innerHTML = '';
+    if (barEl) barEl.style.width = '0%';
+    if (pctEl) pctEl.textContent = '0%';
+
+    // Lightweight hex/binary rain canvas
+    let rafId = 0;
+    const timers = [];
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cw = window.innerWidth;
+      const ch = window.innerHeight;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const colW = cw < 640 ? 20 : 24;
+      const cols = Math.ceil(cw / colW);
+      const drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -24));
+      const glyphs = '0123456789ABCDEF#@/\\:*';
+      let lastTick = 0;
+
+      const frame = (ts) => {
+        rafId = requestAnimationFrame(frame);
+        if (ts - lastTick < 42) return;
+        lastTick = ts;
+        ctx.fillStyle = 'rgba(4, 4, 6, 0.22)';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.font = '12px JetBrains Mono, monospace';
+        for (let i = 0; i < cols; i += 1) {
+          const chChar = glyphs[Math.floor(Math.random() * glyphs.length)];
+          ctx.fillStyle = Math.random() > 0.84 ? 'rgba(225, 29, 72, 0.85)' : 'rgba(244, 243, 240, 0.34)';
+          ctx.fillText(chChar, i * colW, drops[i] * 16);
+          if (drops[i] * 16 > ch && Math.random() > 0.96) drops[i] = 0;
+          drops[i] += 1;
+        }
+      };
+      rafId = requestAnimationFrame(frame);
+    }
+
+    const lines = [
+      { t: 110, left: '> INIT ALFAN.OS // OWNER COMMAND KERNEL v11', right: 'BOOT', cls: 'warn' },
+      { t: 380, left: '> TLS 1.3 HANDSHAKE :: ALFANHANIF.MY.ID', right: '[ OK ]', cls: 'ok' },
+      { t: 720, left: '> MOUNT SUPABASE REALTIME STREAM', right: '[ LIVE ]', cls: 'ok' },
+      { t: 1080, left: '> ARM 6-LAYER ANTI-SPAM & /ADMIN DECOY', right: '[ ARMED ]', cls: 'warn' },
+      { t: 1460, left: '> VERIFY FORCED RLS :: OWNER ACCESS ONLY', right: '[ LOCKED ]', cls: 'ok' },
+    ];
+    lines.forEach((l) => {
+      timers.push(setTimeout(() => {
+        if (!logEl) return;
+        const row = document.createElement('div');
+        row.className = 'intro-line';
+        row.innerHTML = `<span>${l.left}</span><span class="${l.cls}">${l.right}</span>`;
+        logEl.appendChild(row);
+      }, l.t));
+    });
+
+    // Glitch decode headline + progress ramp
+    const targetText = 'ALFAN HANIF // OWNER VAULT';
+    const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
+    const startMs = performance.now();
+    const totalMs = 2450;
+    const progInterval = setInterval(() => {
+      const p = Math.min(1, (performance.now() - startMs) / totalMs);
+      const pct = Math.round(p * 100);
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (headEl) {
+        const locked = Math.floor(p * targetText.length);
+        let out = '';
+        for (let i = 0; i < targetText.length; i += 1) {
+          if (targetText[i] === ' ') out += ' ';
+          else if (i < locked) out += targetText[i];
+          else out += charset[Math.floor(Math.random() * charset.length)];
+        }
+        headEl.textContent = p >= 0.99 ? targetText : out;
+      }
+      if (p >= 1) clearInterval(progInterval);
+    }, 45);
+
+    const closeIntro = () => {
+      try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* ignore */ }
+      clearInterval(progInterval);
+      timers.forEach((id) => clearTimeout(id));
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      overlay.classList.add('is-leaving');
+      setTimeout(() => { overlay.hidden = true; overlay.classList.remove('is-leaving'); }, 430);
+      document.removeEventListener('keydown', onKey);
+      introCleanup = null;
+    };
+
+    const onKey = (ev) => {
+      if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') closeIntro();
+    };
+    document.addEventListener('keydown', onKey);
+    $('#btn-skip-intro')?.addEventListener('click', closeIntro, { once: true });
+    timers.push(setTimeout(closeIntro, 2850));
+
+    introCleanup = () => {
+      clearInterval(progInterval);
+      timers.forEach((id) => clearTimeout(id));
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener('keydown', onKey);
+    };
+  }
+
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     const st = $('#auth-status');
     if (st) {
@@ -585,8 +729,8 @@
   function startAutoLiveSync() {
     if (state.syncTimer) clearInterval(state.syncTimer);
     if (state.relTimer) clearInterval(state.relTimer);
-    // Silent full-state freshness sync every 8s while visible (zero flicker, never resets typed input)
-    state.syncTimer = window.setInterval(silentDeltaSync, 8000);
+    // Silent full-state freshness sync every 6s while visible (zero flicker, never resets typed input)
+    state.syncTimer = window.setInterval(silentDeltaSync, 6000);
     // Keep relative timestamps ('1m ago' -> '2m ago') ticking live
     state.relTimer = window.setInterval(() => {
       if (!document.hidden && state.bootedUserId) {
@@ -1302,7 +1446,7 @@
 
         <header class="wa-head">
           <div class="wa-head-left">
-            <button class="btn btn-ghost btn-sm wa-back-btn" type="button" data-wa-back>← Kontak</button>
+            <button class="btn btn-ghost btn-sm wa-back-btn" type="button" data-wa-back aria-label="Kembali ke daftar kontak">←</button>
             <span class="wa-avatar" aria-hidden="true">${esc(getInitials(m.sender_name))}</span>
             <div class="wa-head-info">
               <div class="wa-head-title">
@@ -1310,17 +1454,30 @@
                 <span class="wa-topic">// ${esc(m.subject || 'Portfolio Inquiry')}</span>
               </div>
               <div class="wa-head-sub">
+                <span>${esc(m.subject || 'Inquiry')}</span>
+                <span>·</span>
                 <a href="${gmailHref}" target="_blank" rel="noopener">${esc(m.sender_email)}</a>
-                <span>· ${esc(m.country || 'ID')}</span>
               </div>
             </div>
           </div>
 
+          <!-- Desktop / Laptop Inline Actions -->
           <div class="wa-head-actions">
             ${threadHref ? `<a class="btn btn-ghost btn-sm" href="${threadHref}" target="_blank" rel="noopener" title="Lihat tampilan chat pengunjung">Link ↗</a><button class="btn btn-ghost btn-sm" type="button" data-msg-act="copy-thread" data-id="${m.id}">Copy</button>` : ''}
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-note" data-id="${m.id}">${m.owner_note ? 'Note ●' : 'Note'}</button>
             <button class="btn btn-ghost btn-sm" type="button" data-msg-act="toggle-lock" data-id="${m.id}">${m.is_locked ? 'Unlock' : 'Lock'}</button>
             <button class="btn btn-ghost btn-sm btn-danger-soft" type="button" data-msg-act="block-sender" data-id="${m.id}">Block</button>
+          </div>
+
+          <!-- Mobile Compact Overflow Menu Button -->
+          <button class="btn btn-ghost btn-sm wa-menu-btn" type="button" data-wa-menu-toggle="${m.id}" aria-label="Menu chat" aria-expanded="false">⋯</button>
+          <div class="wa-menu-pop" data-wa-menu="${m.id}" hidden>
+            ${threadHref ? `<a href="${threadHref}" target="_blank" rel="noopener">↗ Buka Link Chat</a><button type="button" data-msg-act="copy-thread" data-id="${m.id}">⧉ Salin Link Chat</button>` : ''}
+            <button type="button" data-msg-act="toggle-note" data-id="${m.id}">✎ Catatan Pribadi ${m.owner_note ? '●' : ''}</button>
+            <button type="button" data-msg-act="toggle-star" data-id="${m.id}">${m.is_starred ? '★ Hapus Bintang' : '☆ Tandai Bintang'}</button>
+            <button type="button" data-msg-act="toggle-lock" data-id="${m.id}">${m.is_locked ? '🔓 Buka Kunci Thread' : '🔒 Kunci Thread'}</button>
+            <button class="is-danger" type="button" data-msg-act="block-sender" data-id="${m.id}">⊘ Blokir Pengirim</button>
+            <button class="is-danger" type="button" data-msg-act="delete" data-id="${m.id}">✕ Hapus Chat</button>
           </div>
         </header>
 
@@ -1341,8 +1498,8 @@
           </div>
           <div class="wa-input-row">
             <textarea name="reply_body" rows="1" maxlength="5000" placeholder="Ketik pesan ke ${esc(m.sender_name)}…" required></textarea>
-            <button class="wa-send-btn" type="submit">
-              <span>Kirim</span>
+            <button class="wa-send-btn" type="submit" aria-label="Kirim pesan">
+              <span class="wa-send-lbl">Kirim</span>
               <span aria-hidden="true">➤</span>
             </button>
           </div>
@@ -1565,7 +1722,12 @@
 
   // Clicking user name or "Buka Chat Pribadi" in Inbox OR clicking any contact in 03 Live Chat opens the WA room!
   document.addEventListener('click', (e) => {
-    const openBtn = e.target instanceof Element ? e.target.closest('[data-open-wa]') : null;
+    const t = e.target instanceof Element ? e.target : null;
+    if (t && !t.closest('[data-wa-menu-toggle]') && !t.closest('.wa-menu-pop')) {
+      $$('.wa-menu-pop').forEach((p) => { p.hidden = true; });
+      $$('[data-wa-menu-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    }
+    const openBtn = t ? t.closest('[data-open-wa]') : null;
     if (!openBtn) return;
     const id = Number(openBtn.dataset.openWa);
     if (id) openPrivateChat(id);
@@ -1594,6 +1756,22 @@
       $('#wa-app-shell')?.classList.remove('is-mobile-room');
       return;
     }
+
+    const menuBtn = t.closest('[data-wa-menu-toggle]');
+    if (menuBtn) {
+      const mId = menuBtn.dataset.waMenuToggle;
+      const pop = $(`[data-wa-menu="${mId}"]`);
+      if (pop) {
+        const nextOpen = pop.hidden;
+        pop.hidden = !nextOpen;
+        menuBtn.setAttribute('aria-expanded', String(nextOpen));
+      }
+      return;
+    }
+
+    // Close open mobile menu popover when clicking any item inside it
+    $$('.wa-menu-pop').forEach((p) => { p.hidden = true; });
+    $$('[data-wa-menu-toggle]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 
     const modeBtn = t.closest('[data-toggle-email-mode]');
     if (modeBtn) {
@@ -1921,8 +2099,14 @@
   });
 
   window.addEventListener('resize', () => {
+    syncResponsiveRuntime();
     if (!$('#dashboard-app').hidden && state.view === 'overview') renderTrafficChart();
   }, { passive: true });
+  window.addEventListener('orientationchange', syncResponsiveRuntime, { passive: true });
+  window.visualViewport?.addEventListener('resize', syncResponsiveRuntime, { passive: true });
+  $$('[data-replay-intro]').forEach((btn) => btn.addEventListener('click', () => playHackerIntro(true)));
+  syncResponsiveRuntime();
+  playHackerIntro(false);
 
   /* ---------- Bootstrap Existing Session ---------- */
   sb.auth.onAuthStateChange((event, session) => {
